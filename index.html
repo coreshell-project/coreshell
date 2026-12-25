@@ -78,6 +78,12 @@
   .donebar:hover{color:var(--ink);border-color:var(--grey)}
   .steps .step.done{display:none}
   .steps.expanded .step.done{display:flex}
+
+  .posmap rect{transition:stroke .3s,stroke-width .3s}
+  .posmap .lit{stroke:#b94b3e;stroke-width:3}
+  .posmap .dimlit{stroke:#b08434;stroke-width:2.5}
+  #robotLane{cursor:pointer}
+  .posmap .rb{pointer-events:none}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -100,17 +106,17 @@
   <svg viewBox="0 0 720 790" role="img" aria-label="CoreShell position map">
     <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
     <!-- user -->
-    <rect class="box" x="20" y="18" width="170" height="64"/>
+    <rect class="box" id="st-user" x="20" y="18" width="170" height="64"/>
     <text class="lab" x="105" y="46" text-anchor="middle" data-i18n="pos_user"></text>
     <text class="small" x="105" y="68" text-anchor="middle" data-i18n="pos_user_d"></text>
     <!-- harness host -->
     <rect class="host" x="230" y="6" width="470" height="150"/>
     <text class="small" x="248" y="30" data-i18n="pos_harness"></text>
-    <rect class="box accent" x="248" y="42" width="272" height="96"/>
+    <rect class="box accent" id="st-llm" x="248" y="42" width="272" height="96"/>
     <text class="lab" x="384" y="72" text-anchor="middle" data-i18n="pos_llm"></text>
     <text class="small" x="384" y="94" text-anchor="middle" data-i18n="pos_llm_d1"></text>
     <text class="small" x="384" y="114" text-anchor="middle" data-i18n="pos_llm_d2"></text>
-    <rect class="box" x="536" y="42" width="146" height="96"/>
+    <rect class="box" id="st-skill" x="536" y="42" width="146" height="96"/>
     <text class="lab" x="609" y="72" text-anchor="middle">skill</text>
     <text class="small" x="609" y="94" text-anchor="middle" data-i18n="pos_skill_d1"></text>
     <text class="small" x="609" y="114" text-anchor="middle" data-i18n="pos_skill_d2"></text>
@@ -119,55 +125,57 @@
     <!-- protocol boundary -->
     <path class="arr" d="M384 156 L384 196"/>
     <text class="small" x="396" y="182" data-i18n="pos_call"></text>
-    <rect class="box accent" x="120" y="200" width="480" height="58"/>
+    <rect class="box accent" id="st-proto" x="120" y="200" width="480" height="58"/>
     <text class="lab" x="360" y="226" text-anchor="middle" data-i18n="pos_proto"></text>
     <text class="small" x="360" y="246" text-anchor="middle" data-i18n="pos_proto_d"></text>
     <path class="arr" d="M360 258 L360 292"/>
     <!-- shell -->
-    <rect class="shell" x="60" y="296" width="600" height="86"/>
+    <rect class="shell" id="st-shell" x="60" y="296" width="600" height="86"/><rect id="shellSweep" x="60" y="296" width="0" height="86" fill="#b94b3e" opacity="0.20"/>
     <text class="lab shelltext" x="84" y="328" data-i18n="pos_shell"></text>
     <text class="small shelltext" x="84" y="354" data-i18n="pos_shell_d"></text>
     <path class="arr" d="M360 382 L360 414"/>
     <!-- core library -->
     <rect class="host" x="60" y="418" width="600" height="128"/>
     <text class="small" x="78" y="442" data-i18n="pos_lib"></text>
-    <rect class="box" x="78" y="452" width="128" height="76"/>
+    <rect class="box" id="st-core1" x="78" y="452" width="128" height="76"/>
     <text class="lab" x="142" y="482" text-anchor="middle" data-i18n="pos_code"></text>
     <text class="small" x="142" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
-    <rect class="box" x="218" y="452" width="128" height="76"/>
+    <rect class="box" id="st-core2" x="218" y="452" width="128" height="76"/>
     <text class="lab" x="282" y="482" text-anchor="middle" data-i18n="pos_lookup"></text>
     <text class="small" x="282" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
-    <rect class="box" x="358" y="452" width="128" height="76"/>
+    <rect class="box" id="st-core3" x="358" y="452" width="128" height="76"/>
     <text class="lab" x="422" y="482" text-anchor="middle" data-i18n="pos_compiled"></text>
     <text class="small" x="422" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
-    <rect class="box" x="498" y="452" width="144" height="76"/>
+    <rect class="box" id="st-core4" x="498" y="452" width="144" height="76"/>
     <text class="lab" x="570" y="478" text-anchor="middle" data-i18n="pos_evolved"></text>
     <text class="small" x="570" y="498" text-anchor="middle" data-i18n="pos_evolved_d1"></text>
     <text class="small" x="570" y="516" text-anchor="middle" data-i18n="pos_evolved_d2"></text>
 
     <!-- robot lane -->
     <path class="arr" d="M360 546 L360 574"/>
-    <rect class="host" x="60" y="578" width="600" height="118"/>
+    <rect class="host" id="robotLane" x="60" y="578" width="600" height="118"/>
     <text class="small" x="78" y="602" data-i18n="pos_robot"></text>
-    <rect class="box" x="78" y="612" width="124" height="66"/>
+    <rect class="box rb" x="78" y="612" width="124" height="66"/>
     <text class="lab" x="140" y="642" text-anchor="middle" data-i18n="pos_perc"></text>
     <text class="small" x="140" y="662" text-anchor="middle" data-i18n="pos_perc_d"></text>
     <path class="arr" d="M202 645 L224 645"/>
-    <rect class="box" x="228" y="612" width="124" height="66"/>
+    <rect class="box rb" x="228" y="612" width="124" height="66"/>
     <text class="lab" x="290" y="642" text-anchor="middle" data-i18n="pos_plan"></text>
     <text class="small" x="290" y="662" text-anchor="middle" data-i18n="pos_plan_d"></text>
     <path class="arr" d="M352 645 L374 645"/>
-    <rect class="box" x="378" y="612" width="124" height="66"/>
+    <rect class="box rb" x="378" y="612" width="124" height="66"/>
     <text class="lab" x="440" y="642" text-anchor="middle" data-i18n="pos_ctrl"></text>
     <text class="small" x="440" y="662" text-anchor="middle" data-i18n="pos_ctrl_d"></text>
     <path class="arr" d="M502 645 L524 645"/>
-    <rect class="box accent" x="528" y="612" width="114" height="66"/>
+    <rect class="box accent rb" id="rb-body" x="528" y="612" width="114" height="66"/>
     <text class="lab" x="585" y="638" text-anchor="middle" data-i18n="pos_robot_body"></text>
     <text class="small" x="585" y="660" text-anchor="middle" data-i18n="pos_estop"></text>
+    <circle id="flowdot" r="7" fill="#b94b3e" opacity="0"/>
     <!-- return -->
     <path class="arr" d="M84 696 L84 736 L330 736"/>
     <text class="small" x="96" y="764" data-i18n="pos_return"></text>
   </svg>
+  <div style="text-align:right;margin-top:8px"><button class="chip" id="posReplay" type="button"></button></div>
   </div>
 
   <h2 data-i18n="demo_h"></h2>
@@ -265,7 +273,7 @@ en:{
  d3t:"4 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
  run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
  d4t:"1 · User, scheduling model, cores", d4d:"User asks, scheduling model decomposes and dispatches, cores execute, verifier checks, expensive model reviews, answer returns with its ledger. Scheduler simulated by rules here; real deployments plug in a model adapter.",
- send:"Send", retry:"Retry", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
+ send:"Send", retry:"Retry", replay:"Replay", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -313,7 +321,7 @@ zh:{
  d3t:"4 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
  run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
  d4t:"1 · 用户、调度模型、核", d4d:"用户提问，调度模型拆题派活，核执行，验算门查，贵模型终审，答案带账本返回。这里的调度是规则模拟，真实部署换模型适配器。",
- send:"发送", retry:"重试", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
+ send:"发送", retry:"重试", replay:"重播", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -340,6 +348,7 @@ function apply(){
   document.title = T[lang].doc;
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n]);
   document.getElementById("lang").textContent = lang === "zh" ? "EN" : "中文";
+  document.getElementById("posReplay").textContent=T[lang].replay;
   document.getElementById("about").title = (lang === "zh" ? "关于我" : "About") + " @_chinaflow";
   document.querySelector("a.btn.solid").href = "https://github.com/coreshell-project/coreshell/blob/main/" + (lang === "zh" ? "PROTOCOL.zh.md" : "PROTOCOL.md");
 }
@@ -411,6 +420,73 @@ function showProto(which){
 document.getElementById("tab-native").onclick=()=>showProto("native");
 document.getElementById("tab-mcp").onclick=()=>showProto("mcp");
 showProto("native");
+
+// ---- position map animation ----
+(function(){
+  const $=id=>document.getElementById(id);
+  const dot=$("flowdot"),sweep=$("shellSweep");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let gen=0,paused=false,visible=true,stageIdx=0,timers=[];
+  function clearAll(){timers.forEach(clearTimeout);timers=[]}
+  function later(fn,ms,g){timers.push(setTimeout(()=>{if(g===gen&&!paused)fn()},ms))}
+  function unlight(){document.querySelectorAll(".posmap .lit,.posmap .dimlit").forEach(e=>e.classList.remove("lit","dimlit"));sweep.setAttribute("width",0)}
+  function light(id,cls){const e=$(id);if(e)e.classList.add(cls||"lit")}
+  function moveDot(points,dur,g,done){
+    const segs=[];let total=0;
+    for(let i=1;i<points.length;i++){const dx=points[i][0]-points[i-1][0],dy=points[i][1]-points[i-1][1],L=Math.hypot(dx,dy);segs.push(L);total+=L}
+    const t0=performance.now();dot.setAttribute("opacity",1);
+    function frame(now){
+      if(g!==gen||paused)return;
+      let d=total*Math.min(1,(now-t0)/dur);
+      for(let i=0;i<segs.length;i++){
+        if(d<=segs[i]||i===segs.length-1){
+          const t=segs[i]?d/segs[i]:0;
+          dot.setAttribute("cx",points[i][0]+(points[i+1][0]-points[i][0])*t);
+          dot.setAttribute("cy",points[i][1]+(points[i+1][1]-points[i][1])*t);
+          break;
+        }
+        d-=segs[i];
+      }
+      if(now-t0<dur)requestAnimationFrame(frame);else if(done)done();
+    }
+    requestAnimationFrame(frame);
+  }
+  const STAGES=[
+    g=>{unlight();light("st-user");dot.setAttribute("cx",105);dot.setAttribute("cy",50);dot.setAttribute("opacity",1);later(next,750,g)},
+    g=>{moveDot([[105,50],[224,50],[300,78],[384,90]],750,g,()=>{light("st-llm");light("st-skill","dimlit");later(next,800,g)})},
+    g=>{moveDot([[384,138],[384,176],[360,200],[360,229]],700,g,()=>{light("st-proto");later(next,800,g)})},
+    g=>{moveDot([[360,258],[360,320]],500,g,()=>{
+        light("st-shell");
+        const t0=performance.now();
+        (function sw(now){if(g!==gen||paused)return;const t=Math.min(1,(now-t0)/700);sweep.setAttribute("width",600*t);if(t<1)requestAnimationFrame(sw)})(t0);
+        later(next,950,g)})},
+    g=>{moveDot([[360,382],[360,470]],500,g,()=>{
+        ["st-core1","st-core2","st-core3"].forEach((id,i)=>later(()=>light(id),i*180,g));
+        later(()=>light("st-core4","dimlit"),560,g);
+        later(next,1100,g)})},
+    g=>{moveDot([[142,528],[84,600],[84,736],[330,736]],900,g,()=>{
+        later(()=>{moveDot([[330,736],[84,736],[84,90],[105,72]],900,g,()=>{light("st-user");later(()=>{dot.setAttribute("opacity",0);next()},1500,g)})},250,g)})},
+  ];
+  function next(){stageIdx=(stageIdx+1)%STAGES.length;if(visible&&!paused)STAGES[stageIdx](gen)}
+  function play(){gen++;clearAll();paused=false;stageIdx=0;unlight();if(visible)STAGES[0](gen)}
+  $("posReplay").onclick=play;
+  ["st-user","st-llm","st-skill","st-proto","st-shell","st-core1","st-core2","st-core3","st-core4"].forEach(id=>{
+    const e=$(id);if(e){e.style.cursor="pointer";e.addEventListener("click",()=>{
+      if(paused){paused=false;STAGES[stageIdx](gen)}else{paused=true;gen++;clearAll()}
+    })}});
+  $("robotLane").addEventListener("click",()=>{
+    gen++;clearAll();paused=false;unlight();const g=gen;
+    const boxes=[...document.querySelectorAll(".posmap .rb")];
+    boxes.forEach((b,i)=>later(()=>{b.classList.add(i===3?"lit":"lit")},i*650,g));
+    later(()=>{boxes.forEach(b=>b.classList.remove("lit"));play()},boxes.length*650+900,g);
+  });
+  new IntersectionObserver(es=>{es.forEach(e=>{
+    const was=visible;visible=e.isIntersecting;
+    if(visible&&!was&&!paused&&!reduced)play();
+    if(!visible){gen++;clearAll()}
+  })},{threshold:0.25}).observe(document.querySelector(".posmap"));
+  if(!reduced)play();
+})();
 
 const SCEN={
 en:[
