@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核壳 CoreShell — 精确执行运行时协议</title>
+<meta name="description" content="核壳 CoreShell：大模型当调度，精确执行交给登记在册的可验证小核，输出过验算门才放行。协议 v0.1。">
+<style>
+  :root{--bg:#fcf9f2;--ink:#1e1e1e;--red:#a63a2b;--grey:#726c63;--line:#e5e0d2;--card:#fffdf7}
+  @media (prefers-color-scheme:dark){:root{--bg:#171512;--ink:#ece7da;--red:#e0785f;--grey:#a39a89;--line:#332e26;--card:#1f1c17}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif;line-height:1.75}
+  main{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  .tag{color:var(--red);font-family:sans-serif;font-size:13px;letter-spacing:.18em}
+  h1{font-size:44px;margin:8px 0 4px;font-weight:900}
+  .en{color:var(--grey);font-size:18px;margin:0 0 28px}
+  .lead{font-size:19px;border-left:3px solid var(--red);padding-left:16px;margin:0 0 36px}
+  h2{font-size:22px;margin:40px 0 12px}
+  p{margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:34px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .card b{display:block;margin-bottom:4px}
+  .card span{color:var(--grey);font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--grey);font-family:sans-serif;font-size:13px}
+  .btns{margin:36px 0 0;display:flex;gap:12px;flex-wrap:wrap}
+  a.btn{font-family:sans-serif;font-size:15px;text-decoration:none;padding:10px 20px;border-radius:8px;border:1px solid var(--red);color:var(--red)}
+  a.btn.solid{background:var(--red);color:#fff}
+  footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">协议 v0.1 · 草案</div>
+  <h1>核壳</h1>
+  <p class="en">CoreShell — 精确执行运行时</p>
+  <p class="lead">大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。</p>
+
+  <p>大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。</p>
+
+  <h2>六类核</h2>
+  <p>「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。</p>
+  <table>
+    <tr><th>来源</th><th>产线</th><th>保证层</th></tr>
+    <tr><td>代码核</td><td>人或大模型写的确定性程序</td><td>域内 100%</td></tr>
+    <tr><td>查表核</td><td>登记数据查表，查无弃权</td><td>域内 100%</td></tr>
+    <tr><td>编译核</td><td>大模型把已知算法写进小模型权重</td><td>域内 100%，验一步转移</td></tr>
+    <tr><td>训练核</td><td>梯度训练的小模型</td><td>近似，报可靠性</td></tr>
+    <tr><td>进化核</td><td>变异、嫁接、选择搜出的权重</td><td>近似，报可靠性</td></tr>
+    <tr><td>蒸馏核</td><td>抄大模型行为训练</td><td>近似，报一致率</td></tr>
+  </table>
+
+  <h2>两个指标</h2>
+  <div class="grid">
+    <div class="card"><b>coreness 核化率</b><span>可执行子任务中由核完成且验算通过的比例，分精确核、近似核、未完成三档报。配套路由命中率、验算通过率、拒绝率、转述错误率。</span></div>
+    <div class="card"><b>shellness 壳完备度</b><span>壳六件的覆盖程度：核的装卸、路由器、验算门、事件日志、profile 核组合、权限边界。</span></div>
+  </div>
+
+  <h2>硬规矩</h2>
+  <p>域外拒绝，输入超出登记域就说明，不做近似处理。查无弃权，查表核查不到键不编造。不静默回退，精确核失败不悄悄换近似核或模型亲手算。功劳分开标，代码核、进化核、查表、模型亲手不冒充。验算门在壳内实现，不托付宿主模型的自觉。</p>
+
+  <h2>覆盖的领域</h2>
+  <p>协议按同一问法扩领域：哪部分能精确化成核、验证靠什么、红线在哪。已写代码、视频、电影、游戏、机器人、数据科研、金融、医疗、法律、电商、自动驾驶、网络安全等三十余域。验证方式答不出的部分不接，标注未核化，coreness 如实低。</p>
+
+  <div class="btns">
+    <a class="btn solid" href="https://github.com/coreshell-project/coreshell/blob/main/PROTOCOL.md">读协议全文</a>
+    <a class="btn" href="https://github.com/coreshell-project/coreshell">GitHub 仓库</a>
+  </div>
+
+  <footer>CoreShell Project · 协议文本 MIT · 参考实现开发中</footer>
+</main>
+</body>
+</html>
