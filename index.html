@@ -464,7 +464,7 @@ zh:[
   ["model","调度大模型","开放写作，没有精确子任务，不派核。我自己写，核化率如实为 0。"],
   ["model","调度大模型","「落叶停在安静的路上……」（模型亲手，功劳如实标）"]],
   final:"回到用户端：诗，功劳记模型，不记任何核。\n账本：只有模型 · 核化率 0"}]};
-let scenTimer=[];let currentScen=null;let currentScenIdx=0;
+let scenTimer=[];let currentScen=null;let currentScenIdx=new URLSearchParams(location.search).get("demo")==="robot"?2:0;
 function runScen(sc){
   currentScen=sc;const _i=SCEN[lang].indexOf(sc);currentScenIdx=_i;
   scenTimer.forEach(clearTimeout);scenTimer=[];
