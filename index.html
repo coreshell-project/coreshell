@@ -112,7 +112,7 @@
     <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
     <path id="flowMain" class="flowline" stroke="#b94b3e" d="M105 50 L224 50 L300 78 L384 90 L384 176 L360 229 L360 339 L360 470 L78 490 L40 490 L40 736 L330 736 L40 736 L40 50 L105 50"/>
     <path id="flowGold" class="flowline" stroke="#b08434" d="M300 62 L224 50 L150 50"/>
-    <path id="flowTeal" class="flowline" stroke="#266660" d="M360 528 L360 600 L140 645 L585 645 L660 645 L660 339"/>
+    <path id="flowTeal" class="flowline" stroke="#266660" d="M570 528 L570 574 L140 574 L140 645 L585 645 L660 645 L660 339"/>
     <!-- user -->
     <rect class="box" id="st-user" x="20" y="18" width="170" height="64"/>
     <text class="lab" x="105" y="46" text-anchor="middle" data-i18n="pos_user"></text>
@@ -162,6 +162,7 @@
     <!-- robot lane -->
     <path class="arr" d="M360 546 L360 574"/>
     <rect class="host" id="robotLane" x="60" y="578" width="600" height="118"/>
+    <path d="M570 528 L570 574 L140 574 L140 606" fill="none" stroke="#266660" stroke-width="1.6" marker-end="url(#ah)"/><text class="small" x="570" y="562" text-anchor="middle" fill="#266660" data-i18n="pos_drive"></text>
     <text class="small" x="78" y="602" data-i18n="pos_robot"></text>
     <rect class="box rb" x="78" y="612" width="124" height="66"/>
     <text class="lab" x="140" y="642" text-anchor="middle" data-i18n="pos_perc"></text>
@@ -300,7 +301,7 @@ en:{
  pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
  pos_evolved:"advanced cores", pos_evolved_d1:"composite · many sub-cores", pos_evolved_d2:"see diagram below",
  pos_return:"verified result + source + ledger back to model, then user",
- pos_robot:"example only, not required — robot lane · simulator first · physical grant",
+ pos_drive:"advanced core drives it", pos_robot:"example only, not required — robot lane · simulator first · physical grant",
  pos_perc:"perception core", pos_perc_d:"structured state",
  pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
  pos_ctrl:"control core", pos_ctrl_d:"deadline loop",
@@ -361,7 +362,7 @@ zh:{
  pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
  pos_evolved:"高级核", pos_evolved_d1:"复合核 · 内含多核", pos_evolved_d2:"见下图",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
- pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
+ pos_drive:"高级核驱动", pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
  pos_perc:"感知核", pos_perc_d:"结构化状态",
  pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
  pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
