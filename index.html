@@ -190,8 +190,8 @@
   <h2 data-i18n="adv_h"></h2>
   <p data-i18n="adv_p"></p>
   <div class="posmap">
-  <svg viewBox="0 0 720 430" role="img" aria-label="Inside an advanced core">
-    <rect class="host" x="30" y="10" width="660" height="400"/>
+  <svg viewBox="0 0 720 462" role="img" aria-label="Inside an advanced core">
+    <rect class="host" x="30" y="10" width="660" height="442"/>
     <text class="small" x="48" y="36" data-i18n="adv_outer"></text>
     <rect class="box accent" x="230" y="48" width="260" height="52"/>
     <text class="lab" x="360" y="72" text-anchor="middle" data-i18n="adv_iface"></text>
@@ -204,14 +204,15 @@
     <rect class="box" x="48" y="220" width="114" height="64"/><text class="lab" x="105" y="248" text-anchor="middle" data-i18n="adv_evo"></text><text class="small" x="105" y="268" text-anchor="middle" data-i18n="adv_evo_d"></text>
     <rect class="box" x="218" y="220" width="114" height="64"/><text class="lab" x="275" y="248" text-anchor="middle" data-i18n="adv_train"></text><text class="small" x="275" y="268" text-anchor="middle" data-i18n="adv_train_d"></text>
     <rect class="box" x="388" y="220" width="114" height="64"/><text class="lab" x="445" y="248" text-anchor="middle" data-i18n="adv_distill"></text><text class="small" x="445" y="268" text-anchor="middle" data-i18n="adv_distill_d"></text>
-    <rect class="box" x="558" y="220" width="114" height="64"/><text class="lab" x="615" y="248" text-anchor="middle" data-i18n="adv_perc"></text><text class="small" x="615" y="268" text-anchor="middle" data-i18n="adv_perc_d"></text>
-    <rect class="box" x="48" y="296" width="114" height="64"/><text class="lab" x="105" y="324" text-anchor="middle" data-i18n="adv_plan"></text><text class="small" x="105" y="344" text-anchor="middle" data-i18n="adv_plan_d"></text>
-    <rect class="box" x="218" y="296" width="114" height="64"/><text class="lab" x="275" y="324" text-anchor="middle" data-i18n="adv_ctrl"></text><text class="small" x="275" y="344" text-anchor="middle" data-i18n="adv_ctrl_d"></text>
-    <rect class="box" x="388" y="296" width="114" height="64"/><text class="lab" x="445" y="324" text-anchor="middle" data-i18n="adv_judge"></text><text class="small" x="445" y="344" text-anchor="middle" data-i18n="adv_judge_d"></text>
+    <rect class="box" x="558" y="220" width="114" height="64"/><text class="lab" x="615" y="248" text-anchor="middle" data-i18n="adv_judge"></text><text class="small" x="615" y="268" text-anchor="middle" data-i18n="adv_judge_d"></text>
+    <rect class="box" x="48" y="296" width="114" height="64"/><text class="lab" x="105" y="324" text-anchor="middle" data-i18n="adv_perc"></text><text class="small" x="105" y="344" text-anchor="middle" data-i18n="adv_perc_d"></text>
+    <rect class="box" x="218" y="296" width="114" height="64"/><text class="lab" x="275" y="324" text-anchor="middle" data-i18n="adv_plan"></text><text class="small" x="275" y="344" text-anchor="middle" data-i18n="adv_plan_d"></text>
+    <rect class="box" x="388" y="296" width="114" height="64"/><text class="lab" x="445" y="324" text-anchor="middle" data-i18n="adv_ctrl"></text><text class="small" x="445" y="344" text-anchor="middle" data-i18n="adv_ctrl_d"></text>
     <rect class="box" x="558" y="296" width="114" height="64"/><text class="lab" x="615" y="324" text-anchor="middle" data-i18n="adv_gen"></text><text class="small" x="615" y="344" text-anchor="middle" data-i18n="adv_gen_d"></text>
     </g>
-    <rect class="shell" x="130" y="372" width="460" height="30"/>
-    <text class="small shelltext" x="360" y="392" text-anchor="middle" data-i18n="adv_gate"></text>
+    <path class="arr" d="M48 368 L48 378 L502 378 L502 368"/><text class="small" x="275" y="396" text-anchor="middle" data-i18n="adv_robot"></text>
+    <rect class="shell" x="130" y="406" width="460" height="30"/>
+    <text class="small shelltext" x="360" y="426" text-anchor="middle" data-i18n="adv_gate"></text>
   </svg>
   </div>
 
@@ -316,7 +317,7 @@ en:{
  adv_ctrl:"control", adv_ctrl_d:"example: robot",
  adv_judge:"judge", adv_judge_d:"acceptance",
  adv_gen:"generative", adv_gen_d:"artifacts",
- adv_gate:"internal verifier gate · event log · envelope",
+ adv_robot:"a normal robot model = perception + planning + control (example grouping)", adv_gate:"internal verifier gate · event log · envelope",
  demo_h:"Live demos", demo_p:"Four browser demos. They simulate the rules — routing, verification, refusal, ledger — and do not connect to the real 53-core library. Costs are illustrative units.",
  d1t:"2 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
  d2t:"3 · One task, three price tiers", d2d:"Expensive plans and reviews, cheap drafts, cores do exact work. Run it and watch the ledger.",
@@ -377,7 +378,7 @@ zh:{
  adv_ctrl:"控制核", adv_ctrl_d:"示例：机器人",
  adv_judge:"裁判核", adv_judge_d:"验收打分",
  adv_gen:"生成核", adv_gen_d:"产出工件",
- adv_gate:"内部验算门 · 事件流 · 安全包络",
+ adv_robot:"正常机器人模型 = 感知 + 规划 + 控制（示例组合）", adv_gate:"内部验算门 · 事件流 · 安全包络",
  demo_h:"在线演示", demo_p:"四个浏览器演示，模拟路由、验算、拒绝和账本规则，不连真实的 53 核库。成本是示意单位。",
  d1t:"2 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
  d2t:"3 · 一个任务三个价位", d2d:"贵的规划终审，便宜的起草，精确活派核。跑一遍，看账本。",
