@@ -65,7 +65,7 @@
   .posmap{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:16px 0}
   .posmap svg{width:100%;height:auto;display:block}
   .posmap text{font-family:sans-serif;fill:var(--ink)}
-  .posmap .small{font-size:12.5px;fill:var(--grey)}
+  .posmap .small{font-size:12px;fill:var(--grey)}
   .posmap .lab{font-size:15px;font-weight:700}
   .posmap .box{fill:var(--bg);stroke:var(--line);rx:10}
   .posmap .host{fill:none;stroke:var(--grey);stroke-dasharray:6 5;rx:14}
@@ -242,17 +242,17 @@ en:{
  pos_llm:"Scheduling LLM", pos_llm_d1:"expensive: plan + final review", pos_llm_d2:"cheap: bulk drafting",
  pos_skill_d1:"how to decompose", pos_skill_d2:"when to dispatch cores",
  pos_call:"dispatch exact subtasks",
- pos_proto:"MCP skin  ·  coreshell/1 native protocol", pos_proto_d:"adapter written by CoreShell · identity fixed at launch · refusal is first-class",
- pos_shell:"CoreShell shell", pos_shell_d:"router · verifier gate · event log · profile core sets · permission boundary",
+ pos_proto:"MCP skin  ·  coreshell/1 native protocol", pos_proto_d:"adapter by CoreShell · identity at launch · refusal first-class",
+ pos_shell:"CoreShell shell", pos_shell_d:"router · verifier · event log · profiles · permissions",
  pos_lib:"core library · 52 registered · 34 tools",
  pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
  pos_evolved:"evolved 20 (AB)", pos_evolved_d1:"research counterpart", pos_evolved_d2:"approximate · labeled",
- pos_return:"verified result + source + ledger return to the model, then to the user",
- pos_robot:"robot execution lane (example) · simulator first · real-time deadlines · physical grant required",
- pos_perc:"perception core", pos_perc_d:"state, not raw video",
+ pos_return:"verified result + source + ledger back to model, then user",
+ pos_robot:"example only, not required — robot lane · simulator first · physical grant",
+ pos_perc:"perception core", pos_perc_d:"structured state",
  pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
- pos_ctrl:"control core", pos_ctrl_d:"local loop · deadline",
- pos_robot_body:"robot", pos_estop:"safety envelope · e-stop",
+ pos_ctrl:"control core", pos_ctrl_d:"deadline loop",
+ pos_robot_body:"robot", pos_estop:"envelope · e-stop",
  demo_h:"Live demos", demo_p:"Three small demos running in your browser, mirroring the reference implementation's rules: exact cores answer, the verifier gate checks, out-of-domain is refused. The real library holds 52 cores and 34 tools; this page shows the shape.",
  d1t:"1 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
  d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
@@ -296,8 +296,8 @@ zh:{
  pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
  pos_evolved:"进化核 20（AB）", pos_evolved_d1:"研究对照", pos_evolved_d2:"近似 · 如实标注",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
- pos_robot:"机器人执行道（示例）· 仿真先行 · 实时时限 · 须 physical 授权",
- pos_perc:"感知核", pos_perc_d:"输出状态，不存原视频",
+ pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
+ pos_perc:"感知核", pos_perc_d:"结构化状态",
  pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
  pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
  pos_robot_body:"机器人本体", pos_estop:"安全包络 · 急停",
