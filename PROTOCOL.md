@@ -211,3 +211,13 @@ Cross-cutting clauses, all domains:
 - Cost budget: task budgets include a cost ceiling; generative core calls record unit price and usage; over budget stops and escalates, never runs on credit.
 - Multi-core conflict: when two cores disagree, no voting to paper over it; the higher guarantee tier wins and the conflict is recorded as an event; same-tier conflicts escalate to the scheduling model or a human.
 - Versioning and rollback: core upgrades keep the old registration; tasks may pin versions; if a new version's verifier interception rate spikes abnormally, it rolls back automatically with an alert.
+
+## 14. Boundaries with harness, skill and MCP
+
+CoreShell does not replace the harness, skills or MCP. It is the exact-execution layer underneath them, supplying the guarantee semantics none of the three has: in-domain exactness, a verifier gate, refusal instead of guessing, provenance and trust accounting, and coreness.
+
+- **Harness** (Claude Code, Codex, dsh and the like) is the host runtime: sessions, files, browser, permission UI, context management, exploration and ambiguity judgement. CoreShell mounts into it through the adapter layer of section 9. The harness decides what to explore; cores decide nothing about exploration, and the harness model does not decide whether a core result is trustworthy — the verifier gate does.
+- **Skill** is procedural knowledge for the scheduling model: how a class of work should be done, written as prose and interpreted afresh each run, with no verification. Skills split in two. Open-ended know-how stays prose. The part that can be made exact compiles into a task-graph template plus acceptance specs (section 11.2): the scheduler dispatches by the graph, nodes pass acceptance gates, and coreness is measurable. A prose skill is advice; a task-graph template is a contract.
+- **MCP** is a tool-connection protocol: it standardises tool declarations and call transport, and trusts whatever a tool returns. CoreShell inter-operates in both directions. Outbound, the core library is exposed as an MCP server — registry-generated declarations, with the verifier gate, refusal semantics and event log travelling with every call — so any MCP client gains exact execution without adopting the whole shell. Inbound, external MCP tools are registered as tool-layer cores with a declared side-effect level (section 11.2), and their returns pass a verification wrapper before entering a task graph instead of being trusted bare.
+
+The division of labour in one line: the harness hosts, the skill instructs, MCP connects, and cores execute exactly and prove it.
