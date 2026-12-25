@@ -84,6 +84,11 @@
   .posmap .dimlit{stroke:#b08434;stroke-width:2.5}
   #robotLane{cursor:pointer}
   .posmap .rb{pointer-events:none}
+
+  #flowdot,#dotModel,#dotRobot{display:none}
+  .flowline{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 11;opacity:0;transition:opacity .4s;animation:dashmove .7s linear infinite}
+  @keyframes dashmove{to{stroke-dashoffset:-24}}
+  @media (prefers-reduced-motion: reduce){.flowline{animation:none}}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -170,12 +175,44 @@
     <rect class="box accent rb" id="rb-body" x="528" y="612" width="114" height="66"/>
     <text class="lab" x="585" y="638" text-anchor="middle" data-i18n="pos_robot_body"></text>
     <text class="small" x="585" y="660" text-anchor="middle" data-i18n="pos_estop"></text>
+    <path id="flowMain" class="flowline" stroke="#b94b3e" d="M105 50 L224 50 L300 78 L384 90 L384 176 L360 229 L360 339 L360 470 L78 490 L40 490 L40 736 L330 736 L40 736 L40 50 L105 50"/>
+    <path id="flowGold" class="flowline" stroke="#b08434" d="M300 62 L224 50 L150 50"/>
+    <path id="flowTeal" class="flowline" stroke="#266660" d="M360 528 L360 600 L140 645 L585 645 L660 645 L660 339"/>
     <circle id="flowdot" r="7" fill="#b94b3e" opacity="0"/><circle id="dotModel" r="6" fill="#b08434" opacity="0"/><circle id="dotRobot" r="6" fill="#266660" opacity="0"/>
     <!-- return -->
     <path class="arr" d="M60 490 L40 490 L40 736 L330 736"/>
     <text class="small" x="52" y="764" data-i18n="pos_return"></text>
   </svg>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap"><span id="flowLegend" style="font-size:13px;color:var(--grey)"></span><button class="chip" id="posReplay" type="button"></button></div>
+  </div>
+
+
+  <h2 data-i18n="adv_h"></h2>
+  <p data-i18n="adv_p"></p>
+  <div class="posmap">
+  <svg viewBox="0 0 720 430" role="img" aria-label="Inside an advanced core">
+    <rect class="host" x="30" y="10" width="660" height="400"/>
+    <text class="small" x="48" y="36" data-i18n="adv_outer"></text>
+    <rect class="box accent" x="230" y="48" width="260" height="52"/>
+    <text class="lab" x="360" y="72" text-anchor="middle" data-i18n="adv_iface"></text>
+    <text class="small" x="360" y="92" text-anchor="middle" data-i18n="adv_iface_d"></text>
+    <path class="flowline" style="opacity:.55" stroke="#b94b3e" d="M360 100 L360 128"/>
+    <rect class="box" x="230" y="132" width="260" height="48"/>
+    <text class="lab" x="360" y="162" text-anchor="middle" data-i18n="adv_router"></text>
+    <path class="flowline" style="opacity:.45" stroke="#b94b3e" d="M360 180 L360 200 L105 200 L105 216 M360 200 L275 200 L275 216 M360 200 L445 200 L445 216 M360 200 L615 200 L615 216"/>
+    <g font-size="15">
+    <rect class="box" x="48" y="220" width="114" height="64"/><text class="lab" x="105" y="248" text-anchor="middle" data-i18n="adv_evo"></text><text class="small" x="105" y="268" text-anchor="middle" data-i18n="adv_evo_d"></text>
+    <rect class="box" x="218" y="220" width="114" height="64"/><text class="lab" x="275" y="248" text-anchor="middle" data-i18n="adv_train"></text><text class="small" x="275" y="268" text-anchor="middle" data-i18n="adv_train_d"></text>
+    <rect class="box" x="388" y="220" width="114" height="64"/><text class="lab" x="445" y="248" text-anchor="middle" data-i18n="adv_distill"></text><text class="small" x="445" y="268" text-anchor="middle" data-i18n="adv_distill_d"></text>
+    <rect class="box" x="558" y="220" width="114" height="64"/><text class="lab" x="615" y="248" text-anchor="middle" data-i18n="adv_perc"></text><text class="small" x="615" y="268" text-anchor="middle" data-i18n="adv_perc_d"></text>
+    <rect class="box" x="48" y="296" width="114" height="64"/><text class="lab" x="105" y="324" text-anchor="middle" data-i18n="adv_plan"></text><text class="small" x="105" y="344" text-anchor="middle" data-i18n="adv_plan_d"></text>
+    <rect class="box" x="218" y="296" width="114" height="64"/><text class="lab" x="275" y="324" text-anchor="middle" data-i18n="adv_ctrl"></text><text class="small" x="275" y="344" text-anchor="middle" data-i18n="adv_ctrl_d"></text>
+    <rect class="box" x="388" y="296" width="114" height="64"/><text class="lab" x="445" y="324" text-anchor="middle" data-i18n="adv_judge"></text><text class="small" x="445" y="344" text-anchor="middle" data-i18n="adv_judge_d"></text>
+    <rect class="box" x="558" y="296" width="114" height="64"/><text class="lab" x="615" y="324" text-anchor="middle" data-i18n="adv_gen"></text><text class="small" x="615" y="344" text-anchor="middle" data-i18n="adv_gen_d"></text>
+    </g>
+    <rect class="shell" x="130" y="372" width="460" height="30"/>
+    <text class="small shelltext" x="360" y="392" text-anchor="middle" data-i18n="adv_gate"></text>
+  </svg>
   </div>
 
   <h2 data-i18n="demo_h"></h2>
@@ -250,7 +287,7 @@ en:{
  tag:"PROTOCOL v0.1 · DRAFT", title:"CoreShell", sub:"Exact-execution runtime",
  lead:"The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place.",
  intro:"Models err where they compute, copy, and track state by hand — structural variance, not a size problem. CoreShell routes that work to verifiable cores. Capability accumulates as the core library accumulates; swap the model or the harness and the library stands.",
- pos_h:"Where CoreShell sits", pos_p:"Harness hosts, skill instructs, MCP connects, cores execute exactly and prove it. AB evolved cores sit inside the library as research counterparts; exact work defaults to code cores.",
+ pos_h:"Where CoreShell sits", pos_p:"Harness hosts, skill instructs, MCP connects, cores execute exactly and prove it. Exact work defaults to code cores; advanced composite cores get their own diagram below.",
  pos_user:"User client", pos_user_d:"speaks · approves · sees ledger",
  pos_harness:"harness host (Claude Code / Codex / dsh)",
  pos_llm:"Scheduling LLM", pos_llm_d1:"expensive: plan + final review", pos_llm_d2:"cheap: bulk drafting",
@@ -260,20 +297,33 @@ en:{
  pos_shell:"CoreShell shell", pos_shell_d:"router · verifier · event log · profiles · permissions",
  pos_lib:"core library · 52 registered · 34 tools",
  pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
- pos_evolved:"evolved 20 (AB)", pos_evolved_d1:"research counterpart", pos_evolved_d2:"approximate · labeled",
+ pos_evolved:"advanced cores", pos_evolved_d1:"composite · many sub-cores", pos_evolved_d2:"see diagram below",
  pos_return:"verified result + source + ledger back to model, then user",
  pos_robot:"example only, not required — robot lane · simulator first · physical grant",
  pos_perc:"perception core", pos_perc_d:"structured state",
  pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
  pos_ctrl:"control core", pos_ctrl_d:"deadline loop",
  pos_robot_body:"robot", pos_estop:"envelope · e-stop",
+ adv_h:"Inside an advanced core", adv_p:"An advanced core is composite: one registered interface outside, many sub-cores plus its own router, state, and verifier inside. Sub-cores keep their own provenance and guarantee labels; the composite inherits the weakest label on the path it took.",
+ adv_outer:"advanced core (composite) · one interface outside",
+ adv_iface:"registered interface", adv_iface_d:"goal / state in · verified result or refusal out",
+ adv_router:"internal router + state",
+ adv_evo:"evolved AB", adv_evo_d:"20 · research",
+ adv_train:"trained", adv_train_d:"reliability",
+ adv_distill:"distilled", adv_distill_d:"agreement rate",
+ adv_perc:"perception", adv_perc_d:"structured state",
+ adv_plan:"planning", adv_plan_d:"goal -> steps",
+ adv_ctrl:"control", adv_ctrl_d:"example: robot",
+ adv_judge:"judge", adv_judge_d:"acceptance",
+ adv_gen:"generative", adv_gen_d:"artifacts",
+ adv_gate:"internal verifier gate · event log · envelope",
  demo_h:"Live demos", demo_p:"Four browser demos. They simulate the rules — routing, verification, refusal, ledger — and do not connect to the real 52-core library. Costs are illustrative units.",
  d1t:"2 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
  d2t:"3 · One task, three price tiers", d2d:"Expensive plans and reviews, cheap drafts, cores do exact work. Run it and watch the ledger.",
  d3t:"4 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
  run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
  d4t:"1 · User, scheduling model, cores", d4d:"User asks, scheduling model decomposes and dispatches, cores execute, verifier checks, expensive model reviews, answer returns with its ledger. Scheduler simulated by rules here; real deployments plug in a model adapter.",
- send:"Send", retry:"Retry", replay:"Replay", flow_legend:"red: exact core flow · gold: model's own output · teal: robot example branch", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
+ send:"Send", retry:"Retry", replay:"Replay", flow_legend:"flow lines — red: exact cores · gold: model's own output · teal: robot example branch", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -298,7 +348,7 @@ zh:{
  tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
  lead:"大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。",
  intro:"模型亲手算、亲手抄、亲手记状态，错误从这来，是结构方差，不是大小问题。核壳把这类活路由给可验证小核。能力随核库积累，换模型、换 harness，核库不动。",
- pos_h:"核壳在什么位置", pos_p:"harness 宿主，skill 指导，MCP 连接，核精确执行并自证。AB 进化核在核库里作研究对照，精确活默认走代码核。",
+ pos_h:"核壳在什么位置", pos_p:"harness 宿主，skill 指导，MCP 连接，核精确执行并自证。精确活默认走代码核，高级复合核单独一图在下面。",
  pos_user:"用户端", pos_user_d:"说话 · 拍板 · 看账本",
  pos_harness:"harness 宿主（Claude Code / Codex / dsh）",
  pos_llm:"调度大模型", pos_llm_d1:"贵的：规划 + 终审", pos_llm_d2:"便宜的：批量起草",
@@ -308,20 +358,33 @@ zh:{
  pos_shell:"核壳的壳", pos_shell_d:"路由器 · 验算门 · 事件流 · profile 核组合 · 权限边界",
  pos_lib:"核库 · 登记 52 核 · 34 工具",
  pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
- pos_evolved:"进化核 20（AB）", pos_evolved_d1:"研究对照", pos_evolved_d2:"近似 · 如实标注",
+ pos_evolved:"高级核", pos_evolved_d1:"复合核 · 内含多核", pos_evolved_d2:"见下图",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
  pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
  pos_perc:"感知核", pos_perc_d:"结构化状态",
  pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
  pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
  pos_robot_body:"机器人本体", pos_estop:"安全包络 · 急停",
+ adv_h:"高级核内部", adv_p:"高级核是复合核：外面一个登记接口，里面许多子核，加自己的路由器、状态和验算门。子核各带来源和保证标签，复合核按实际走的那条路继承最弱标签。",
+ adv_outer:"高级核（复合核）· 外面一个接口",
+ adv_iface:"登记接口", adv_iface_d:"目标/状态进 · 验过的结果或拒绝出",
+ adv_router:"内部路由器 + 状态",
+ adv_evo:"进化核 AB", adv_evo_d:"20 个 · 研究对照",
+ adv_train:"训练核", adv_train_d:"报可靠性",
+ adv_distill:"蒸馏核", adv_distill_d:"报一致率",
+ adv_perc:"感知核", adv_perc_d:"结构化状态",
+ adv_plan:"规划核", adv_plan_d:"目标 -> 步骤",
+ adv_ctrl:"控制核", adv_ctrl_d:"示例：机器人",
+ adv_judge:"裁判核", adv_judge_d:"验收打分",
+ adv_gen:"生成核", adv_gen_d:"产出工件",
+ adv_gate:"内部验算门 · 事件流 · 安全包络",
  demo_h:"在线演示", demo_p:"四个浏览器演示，模拟路由、验算、拒绝和账本规则，不连真实的 52 核库。成本是示意单位。",
  d1t:"2 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
  d2t:"3 · 一个任务三个价位", d2d:"贵的规划终审，便宜的起草，精确活派核。跑一遍，看账本。",
  d3t:"4 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
  run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
  d4t:"1 · 用户、调度模型、核", d4d:"用户提问，调度模型拆题派活，核执行，验算门查，贵模型终审，答案带账本返回。这里的调度是规则模拟，真实部署换模型适配器。",
- send:"发送", retry:"重试", replay:"重播", flow_legend:"红：精确核数据流 · 金：模型亲手输出 · 青：机器人示例分支", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
+ send:"发送", retry:"重试", replay:"重播", flow_legend:"流量线 — 红：精确核 · 金：模型亲手输出 · 青：机器人示例分支", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -430,7 +493,7 @@ showProto("native");
   let gen=0,paused=false,visible=true,stageIdx=0,timers=[];
   function clearAll(){timers.forEach(clearTimeout);timers=[]}
   function later(fn,ms,g){timers.push(setTimeout(()=>{if(g===gen&&!paused)fn()},ms))}
-  function unlight(){document.querySelectorAll(".posmap .lit,.posmap .dimlit").forEach(e=>e.classList.remove("lit","dimlit"));sweep.setAttribute("width",0);dotModel.setAttribute("opacity",0);dotRobot.setAttribute("opacity",0)}
+  function unlight(){document.querySelectorAll(".posmap .lit,.posmap .dimlit").forEach(e=>e.classList.remove("lit","dimlit"));sweep.setAttribute("width",0);dotModel.setAttribute("opacity",0);dotRobot.setAttribute("opacity",0);$("flowMain").style.opacity=.55;$("flowGold").style.opacity=0;$("flowTeal").style.opacity=0}
   function light(id,cls){const e=$(id);if(e)e.classList.add(cls||"lit")}
   function moveDot(points,dur,g,done,el){el=el||dot;
     const segs=[];let total=0;
@@ -455,7 +518,7 @@ showProto("native");
   const STAGES=[
     g=>{unlight();light("st-user");dot.setAttribute("cx",105);dot.setAttribute("cy",50);dot.setAttribute("opacity",1);later(next,750,g)},
     g=>{moveDot([[105,50],[224,50],[300,78],[384,90]],750,g,()=>{light("st-llm");light("st-skill","dimlit");
-        moveDot([[300,62],[224,50],[150,50]],650,g,()=>later(()=>dotModel.setAttribute("opacity",0),350,g),dotModel);
+        $("flowGold").style.opacity=.85;moveDot([[300,62],[224,50],[150,50]],650,g,()=>later(()=>dotModel.setAttribute("opacity",0),350,g),dotModel);
         later(next,1100,g)})},
     g=>{moveDot([[384,138],[384,176],[360,200],[360,229]],700,g,()=>{light("st-proto");later(next,800,g)})},
     g=>{moveDot([[360,258],[360,320]],500,g,()=>{
@@ -466,7 +529,7 @@ showProto("native");
     g=>{moveDot([[360,382],[360,470]],500,g,()=>{
         ["st-core1","st-core2","st-core3"].forEach((id,i)=>later(()=>light(id),i*180,g));
         later(()=>light("st-core4","dimlit"),560,g);
-        const rb=[...document.querySelectorAll(".posmap .rb")];
+        const rb=[...document.querySelectorAll(".posmap .rb")];$("flowTeal").style.opacity=.85;
         moveDot([[360,528],[360,600],[140,645],[290,645],[440,645],[585,645]],1700,g,()=>{
           moveDot([[585,645],[660,645],[660,339]],850,g,()=>later(()=>dotRobot.setAttribute("opacity",0),300,g),dotRobot);
         },dotRobot);
