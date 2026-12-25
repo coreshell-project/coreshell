@@ -112,7 +112,8 @@
     <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
     <path id="flowMain" class="flowline" stroke="#b94b3e" d="M105 50 L224 50 L300 78 L384 90 L384 176 L360 229 L360 339 L360 470 L78 490 L40 490 L40 736 L330 736 L40 736 L40 50 L105 50"/>
     <path id="flowGold" class="flowline" stroke="#b08434" d="M300 62 L224 50 L150 50"/>
-    <path id="flowTeal" class="flowline" stroke="#266660" d="M570 528 L570 574 L140 574 L140 645 L585 645 L660 645 L660 339"/>
+    <path id="flowTeal" class="flowline" stroke="#266660" d="M570 528 L570 574 L140 574 L140 645 L585 645"/>
+    <path id="flowFeed" class="flowline" stroke="#266660" d="M585 645 L700 645 L700 40 L384 40 L384 58"/>
     <!-- user -->
     <rect class="box" id="st-user" x="20" y="18" width="170" height="64"/>
     <text class="lab" x="105" y="46" text-anchor="middle" data-i18n="pos_user"></text>
@@ -163,6 +164,7 @@
     <path class="arr" d="M360 546 L360 574"/>
     <rect class="host" id="robotLane" x="60" y="578" width="600" height="118"/>
     <path d="M570 528 L570 574 L140 574 L140 606" fill="none" stroke="#266660" stroke-width="1.6" marker-end="url(#ah)"/><text class="small" x="570" y="562" text-anchor="middle" fill="#266660" data-i18n="pos_drive"></text>
+    <path d="M642 645 L700 645 L700 40 L384 40 L384 54" fill="none" stroke="#266660" stroke-width="1.6" marker-end="url(#ah)"/><text class="small" x="692" y="292" text-anchor="end" fill="#266660" data-i18n="pos_feed"></text>
     <text class="small" x="78" y="602" data-i18n="pos_robot"></text>
     <rect class="box rb" x="78" y="612" width="124" height="66"/>
     <text class="lab" x="140" y="642" text-anchor="middle" data-i18n="pos_perc"></text>
@@ -301,7 +303,7 @@ en:{
  pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
  pos_evolved:"advanced cores", pos_evolved_d1:"composite · many sub-cores", pos_evolved_d2:"see diagram below",
  pos_return:"verified result + source + ledger back to model, then user",
- pos_drive:"advanced core drives it", pos_robot:"example only, not required — robot lane · simulator first · physical grant",
+ pos_drive:"advanced core drives it", pos_feed:"state feedback to scheduler", pos_robot:"example only, not required — robot lane · simulator first · physical grant",
  pos_perc:"perception core", pos_perc_d:"structured state",
  pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
  pos_ctrl:"control core", pos_ctrl_d:"deadline loop",
@@ -362,7 +364,7 @@ zh:{
  pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
  pos_evolved:"高级核", pos_evolved_d1:"复合核 · 内含多核", pos_evolved_d2:"见下图",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
- pos_drive:"高级核驱动", pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
+ pos_drive:"高级核驱动", pos_feed:"状态反馈给调度模型", pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
  pos_perc:"感知核", pos_perc_d:"结构化状态",
  pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
  pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
@@ -495,7 +497,7 @@ showProto("native");
   let gen=0,paused=false,visible=true,stageIdx=0,timers=[];
   function clearAll(){timers.forEach(clearTimeout);timers=[]}
   function later(fn,ms,g){timers.push(setTimeout(()=>{if(g===gen&&!paused)fn()},ms))}
-  function unlight(){document.querySelectorAll(".posmap .lit,.posmap .dimlit").forEach(e=>e.classList.remove("lit","dimlit"));sweep.setAttribute("width",0);dotModel.setAttribute("opacity",0);dotRobot.setAttribute("opacity",0);$("flowMain").style.opacity=.55;$("flowGold").style.opacity=0;$("flowTeal").style.opacity=0}
+  function unlight(){document.querySelectorAll(".posmap .lit,.posmap .dimlit").forEach(e=>e.classList.remove("lit","dimlit"));sweep.setAttribute("width",0);dotModel.setAttribute("opacity",0);dotRobot.setAttribute("opacity",0);$("flowMain").style.opacity=.55;$("flowGold").style.opacity=0; $("flowTeal").style.opacity=0;$("flowFeed").style.opacity=0}
   function light(id,cls){const e=$(id);if(e)e.classList.add(cls||"lit")}
   function moveDot(points,dur,g,done,el){el=el||dot;
     const segs=[];let total=0;
@@ -531,7 +533,7 @@ showProto("native");
     g=>{moveDot([[360,382],[360,470]],500,g,()=>{
         ["st-core1","st-core2","st-core3"].forEach((id,i)=>later(()=>light(id),i*180,g));
         later(()=>light("st-core4","dimlit"),560,g);
-        const rb=[...document.querySelectorAll(".posmap .rb")];$("flowTeal").style.opacity=.85;
+        const rb=[...document.querySelectorAll(".posmap .rb")];$("flowTeal").style.opacity=.85;later(()=>{$("flowFeed").style.opacity=.85;light("st-llm")},1900,g);
         moveDot([[360,528],[360,600],[140,645],[290,645],[440,645],[585,645]],1700,g,()=>{
           moveDot([[585,645],[660,645],[660,339]],850,g,()=>later(()=>dotRobot.setAttribute("opacity",0),300,g),dotRobot);
         },dotRobot);
