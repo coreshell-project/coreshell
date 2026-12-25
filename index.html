@@ -110,6 +110,9 @@
   <div class="posmap">
   <svg viewBox="0 0 720 790" role="img" aria-label="CoreShell position map">
     <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
+    <path id="flowMain" class="flowline" stroke="#b94b3e" d="M105 50 L224 50 L300 78 L384 90 L384 176 L360 229 L360 339 L360 470 L78 490 L40 490 L40 736 L330 736 L40 736 L40 50 L105 50"/>
+    <path id="flowGold" class="flowline" stroke="#b08434" d="M300 62 L224 50 L150 50"/>
+    <path id="flowTeal" class="flowline" stroke="#266660" d="M360 528 L360 600 L140 645 L585 645 L660 645 L660 339"/>
     <!-- user -->
     <rect class="box" id="st-user" x="20" y="18" width="170" height="64"/>
     <text class="lab" x="105" y="46" text-anchor="middle" data-i18n="pos_user"></text>
@@ -175,9 +178,6 @@
     <rect class="box accent rb" id="rb-body" x="528" y="612" width="114" height="66"/>
     <text class="lab" x="585" y="638" text-anchor="middle" data-i18n="pos_robot_body"></text>
     <text class="small" x="585" y="660" text-anchor="middle" data-i18n="pos_estop"></text>
-    <path id="flowMain" class="flowline" stroke="#b94b3e" d="M105 50 L224 50 L300 78 L384 90 L384 176 L360 229 L360 339 L360 470 L78 490 L40 490 L40 736 L330 736 L40 736 L40 50 L105 50"/>
-    <path id="flowGold" class="flowline" stroke="#b08434" d="M300 62 L224 50 L150 50"/>
-    <path id="flowTeal" class="flowline" stroke="#266660" d="M360 528 L360 600 L140 645 L585 645 L660 645 L660 339"/>
     <circle id="flowdot" r="7" fill="#b94b3e" opacity="0"/><circle id="dotModel" r="6" fill="#b08434" opacity="0"/><circle id="dotRobot" r="6" fill="#266660" opacity="0"/>
     <!-- return -->
     <path class="arr" d="M60 490 L40 490 L40 736 L330 736"/>
@@ -306,7 +306,7 @@ en:{
  pos_robot_body:"robot", pos_estop:"envelope · e-stop",
  adv_h:"Inside an advanced core", adv_p:"An advanced core is composite: one registered interface outside, many sub-cores plus its own router, state, and verifier inside. Sub-cores keep their own provenance and guarantee labels; the composite inherits the weakest label on the path it took.",
  adv_outer:"advanced core (composite) · one interface outside",
- adv_iface:"registered interface", adv_iface_d:"goal / state in · verified result or refusal out",
+ adv_iface:"registered interface", adv_iface_d:"goal/state in · verified result out",
  adv_router:"internal router + state",
  adv_evo:"evolved AB", adv_evo_d:"20 · research",
  adv_train:"trained", adv_train_d:"reliability",
@@ -367,7 +367,7 @@ zh:{
  pos_robot_body:"机器人本体", pos_estop:"安全包络 · 急停",
  adv_h:"高级核内部", adv_p:"高级核是复合核：外面一个登记接口，里面许多子核，加自己的路由器、状态和验算门。子核各带来源和保证标签，复合核按实际走的那条路继承最弱标签。",
  adv_outer:"高级核（复合核）· 外面一个接口",
- adv_iface:"登记接口", adv_iface_d:"目标/状态进 · 验过的结果或拒绝出",
+ adv_iface:"登记接口", adv_iface_d:"目标/状态进 · 验过的结果出",
  adv_router:"内部路由器 + 状态",
  adv_evo:"进化核 AB", adv_evo_d:"20 个 · 研究对照",
  adv_train:"训练核", adv_train_d:"报可靠性",
