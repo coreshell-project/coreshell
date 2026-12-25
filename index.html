@@ -353,6 +353,15 @@ zh:[
  {label:"二进制加法 1101+0110",run:()=>"10011",op:"BINADD",src:"compiled_core"},
  {label:"引用锚点句",run:()=>"「验算门先验后放行」",op:"QUOTE",src:"code_core"},
  {label:"查一个不存在的键",refuse:"查无此键：弃权，不编造",op:"LOOKUP",src:"lookup_core"},
+ {label:"机器人示例：放杯子",steps:[
+  ["user","用户端","把杯子放到桌上。（可选示例，这里没有真机器人）"],
+  ["model","调度大模型","拆题：感知、规划、控制都是核。我只下目标和约束，不发电机指令。"],
+  ["user","用户端","批准本次任务的 physical 授权，仅限本次。"],
+  ["core","仿真核","同一任务图先在仿真里跑通验收。"],
+  ["core","感知核 + 规划核","杯子在 (0.32, 0.18)，抓取稳定。轨迹避开花瓶。"],
+  ["core","控制核","本地时限闭环执行，安全包络内：力、速度、范围上限写死在核内。"],
+  ["gate","验算门","终态核查：杯子在桌上、直立、没碰倒东西。放行。"]],
+  final:"回到用户端：杯子放好，终态验过，包络未触发。\n账本：核 4 + 调度终审 8 = 12 · 核化率 0.8（5 个节点中 4 个是核）· 仅为示例，模拟运行"},
  {label:"写一首诗",refuse:"开放写作不在域内：归调度模型，核不代答",op:"ASK",src:"router"}]};
 function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function renderChips(){
@@ -415,6 +424,15 @@ en:[
   ["gate","Verifier gate","source[start:end] == quote. Pass."],
   ["model","Scheduling model","Relay verbatim, add nothing."]],
   final:"Answer to user: \"verifier gate first\" — verbatim, offsets attached.\nLedger: core 1 + scheduling 8 = 9 · coreness 0.5"},
+ {label:"Robot example: move a cup",steps:[
+  ["user","User client","Put the cup on the table. (optional example — no real robot here)"],
+  ["model","Scheduling model","Decompose: perceive, plan, control are cores. I set the goal and constraints; I never send motor commands."],
+  ["user","User client","Physical-action grant approved for this task only."],
+  ["core","Sim core","Same task graph passes in simulation first."],
+  ["core","Perception + planning cores","Cup at (0.32, 0.18), grasp stable. Trajectory avoids the vase."],
+  ["core","Control core","Local deadline loop executes inside the safety envelope: force, speed, range capped in-core."],
+  ["gate","Verifier gate","Final state checked: cup on table, upright, nothing knocked over. Pass."]],
+  final:"Answer to user: cup placed, state verified, envelope never triggered.\nLedger: cores 4 + scheduling/review 8 = 12 · coreness 0.8 (4 of 5 nodes) · example only, simulated"},
  {label:"Write a poem",steps:[
   ["user","User client","Write a poem about autumn."],
   ["model","Scheduling model","Open-ended writing: no exact subtask, no core dispatched. I write it myself; coreness stays honestly 0."],
