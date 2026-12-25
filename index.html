@@ -92,7 +92,7 @@
   <h2 data-i18n="pos_h"></h2>
   <p data-i18n="pos_p"></p>
   <div class="posmap">
-  <svg viewBox="0 0 720 600" role="img" aria-label="CoreShell position map">
+  <svg viewBox="0 0 720 790" role="img" aria-label="CoreShell position map">
     <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
     <!-- user -->
     <rect class="box" x="20" y="18" width="170" height="64"/>
@@ -139,9 +139,29 @@
     <text class="lab" x="570" y="478" text-anchor="middle" data-i18n="pos_evolved"></text>
     <text class="small" x="570" y="498" text-anchor="middle" data-i18n="pos_evolved_d1"></text>
     <text class="small" x="570" y="516" text-anchor="middle" data-i18n="pos_evolved_d2"></text>
+
+    <!-- robot lane -->
+    <path class="arr" d="M360 546 L360 574"/>
+    <rect class="host" x="60" y="578" width="600" height="118"/>
+    <text class="small" x="78" y="602" data-i18n="pos_robot"></text>
+    <rect class="box" x="78" y="612" width="124" height="66"/>
+    <text class="lab" x="140" y="642" text-anchor="middle" data-i18n="pos_perc"></text>
+    <text class="small" x="140" y="662" text-anchor="middle" data-i18n="pos_perc_d"></text>
+    <path class="arr" d="M202 645 L224 645"/>
+    <rect class="box" x="228" y="612" width="124" height="66"/>
+    <text class="lab" x="290" y="642" text-anchor="middle" data-i18n="pos_plan"></text>
+    <text class="small" x="290" y="662" text-anchor="middle" data-i18n="pos_plan_d"></text>
+    <path class="arr" d="M352 645 L374 645"/>
+    <rect class="box" x="378" y="612" width="124" height="66"/>
+    <text class="lab" x="440" y="642" text-anchor="middle" data-i18n="pos_ctrl"></text>
+    <text class="small" x="440" y="662" text-anchor="middle" data-i18n="pos_ctrl_d"></text>
+    <path class="arr" d="M502 645 L524 645"/>
+    <rect class="box accent" x="528" y="612" width="114" height="66"/>
+    <text class="lab" x="585" y="638" text-anchor="middle" data-i18n="pos_robot_body"></text>
+    <text class="small" x="585" y="660" text-anchor="middle" data-i18n="pos_estop"></text>
     <!-- return -->
-    <path class="arr" d="M84 546 L84 576 L330 576"/>
-    <text class="small" x="96" y="594" data-i18n="pos_return"></text>
+    <path class="arr" d="M84 696 L84 736 L330 736"/>
+    <text class="small" x="96" y="764" data-i18n="pos_return"></text>
   </svg>
   </div>
 
@@ -228,6 +248,11 @@ en:{
  pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
  pos_evolved:"evolved 20 (AB)", pos_evolved_d1:"research counterpart", pos_evolved_d2:"approximate · labeled",
  pos_return:"verified result + source + ledger return to the model, then to the user",
+ pos_robot:"robot execution lane (example) · simulator first · real-time deadlines · physical grant required",
+ pos_perc:"perception core", pos_perc_d:"state, not raw video",
+ pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
+ pos_ctrl:"control core", pos_ctrl_d:"local loop · deadline",
+ pos_robot_body:"robot", pos_estop:"safety envelope · e-stop",
  demo_h:"Live demos", demo_p:"Three small demos running in your browser, mirroring the reference implementation's rules: exact cores answer, the verifier gate checks, out-of-domain is refused. The real library holds 52 cores and 34 tools; this page shows the shape.",
  d1t:"1 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
  d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
@@ -271,6 +296,11 @@ zh:{
  pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
  pos_evolved:"进化核 20（AB）", pos_evolved_d1:"研究对照", pos_evolved_d2:"近似 · 如实标注",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
+ pos_robot:"机器人执行道（示例）· 仿真先行 · 实时时限 · 须 physical 授权",
+ pos_perc:"感知核", pos_perc_d:"输出状态，不存原视频",
+ pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
+ pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
+ pos_robot_body:"机器人本体", pos_estop:"安全包络 · 急停",
  demo_h:"在线演示", demo_p:"三个在浏览器里真跑的小演示，规则和参考实现一致：精确核答、验算门验、域外拒绝。真实核库 52 核 34 工具，这页演示的是形态。",
  d1t:"1 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
  d2t:"2 · 一个任务三个价位", d2d:"贵模型规划终审，便宜模型起草，精确活派核、零模型 token。跑一遍任务图，看账本。",
