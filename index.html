@@ -464,9 +464,9 @@ zh:[
   ["model","调度大模型","开放写作，没有精确子任务，不派核。我自己写，核化率如实为 0。"],
   ["model","调度大模型","「落叶停在安静的路上……」（模型亲手，功劳如实标）"]],
   final:"回到用户端：诗，功劳记模型，不记任何核。\n账本：只有模型 · 核化率 0"}]};
-let scenTimer=[];let currentScen=null;
+let scenTimer=[];let currentScen=null;let currentScenIdx=0;
 function runScen(sc){
-  currentScen=sc;
+  currentScen=sc;const _i=SCEN[lang].indexOf(sc);currentScenIdx=_i;
   scenTimer.forEach(clearTimeout);scenTimer=[];
   const box=document.getElementById("steps4"),out=document.getElementById("out4");
   box.innerHTML="";box.classList.remove("expanded");out.textContent="";
@@ -498,15 +498,15 @@ function runScen(sc){
 function renderScen(){
   const box=document.getElementById("chips4");box.innerHTML="";
   SCEN[lang].forEach((sc,i)=>{
-    const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.type="button";b.textContent=sc.label;
+    const b=document.createElement("button");b.className="chip"+(i===(currentScenIdx>=0?currentScenIdx:0)?" on":"");b.type="button";b.textContent=sc.label;
     b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");runScen(sc)};
     box.appendChild(b)});
   document.getElementById("send4").textContent=T[lang].send;
   document.getElementById("retry4").textContent=T[lang].retry;
   document.getElementById("ask4").placeholder=T[lang].ask_ph;
-  runScen(SCEN[lang][0]);
+  runScen(SCEN[lang][currentScenIdx>=0?currentScenIdx:0]);
 }
-document.getElementById("retry4").onclick=()=>{if(currentScen)runScen(currentScen)};
+document.getElementById("retry4").onclick=()=>{runScen(currentScenIdx>=0?SCEN[lang][currentScenIdx]:currentScen)};
 document.getElementById("send4").onclick=()=>{
   const q=document.getElementById("ask4").value.trim();if(!q)return;
   const nums=(q.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
