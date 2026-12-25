@@ -110,6 +110,7 @@ The reference implementation evolves with the protocol; status is labeled as it 
 - Library of 51 cores: 20 evolved, 30 code/lookup, 1 router. Interfaces registered per core; checker passes 51/51.
 - Event stream schema v1 landed; coreness is computable. Historical logs without route labels are not backfilled.
 - Shell's six pieces complete: registry with install/remove, version and dependency fields; router; verifier gate; event log; five profile core sets; permission boundary with side-effect tiers. Code-mode orchestration landed: one program, up to 32 core calls, later steps referencing earlier results, profile and permissions propagating from the program level only.
+- Reliability posteriors landed: one Beta posterior per (op, route), updated by verifier outcomes in the event stream; out-of-domain, profile, and permission refusals do not count as failures. Below n=8 no routing advice is given, and guarantee-layer code/lookup cores are never demoted by an empirical posterior. Each core registers a three-tier domain dose (in-domain / edge / out-of-domain); every call result and event carries its domain_zone. A read-only brief entry point summarizes registry, event distribution, posteriors, and ledger entries before any core or routing change. Checks: trust 13/13, domain dose 16/16, brief 14/14, older suites unbroken.
 - No compiled or distilled core instances registered yet; the classes and admission requirements come first, instances are verified per section 8 when they arrive.
 
 ## 11. Extension domains: code, video, film, games, robotics
