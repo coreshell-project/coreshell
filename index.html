@@ -61,6 +61,18 @@
   .step div{font-size:15px}
   .askrow{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
   .askrow input{flex:1;min-width:220px;font-size:15px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+  .posmap{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px;margin:16px 0}
+  .posmap svg{width:100%;height:auto;display:block}
+  .posmap text{font-family:sans-serif;fill:var(--ink)}
+  .posmap .small{font-size:12.5px;fill:var(--grey)}
+  .posmap .lab{font-size:15px;font-weight:700}
+  .posmap .box{fill:var(--bg);stroke:var(--line);rx:10}
+  .posmap .host{fill:none;stroke:var(--grey);stroke-dasharray:6 5;rx:14}
+  .posmap .shell{fill:var(--ink);stroke:var(--ink);rx:10}
+  .posmap .shelltext{fill:var(--bg)}
+  .posmap .accent{stroke:var(--red)}
+  .posmap .arr{stroke:var(--grey);stroke-width:2;fill:none;marker-end:url(#ah)}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -75,6 +87,63 @@
   <p class="lead" data-i18n="lead"></p>
   <p data-i18n="intro"></p>
 
+
+
+  <h2 data-i18n="pos_h"></h2>
+  <p data-i18n="pos_p"></p>
+  <div class="posmap">
+  <svg viewBox="0 0 720 600" role="img" aria-label="CoreShell position map">
+    <defs><marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#726c63"/></marker></defs>
+    <!-- user -->
+    <rect class="box" x="20" y="18" width="170" height="64"/>
+    <text class="lab" x="105" y="46" text-anchor="middle" data-i18n="pos_user"></text>
+    <text class="small" x="105" y="68" text-anchor="middle" data-i18n="pos_user_d"></text>
+    <!-- harness host -->
+    <rect class="host" x="230" y="6" width="470" height="150"/>
+    <text class="small" x="248" y="30" data-i18n="pos_harness"></text>
+    <rect class="box accent" x="248" y="42" width="272" height="96"/>
+    <text class="lab" x="384" y="72" text-anchor="middle" data-i18n="pos_llm"></text>
+    <text class="small" x="384" y="94" text-anchor="middle" data-i18n="pos_llm_d1"></text>
+    <text class="small" x="384" y="114" text-anchor="middle" data-i18n="pos_llm_d2"></text>
+    <rect class="box" x="536" y="42" width="146" height="96"/>
+    <text class="lab" x="609" y="72" text-anchor="middle">skill</text>
+    <text class="small" x="609" y="94" text-anchor="middle" data-i18n="pos_skill_d1"></text>
+    <text class="small" x="609" y="114" text-anchor="middle" data-i18n="pos_skill_d2"></text>
+    <path class="arr" d="M190 50 L224 50"/>
+    <path class="arr" d="M536 90 L526 90"/>
+    <!-- protocol boundary -->
+    <path class="arr" d="M384 156 L384 196"/>
+    <text class="small" x="396" y="182" data-i18n="pos_call"></text>
+    <rect class="box accent" x="120" y="200" width="480" height="58"/>
+    <text class="lab" x="360" y="226" text-anchor="middle" data-i18n="pos_proto"></text>
+    <text class="small" x="360" y="246" text-anchor="middle" data-i18n="pos_proto_d"></text>
+    <path class="arr" d="M360 258 L360 292"/>
+    <!-- shell -->
+    <rect class="shell" x="60" y="296" width="600" height="86"/>
+    <text class="lab shelltext" x="84" y="328" data-i18n="pos_shell"></text>
+    <text class="small shelltext" x="84" y="354" data-i18n="pos_shell_d"></text>
+    <path class="arr" d="M360 382 L360 414"/>
+    <!-- core library -->
+    <rect class="host" x="60" y="418" width="600" height="128"/>
+    <text class="small" x="78" y="442" data-i18n="pos_lib"></text>
+    <rect class="box" x="78" y="452" width="128" height="76"/>
+    <text class="lab" x="142" y="482" text-anchor="middle" data-i18n="pos_code"></text>
+    <text class="small" x="142" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
+    <rect class="box" x="218" y="452" width="128" height="76"/>
+    <text class="lab" x="282" y="482" text-anchor="middle" data-i18n="pos_lookup"></text>
+    <text class="small" x="282" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
+    <rect class="box" x="358" y="452" width="128" height="76"/>
+    <text class="lab" x="422" y="482" text-anchor="middle" data-i18n="pos_compiled"></text>
+    <text class="small" x="422" y="504" text-anchor="middle" data-i18n="pos_exact"></text>
+    <rect class="box" x="498" y="452" width="144" height="76"/>
+    <text class="lab" x="570" y="478" text-anchor="middle" data-i18n="pos_evolved"></text>
+    <text class="small" x="570" y="498" text-anchor="middle" data-i18n="pos_evolved_d1"></text>
+    <text class="small" x="570" y="516" text-anchor="middle" data-i18n="pos_evolved_d2"></text>
+    <!-- return -->
+    <path class="arr" d="M84 546 L84 576 L330 576"/>
+    <text class="small" x="96" y="594" data-i18n="pos_return"></text>
+  </svg>
+  </div>
 
   <h2 data-i18n="demo_h"></h2>
   <p data-i18n="demo_p"></p>
@@ -147,6 +216,18 @@ en:{
  tag:"PROTOCOL v0.1 · DRAFT", title:"CoreShell", sub:"Exact-execution runtime",
  lead:"The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place.",
  intro:"When a model computes, copies, and tracks state by hand, that is where the errors come from. A stronger model does not fix it; the variance is structural. CoreShell takes exact execution out of the model's hands: tasks route to verifiable cores, and whatever fails verification is said out loud. Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.",
+ pos_h:"Where CoreShell sits", pos_p:"The harness hosts, the skill instructs, MCP connects, cores execute exactly and prove it. CoreShell is the layer under the harness: protocol boundary, shell, and core library. The evolved AB cores are one provenance inside the library, kept as research counterparts; exact work defaults to code cores.",
+ pos_user:"User client", pos_user_d:"speaks · approves · sees ledger",
+ pos_harness:"harness host (Claude Code / Codex / dsh)",
+ pos_llm:"Scheduling LLM", pos_llm_d1:"expensive: plan + final review", pos_llm_d2:"cheap: bulk drafting",
+ pos_skill_d1:"how to decompose", pos_skill_d2:"when to dispatch cores",
+ pos_call:"dispatch exact subtasks",
+ pos_proto:"MCP skin  ·  coreshell/1 native protocol", pos_proto_d:"adapter written by CoreShell · identity fixed at launch · refusal is first-class",
+ pos_shell:"CoreShell shell", pos_shell_d:"router · verifier gate · event log · profile core sets · permission boundary",
+ pos_lib:"core library · 52 registered · 34 tools",
+ pos_code:"code 25", pos_lookup:"lookup 6", pos_compiled:"compiled 1", pos_exact:"exact · default route",
+ pos_evolved:"evolved 20 (AB)", pos_evolved_d1:"research counterpart", pos_evolved_d2:"approximate · labeled",
+ pos_return:"verified result + source + ledger return to the model, then to the user",
  demo_h:"Live demos", demo_p:"Three small demos running in your browser, mirroring the reference implementation's rules: exact cores answer, the verifier gate checks, out-of-domain is refused. The real library holds 52 cores and 34 tools; this page shows the shape.",
  d1t:"1 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
  d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
@@ -178,6 +259,18 @@ zh:{
  tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
  lead:"大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。",
  intro:"大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。",
+ pos_h:"核壳在什么位置", pos_p:"harness 宿主，skill 指导，MCP 连接，核精确执行并自证。核壳是 harness 底下那层：协议边界、壳、核库。AB 进化核只是核库里的一类来源，留作研究对照；精确活默认走代码核。",
+ pos_user:"用户端", pos_user_d:"说话 · 拍板 · 看账本",
+ pos_harness:"harness 宿主（Claude Code / Codex / dsh）",
+ pos_llm:"调度大模型", pos_llm_d1:"贵的：规划 + 终审", pos_llm_d2:"便宜的：批量起草",
+ pos_skill_d1:"怎么拆题", pos_skill_d2:"何时派核",
+ pos_call:"派发精确子任务",
+ pos_proto:"MCP 皮  ·  coreshell/1 原生协议", pos_proto_d:"适配层由核壳写 · 身份启动时定死 · 拒绝是一等响应",
+ pos_shell:"核壳的壳", pos_shell_d:"路由器 · 验算门 · 事件流 · profile 核组合 · 权限边界",
+ pos_lib:"核库 · 登记 52 核 · 34 工具",
+ pos_code:"代码核 25", pos_lookup:"查表核 6", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
+ pos_evolved:"进化核 20（AB）", pos_evolved_d1:"研究对照", pos_evolved_d2:"近似 · 如实标注",
+ pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
  demo_h:"在线演示", demo_p:"三个在浏览器里真跑的小演示，规则和参考实现一致：精确核答、验算门验、域外拒绝。真实核库 52 核 34 工具，这页演示的是形态。",
  d1t:"1 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
  d2t:"2 · 一个任务三个价位", d2d:"贵模型规划终审，便宜模型起草，精确活派核、零模型 token。跑一遍任务图，看账本。",
