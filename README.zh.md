@@ -14,7 +14,7 @@
 
 ## 文档
 
-协议全文见 [PROTOCOL.md](PROTOCOL.md)，当前版本 v0.1（草案）。
+协议全文见 [PROTOCOL.zh.md](PROTOCOL.zh.md)，当前版本 v0.1（草案）。英文版 [PROTOCOL.md](PROTOCOL.md)。
 
 ## 状态
 

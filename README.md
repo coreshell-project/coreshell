@@ -18,7 +18,7 @@ Website: https://coreshell-project.github.io/coreshell/ (English default, 中文
 
 ## Documents
 
-Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft (Chinese; English translation pending).
+Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft. Chinese version: [PROTOCOL.zh.md](PROTOCOL.zh.md).
 
 ## Status
 

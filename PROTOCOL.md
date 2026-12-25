@@ -1,208 +1,210 @@
-# 核壳 CoreShell 协议 v0.1
+# CoreShell Protocol v0.1
 
-- 维护者：CoreShell Project
-- 状态：草案（draft），字段可能调整，调整记入变更记录
-- 许可证：协议文本 MIT；参考实现许可证另行声明
-- 变更记录：v0.1 初版，含核来源分类、登记格式、接口契约、验算门、路由、事件流、指标、入库门槛、适配层与扩展域条款
+[中文版](PROTOCOL.zh.md)
 
-核壳是一套精确执行运行时。大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。全程事件日志可审计。
+- Maintainer: CoreShell Project
+- Status: draft; fields may change, changes recorded in the changelog
+- License: protocol text under MIT; reference implementation licensed separately
+- Changelog: v0.1 initial release — core provenance classes, registry format, interface contract, verifier gate, routing, event stream, metrics, admission thresholds, adapter layer, and extension-domain clauses
 
-能力积累等于核库积累。换调度模型，核库不动。换宿主 harness，只重写适配层。
+CoreShell is an exact-execution runtime. The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place. Every call is logged and auditable.
 
-## 1. 核与来源
+Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.
 
-「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。来源用前缀区分，写进登记的 provenance 字段：
+## 1. Cores and provenance
 
-| 来源 | 产线 | 保证层 |
+A core is an interface role, not a provenance. Anything registered in the library, with a clear interface and output behind a verifier gate, can be a core. Provenance is a prefix, recorded in the registry's `provenance` field:
+
+| Provenance | How it is made | Guarantee |
 |---|---|---|
-| 代码核 code | 人或大模型写的确定性程序 | 域内 100% |
-| 查表核 lookup | 登记数据查表，查无弃权 | 域内 100% |
-| 编译核 compiled | 大模型把已知算法写进小模型权重 | 域内 100%，须验一步转移 |
-| 训练核 trained | 梯度训练的小模型 | 近似，报可靠性 |
-| 进化核 evolved | 变异、嫁接、选择搜出的权重（基因组核） | 近似，报可靠性 |
-| 蒸馏核 distilled | 抄大模型行为训练 | 近似，报一致率 |
+| Code core `code` | Deterministic program written by a human or a model | 100% in-domain |
+| Lookup core `lookup` | Registered data tables; abstains on a miss | 100% in-domain |
+| Compiled core `compiled` | A model writes a known algorithm into small-model weights | 100% in-domain; one-step transition verified |
+| Trained core `trained` | Small model trained by gradient descent | Approximate; reliability reported |
+| Evolved core `evolved` | Weights searched by mutation, grafting, selection (genome cores) | Approximate; reliability reported |
+| Distilled core `distilled` | Trained to copy a large model's behavior | Approximate; agreement rate reported |
 
-禁用「核模型」一词，指代不清。
+The term "core model" is banned; it does not say whether it means the core or the model.
 
-保证分三层，不许混说。代码核、查表核、编译核在登记域内承诺满分。训练核、进化核、蒸馏核只报可靠性数字和验算拦截率，不承诺满分。系统级保证不是永远对，是不对就明说：验不过拒绝，域外拒绝，弱核标注 trust。
+Guarantees come in three tiers and must not be conflated. Code, lookup, and compiled cores promise perfection inside their registered domain. Trained, evolved, and distilled cores report reliability numbers and verifier interception rates only; they never promise perfection. The system-level guarantee is not "always right" but "wrong out loud": failed verification is refused, out-of-domain is refused, weak cores carry a trust label.
 
-## 2. 核登记格式
+## 2. Registry format
 
-每个核一条登记，字段如下。参考实现 registry.json 现有 51 核按此格式登记。
+One registry entry per core. The reference implementation's registry.json registers 51 cores in this format.
 
-- `id`：核名，全库唯一，如 COPY、CALC、QUOTE。
-- `provenance`：来源，六类之一（code / lookup / compiled / trained / evolved / distilled）。
-- `domain`：适用域，写清输入范围和约束。域外输入必须拒绝。
-- `interface`：`input`、`output`、`state`、`halt` 四项，加一个可跑的 `example_task`。state 写清有无跨调用状态；halt 写清返回和拒绝条件。
-- `verifier`：验算方式。性质检查、逐字对照、随机对照、盐测，写明哪种。
-- `reliable`：可靠性口径。精确核写域内满分依据；近似核写实测数字、种子数、口径。
-- `credit`：功劳标注。代码核、基因组、查表、大模型亲手分开标，不冒充。
-- `version`、`enabled`、`dependencies`：版本、装卸开关、依赖文件或权重。
-- `default_route` 与对照核：同一 op 有精确核和近似核时，默认路由精确核，近似核留作对照，调用时可指定。
+- `id`: core name, unique across the library, e.g. COPY, CALC, QUOTE.
+- `provenance`: one of the six classes (code / lookup / compiled / trained / evolved / distilled).
+- `domain`: applicable domain, with input range and constraints stated. Out-of-domain input must be refused.
+- `interface`: `input`, `output`, `state`, `halt`, plus a runnable `example_task`. `state` states whether state persists across calls; `halt` states return and refusal conditions.
+- `verifier`: verification method — property check, verbatim comparison, randomized differential test, or salt test — named explicitly.
+- `reliable`: reliability basis. Exact cores state the grounds for in-domain perfection; approximate cores state measured numbers, seed counts, and methodology.
+- `credit`: credit label. Code core, genome, lookup, and the model's own hand are labeled separately and never impersonate each other.
+- `version`, `enabled`, `dependencies`: version, install/remove switch, dependency files or weights.
+- `default_route` and counterpart: when one op has both an exact and an approximate core, routing defaults to the exact core; the approximate core stays as a counterpart and can be requested explicitly.
 
-登记不是文档，是可执行契约。校验脚本逐个真调用每个核的 example_task，全过才算登记有效。
+A registry entry is not documentation; it is an executable contract. A checker invokes every core's `example_task` for real, and registration is valid only when all pass.
 
-## 3. 接口契约
+## 3. Interface contract
 
-调用是结构化任务，至少含 `op` 和该核 interface 声明的输入字段。返回至少含 `ok`、结果、`source`（功劳标注）、`trust`。失败返回 `ok=false` 加拒绝原因，不返回猜测值。
+A call is a structured task containing at least `op` and the input fields the core's interface declares. A return contains at least `ok`, the result, `source` (credit label), and `trust`. Failure returns `ok=false` with a refusal reason, never a guessed value.
 
-四条硬规矩：
+Four hard rules:
 
-1. 域外拒绝。输入超出登记域、字段缺失、类型不对，一律拒绝并说明，不做近似处理。
-2. 查无弃权。查表核查不到键就弃权，不编造条目。
-3. 不静默回退。精确核失败不悄悄换近似核或大模型亲手算；回退必须显式标注来源变化。
-4. 转述可验。调度模型把任务编码成核输入时，编码结果要能被类型和域约束检查拦一道。编码错了核会精确地解错题，这层错误单独计入转述错误率。
+1. Out-of-domain refusal. Input beyond the registered domain, missing fields, or wrong types are refused with an explanation, never approximated.
+2. Abstain on a miss. A lookup core that cannot find a key abstains; it does not invent entries.
+3. No silent fallback. A failed exact core is never quietly swapped for an approximate core or the model's own arithmetic; any fallback must label the change of source explicitly.
+4. Verifiable transcription. When the scheduling model encodes a task into core input, the encoding must be checkable by type and domain constraints. A bad encoding makes the core solve the wrong problem exactly; that error class is counted separately as transcription error rate.
 
-## 4. 验算门
+## 4. Verifier gate
 
-核输出先验后放行。验算方式按核登记：性质检查（结果满足应有性质）、逐字对照（引用类核验 source[start:end]==quote）、随机对照（与独立实现比对）、盐测（分布外和对抗输入）。
+Core output is verified before release. The method follows the registry entry: property checks (the result satisfies the properties it should), verbatim comparison (quote cores verify `source[start:end]==quote`), randomized differential tests against an independent implementation, and salt tests (out-of-distribution and adversarial inputs).
 
-验不过的输出不交给用户，不交给调度模型转述。验算门在壳内实现，不托付宿主 harness 或调度模型的自觉。适配层挂进外部 harness 时，验算门随适配层走，模型没有绕过的入口。
+Output that fails verification reaches neither the user nor the scheduling model for relaying. The verifier gate is implemented inside the shell, never entrusted to the host harness or the scheduling model's discretion. When an adapter mounts the library into an external harness, the gate travels with the adapter; the model has no way around it.
 
-## 5. 路由
+## 5. Routing
 
-路由器把任务分类分发到核。规则分类优先，分类把握不足时拒绝或询问，不硬塞给某个核。开放任务（聊天、写作、翻译、解释）不在核域内，明确拒绝并给出路，不由核冒充完成。
+The router classifies tasks and dispatches them to cores. Rule-based classification comes first; when classification confidence is insufficient, refuse or ask rather than forcing a task onto a core. Open-ended tasks (chat, writing, translation, explanation) are outside the core domain: refuse plainly and point to the way out; cores do not impersonate completion.
 
-同一 op 多核并存时按登记的 default_route 走。近似核的 trust 低于阈值时不接线，只登记不路由，直到证据补足。
+When several cores serve one op, routing follows the registered `default_route`. An approximate core whose trust is below threshold is not wired in: registered but not routed to, until evidence suffices.
 
-## 6. 事件流
+## 6. Event stream
 
-每次调用记一条 append-only 事件，JSON Lines，schema v1 字段：
+Every call records one append-only event, JSON Lines, schema v1 fields:
 
 `v, seq, ts, type, op, core_id, route, source, ok, verified, trust, error_kind, latency_ms`
 
-`route` 在分发时标注（code / genome / lookup / router / rejected），不事后从结果猜。事件只追加不改写。写事件失败不许拖垮核调用本身。
+`route` is labeled at dispatch time (code / genome / lookup / router / rejected), never guessed from the result afterwards. Events are only appended, never rewritten. A failed event write must not take down the core call itself.
 
-事件流是审计和指标的唯一数据源。没有事件标注的调用不计入指标，不补造历史。
+The event stream is the sole data source for audit and metrics. Calls without event labels do not count toward metrics, and history is never backfilled by invention.
 
-## 7. 指标
+## 7. Metrics
 
-coreness（核化率）：可执行子任务中由核完成且验算通过的比例，分三档报。精确核档是 code/lookup 路由成功，近似核档是 evolved/trained/distilled 路由成功，其余为未完成（拒绝、验算不过、未知 op）。配套四数：路由命中率、验算通过率、回退/拒绝率、转述错误率。只报 coreness 不报配套数，等于鼓励把任务硬塞给核。
+Coreness: the share of executable subtasks completed by cores and passed by the verifier, reported in three tiers. The exact tier is successful code/lookup routing; the approximate tier is successful evolved/trained/distilled routing; the rest is unfinished (refused, failed verification, unknown op). Four companion numbers are mandatory: route hit rate, verifier pass rate, fallback/refusal rate, transcription error rate. Reporting coreness without them rewards stuffing tasks into cores.
 
-shellness（壳完备度）：装卸、路由、验算、日志、profile 核组合、权限边界六件的覆盖程度。
+Shellness: coverage of the shell's six pieces — core install/remove, router, verifier gate, event log, profile core sets, permission boundary.
 
-coreness 量结构不量成绩。对外对标时与任务成功率、成本一起报，不单独宣称优越。自测和批量验证流量不算工作负载，指标报告须注明流量构成。
+Coreness measures structure, not achievement. In external comparisons it is reported alongside task success rate and cost, never as a standalone claim of superiority. Self-test and batch-verification traffic is not workload; metric reports must state the traffic composition.
 
-## 8. 入库门槛
+## 8. Admission thresholds
 
-新核入库看端到端可靠性，不看单轮涨分。按来源验：
+New cores are admitted on end-to-end reliability, not single-round score gains. Verification by provenance:
 
-- 代码核：随机对照自测加域外拒绝检查，全过入库。
-- 查表核：数据来源登记，查无弃权实测。
-- 编译核：验一步转移函数正确，再验长程执行不漂移。
-- 训练核、进化核：预注册采用线，新种子复核，盐测过关。单轮过线不算数。
-- 蒸馏核：报与教师一致率和分布外表现。
+- Code cores: randomized differential self-tests plus out-of-domain refusal checks; all must pass.
+- Lookup cores: data source registered; abstain-on-miss measured.
+- Compiled cores: one-step transition function verified, then long-horizon execution checked for drift.
+- Trained and evolved cores: pre-registered adoption line, fresh-seed recheck, salt tests passed. One round over the line does not count.
+- Distilled cores: agreement rate with the teacher and out-of-distribution behavior reported.
 
-证据不足不入库、不接线。核的 trust 随后验更新：事件流里验算通过、拦截、盐测结果持续修正可靠性估计，路由器按后验选核，长期被拦的核降权或停用。
+Insufficient evidence means no admission and no wiring. A core's trust updates as a posterior: verifier passes, interceptions, and salt-test results in the event stream continuously revise the reliability estimate; the router picks cores by posterior, and cores intercepted too often are down-weighted or disabled.
 
-## 9. 适配层
+## 9. Adapter layer
 
-外部 harness（dsh、Claude Code、Codex 等）只作可选宿主。适配层把核库挂进宿主，核库和壳保持独立。接入成功的标准是契约测试双跑：同一套测试在核壳原生壳和宿主适配层各跑一遍，结果逐项一致。
+External harnesses (dsh, Claude Code, Codex, and the like) are optional hosts only. An adapter mounts the core library into the host; library and shell stay independent. Successful integration means contract tests run twice: the same suite in the native CoreShell shell and in the host adapter, results matching item by item.
 
-宿主的模型不决定调不调核、不决定采不采信核输出。路由和验算在壳内，宿主只提供探索、编辑、浏览器等外围能力。
+The host's model does not decide whether to call a core or whether to trust core output. Routing and verification live in the shell; the host provides exploration, editing, browser, and other peripheral capabilities.
 
-## 10. 参考实现现状
+## 10. Reference implementation status
 
-参考实现随协议演进，现状如实标注，不把计划写成已完成：
+The reference implementation evolves with the protocol; status is labeled as it is, plans are not written as done:
 
-- 核库 51 核：进化核 20、代码/查表核 30、路由器 1。接口逐核登记，校验 51/51。
-- 事件流 schema v1 已落地，coreness 可算；历史日志无 route 标注，不补造。
-- profile 核组合、权限边界细化、code mode 编排在队列中，未完成前 shellness 按实际覆盖报。
-- 编译核、蒸馏核暂无登记实例，分类和入库要求先行，实例入库时按第 8 节验。
+- Library of 51 cores: 20 evolved, 30 code/lookup, 1 router. Interfaces registered per core; checker passes 51/51.
+- Event stream schema v1 landed; coreness is computable. Historical logs without route labels are not backfilled.
+- Shell's six pieces complete: registry with install/remove, version and dependency fields; router; verifier gate; event log; five profile core sets; permission boundary with side-effect tiers. Code-mode orchestration landed: one program, up to 32 core calls, later steps referencing earlier results, profile and permissions propagating from the program level only.
+- No compiled or distilled core instances registered yet; the classes and admission requirements come first, instances are verified per section 8 when they arrive.
 
-## 11. 扩展域：代码、视频、电影、游戏、机器人
+## 11. Extension domains: code, video, film, games, robotics
 
-现在的协议管单次精确调用。写代码、生成视频、做电影、做游戏、接机器人干活，任务形态变了：长程、多步、产出是文件和世界状态、有副作用、机器人还有物理后果。协议加五层，核的定义不变，变的是任务和验证的形态。
+The protocol so far governs single exact calls. Writing code, generating video, making films and games, and putting robots to work change the task shape: long-horizon, multi-step, outputs are files and world state, side effects exist, and robotics has physical consequences. The protocol adds five layers; the definition of a core does not change, the shapes of tasks and verification do.
 
-### 11.1 核类型扩展
+### 11.1 Core roles
 
-六类来源之外，按角色再分三类，可与来源组合标注：
+Beyond the six provenances, cores are also classed by role, combinable with provenance labels:
 
-- 生成核 generative：产出代码、画面、声音、关卡等工件。输出不是对错问题，是过不过验收。登记时写清验收方式，不写域内满分。
-- 感知核 perception：把世界变成结构化状态，如判块、画面理解、传感器读数。输出带置信，低置信拒绝或上报，不猜。
-- 执行核 actuator：改变外部世界，如写文件、跑命令、驱动电机。必须带副作用分级和权限声明，见 11.4。
+- Generative cores: produce artifacts such as code, imagery, sound, levels. Output is not right-or-wrong but pass-or-fail acceptance. Registration states the acceptance method, never in-domain perfection.
+- Perception cores: turn the world into structured state, e.g. block judging, scene understanding, sensor readings. Output carries confidence; low confidence refuses or escalates, never guesses.
+- Actuator cores: change the external world, e.g. write files, run commands, drive motors. Must carry side-effect tier and permission declarations; see 11.4.
 
-裁判类小模型是感知核加生成验收的组合：它不产出内容，它验内容。
+Judge-style small models are perception cores combined with generative acceptance: they do not produce content, they verify it.
 
-### 11.2 任务层
+### 11.2 Task layer
 
-单次调用升为任务：任务有 id、目标、预算（时间、算力、费用）、检查点。任务拆成子任务图（DAG），节点是核调用或子任务，边是数据依赖。code mode 编排就是任务图的程序形态。
+Single calls rise to tasks: a task has an id, a goal, a budget (time, compute, cost), and checkpoints. Tasks decompose into a subtask graph (DAG); nodes are core calls or subtasks, edges are data dependencies. Code-mode orchestration is the program form of the task graph.
 
-每个节点产出工件 artifact，工件登记：路径或句柄、哈希、产出核、输入哈希、验收结果。工件可复现、可回滚。长任务中断后从检查点续，不重跑已验收节点。
+Each node produces an artifact, registered with path or handle, hash, producing core, input hash, and acceptance result. Artifacts are reproducible and rollback-able. Long tasks resume from checkpoints after interruption; accepted nodes are not rerun.
 
-### 11.3 验证扩展
+### 11.3 Verification, extended
 
-验算门按域换形态，原则不变：先验后放行，验不过明说。
+The verifier gate changes shape by domain; the principle does not: verify before release, say failures out loud.
 
-- 代码：测试套件、类型检查、复现脚本。测试全绿才放行，测试本身登记版本。
-- 视频/电影：抽帧检查（脸、手、文字、接缝）、时长与规格、音画同步、裁判核打分。生成核产出多候选，验收选优，落选候选留档不删。
-- 游戏：可玩性自动测试（能启动、能通关路径、帧率）、状态机不变量、存档读写往返。
-- 机器人：仿真先行，真机动作过安全包络（见 11.5），感知低置信停机上报。
+- Code: test suites, type checks, reproduction scripts. All green before release; the tests themselves are version-registered.
+- Video/film: frame checks (faces, hands, text, seams), duration and format, audio-video sync, judge-core scoring. Generative cores produce multiple candidates; acceptance picks the best; rejected candidates are archived, not deleted.
+- Games: automated playability tests (boots, completable path, frame rate), state-machine invariants, save/load round-trips.
+- Robotics: simulation first; real-machine actions pass the safety envelope (11.5); low-confidence perception stops and escalates.
 
-生成类验收分两档：硬验收（规格、测试、不变量，不过就拒）和软验收（裁判核分数、人工确认，分数和确认人记进事件流）。软验收不冒充硬验收，保证层标注随工件走。
+Generative acceptance has two tiers: hard acceptance (format, tests, invariants; fail means refuse) and soft acceptance (judge-core scores, human confirmation; score and confirmer recorded in the event stream). Soft acceptance never impersonates hard acceptance; the guarantee label travels with the artifact.
 
-### 11.4 副作用与权限
+### 11.4 Side effects and permissions
 
-执行核按副作用分级登记：只读、可逆写、不可逆写、物理动作。profile 决定装哪些级别的核，任务预算决定能花多少。不可逆写和物理动作默认需要显式授权，授权范围写进任务登记，超范围拒绝。
+Actuator cores register by side-effect tier: read-only, reversible write, irreversible write, physical action. Profiles decide which tiers are installed; task budgets decide how much can be spent. Irreversible writes and physical actions require explicit authorization by default; the authorized scope is written into the task registration, and anything beyond it is refused.
 
-事件流扩展：任务事件、工件事件、授权事件、验收事件与调用事件同流，seq 单调。coreness 在长任务里按子任务算，生成核子任务单独成档，不混精确核档。
+The event stream extends: task events, artifact events, authorization events, and acceptance events share the stream with call events, seq monotonic. Coreness on long tasks is computed per subtask; generative subtasks form their own tier and never mix into the exact tier.
 
-### 11.5 机器人与实时
+### 11.5 Robotics and real time
 
-机器人多三条硬规矩。安全包络：力、速度、活动范围的硬上限在执行核内实现，调度模型无权放宽，包络触发即停机并记事件。实时核声明时限：感知到动作的延迟上限登记在接口，超时按失败处理不补发旧指令。真机前仿真：同一任务图先在仿真核上跑通验收，才允许切真机 profile，切换记授权事件。
+Robotics adds three hard rules. Safety envelope: hard limits on force, speed, and range of motion are implemented inside the actuator core; the scheduling model has no authority to widen them; triggering the envelope stops the machine and records an event. Real-time cores declare deadlines: the latency bound from perception to action is registered in the interface; timeouts count as failure and stale commands are never resent. Simulation before hardware: the same task graph must pass acceptance on simulation cores before switching to a real-machine profile; the switch records an authorization event.
 
-### 11.6 不变的部分
+### 11.6 What does not change
 
-来源分类、保证分层、域外拒绝、查无弃权、不静默回退、功劳标注、事件流审计，扩展域全部沿用。生成核再强也不承诺满分，机器人再顺也不放宽包络。核壳扩的是任务形态和验证形态，不是保证口径。
+Provenance classes, guarantee tiers, out-of-domain refusal, abstain-on-miss, no silent fallback, credit labels, event-stream audit — extension domains inherit all of it. Generative cores never promise perfection however strong; envelopes never widen however smooth the robot. CoreShell expands task shapes and verification shapes, not its guarantee language.
 
-## 12. 更多领域
+## 12. More domains
 
-每个领域进核壳的问法一样：哪部分能精确化成核，验证靠什么，红线在哪。答不出验证方式的领域不接，只登记为域外。
+Every domain enters by the same questions: what part can be made exact as a core, what verifies it, and where the red lines are. Whatever cannot state its verification method is not wired in; it is registered as out-of-domain.
 
-- 数据与科研：清洗、统计、绘图数据走代码核，结论数字必须能从原始数据重算，事件流记数据哈希。探索性分析是调度模型的活，数字落地归核。红线：不许把估算标成实测，缺失数据注明来源。
-- 办公与文档：格式转换、表格公式、引用核查走精确核；起草是生成核，验收靠裁判核加人工确认。红线：对外发送是不可逆写，授权后才执行。
-- 金融：记账、对账、费率计算走代码核，金额用整数分不用浮点。交易下单是不可逆写加物理级后果，默认人工授权、限额在执行核内、超限拒绝。预测类一律近似档，不承诺收益。
-- 医疗健康：剂量计算、单位换算、量表打分走代码核；诊断建议是感知加生成，只报置信和依据，不下确诊结论。红线：涉及用药和急症，核输出必须带人工复核标记，低置信直接转人工。
-- 教育：出题、判分、步骤验算走核，答案先程序验算再出题；讲解是生成核，验收靠答案一致性。红线：题目结论未经验证不出。
-- 法律合规：条文引用走引用核逐字切段，期限计算走日期核；意见生成是软验收，标注非正式法律意见。红线：引用不存在的条文等于编造，引用核查无必须弃权。
-- 电商运营：选品打分、利润测算走代码核，估算项逐项标注估算口径和数据来源；上架、改价是不可逆写需授权。红线：拿不到的数据注明需第三方，不把估算当真实值。
-- 智能家居与 IoT：状态读取是感知核，开关调节是执行核，物理动作分级。红线：门锁、燃气、加热类设备默认最高授权级，离线状态不明时拒绝动作不猜状态。
-- 无人机与自动驾驶：感知、规划、控制三层核分离，安全包络和实时时限同机器人条款，仿真加封闭场地验证后才上开放环境。红线：包络参数调度模型无权改，感知低置信降级停车或悬停，不带病行驶。
-- 网络安全：扫描、日志分析走代码核，结论带证据引用；渗透动作是执行核，授权范围写进任务，超范围拒绝。红线：无授权目标不扫描不攻击，事件流全程留痕。
-- 翻译与本地化：术语表走查表核强制一致，数字、日期、单位走代码核转换，译文生成是生成核，验收靠回译一致性和术语命中率。红线：专名和数字不许自由发挥。
-- 音乐与音频：节拍、音高、响度测量走代码核，生成是生成核，验收靠规格（时长、采样率、响度）和裁判打分。红线：版权素材来源登记，不明来源不入库。
-- 3D 与建筑：几何计算、碰撞检测、工程量走代码核，渲染生成是生成核，验收靠尺寸标注和结构不变量。红线：承重和安全相关数字只出代码核结果并标人工复核。
-- 农业与工业控制：传感器读数感知核，灌溉、产线动作执行核，包络和授权同机器人。红线：批量物理动作先小范围试运行验收，再扩范围。
+- Data and research: cleaning, statistics, and plotting data go to code cores; conclusion numbers must be recomputable from raw data, with data hashes in the event stream. Exploratory analysis is the scheduling model's work; landing numbers belongs to cores. Red line: estimates are never labeled as measurements; missing data states its source.
+- Office and documents: format conversion, spreadsheet formulas, and citation checks go to exact cores; drafting is generative, accepted by judge cores plus human confirmation. Red line: sending externally is an irreversible write, executed only after authorization.
+- Finance: bookkeeping, reconciliation, and fee computation go to code cores; money is integer cents, never floats. Placing trades is an irreversible write with physical-grade consequences: human authorization by default, limits inside the actuator core, over-limit refused. Prediction is always approximate tier; returns are never promised.
+- Medicine and health: dosage computation, unit conversion, and scale scoring go to code cores; diagnostic advice is perception plus generation, reporting confidence and grounds only, never a definitive diagnosis. Red line: medication and emergency output must carry a human-review mark; low confidence goes straight to a human.
+- Education: problem generation, grading, and step verification go to cores; answers are program-verified before a problem is issued. Explanation is generative, accepted by answer consistency. Red line: no problem ships with an unverified conclusion.
+- Law and compliance: statute citations go through quote cores as verbatim slices; deadline computation goes to date cores. Opinion generation is soft acceptance, labeled as not formal legal advice. Red line: citing a nonexistent provision is fabrication; quote cores abstain on a miss.
+- E-commerce operations: product scoring and profit estimation go to code cores, with estimated items labeled by estimation basis and data source. Listing and price changes are irreversible writes needing authorization. Red line: unavailable data is labeled as needing a third party; estimates are never dressed as facts.
+- Smart home and IoT: state reading is perception; switching and adjustment are actuation, tiered as physical action. Red line: locks, gas, and heating devices default to the highest authorization tier; unknown offline state means refuse, never guess the state.
+- Drones and autonomous driving: perception, planning, and control cores are separate layers; safety envelope and real-time deadlines follow the robotics clauses; simulation plus closed-course verification precede open environments. Red line: the scheduling model cannot change envelope parameters; low-confidence perception degrades to stop or hover, never drives on impaired.
+- Cybersecurity: scanning and log analysis go to code cores, conclusions carry evidence citations. Penetration actions are actuator cores; the authorized scope is written into the task and anything beyond it is refused. Red line: no scanning or attacking unauthorized targets; the event stream keeps the full record.
+- Translation and localization: glossaries are enforced by lookup cores; numbers, dates, and units convert through code cores. Translation generation is generative, accepted by back-translation consistency and glossary hit rate. Red line: proper names and numbers never improvise.
+- Music and audio: tempo, pitch, and loudness measurement go to code cores; generation is generative, accepted by format specs (duration, sample rate, loudness) and judge scoring. Red line: copyrighted material registers its source; unknown-source material does not enter the library.
+- 3D and architecture: geometry computation, collision detection, and quantity takeoff go to code cores; rendering is generative, accepted by dimension labels and structural invariants. Red line: load-bearing and safety numbers come only from code cores and carry a human-review mark.
+- Agriculture and industrial control: sensor readings are perception; irrigation and line actions are actuation, envelope and authorization as in robotics. Red line: bulk physical actions run small-scope trial acceptance first, then scale.
 
-领域扩展不改协议骨架：新领域进来，先登记核的来源、角色、域、验证、副作用级别，五样齐了才接线。验证方式答不出的部分留给调度模型并标注未核化，coreness 如实低，不硬凑。
+Domain expansion does not change the protocol skeleton: a new domain first registers each core's provenance, role, domain, verification, and side-effect tier; all five present before wiring. Whatever cannot state its verification stays with the scheduling model, labeled un-cored, coreness honestly low, never padded.
 
-## 13. 领域续扩与横切条款（仍为 0.1）
+## 13. Further domains and cross-cutting clauses (still 0.1)
 
-版本不动，领域继续按同一问法扩：精确化部分、验证方式、红线。
+The version does not move; domains keep expanding by the same questions: what can be made exact, what verifies it, where the red lines are.
 
-- 客服与销售：订单、库存、价格查询走查表核，答复生成是生成核，验收靠事实引用核查。红线：承诺类答复（退款、时效）必须有核数据支撑，无数据不承诺。
-- 人力资源：考勤、薪资、假期计算走代码核，简历筛选是感知加裁判，只报匹配依据。红线：录用、解雇决定不由核单独作出，人工确认记事件。
-- 供应链与物流：路径规划、库存水位、运费计算走代码核，预测需求是近似档报区间。红线：自动下单补货设限额，超限授权。
-- 能源与电力：负荷计算、计量结算走代码核，调度动作是执行核加安全包络。红线：电网级动作仿真验证和人工授权双门。
-- 气象与环境：观测数据处理走代码核，预报是近似档报概率和置信区间。红线：灾害预警措辞按登记模板，不自由发挥等级。
-- 航天与科研仪器：轨道、姿态计算走代码核或编译核，遥测感知带时限，指令上注是最高授权级执行核。红线：指令先地面仿真全程回放验证，再上注。
-- 生物医药研发：序列比对、剂量梯度、统计检验走代码核，候选生成是生成核，验收靠实验数据回填。红线：涉及病原和毒性的设计请求按安全审查拒绝，不因核化放行。
-- 材料与化学：配比、摩尔计算、物性查表走精确核，合成路线生成是软验收。红线：危险品合成步骤按安全审查处理。
-- 芯片与硬件设计：时序分析、功耗估算、规则检查走代码核，布局生成验收靠 DRC/LVS 硬检查。红线：流片是不可逆写，签核清单全过加人工授权。
-- 通信与网络运维：配置生成验收靠语法和策略检查，变更执行分级授权，先影子模式验证。红线：核心网变更窗口外拒绝执行。
-- 媒体与新闻：事实核查走引用核，数据图表数字从源数据重算，稿件生成软验收。红线：引语逐字核对，查无出处不发。
-- 广告与营销：投放数据统计走代码核，文案生成验收靠裁判核和合规词表查表。红线：功效宣称必须有依据登记，无依据拒绝生成该宣称。
-- 体育与健身：成绩、排名、训练负荷计算走代码核，动作识别是感知核报置信。红线：伤病建议转医疗条款，不下诊断。
-- 交通出行：路线、时刻、票价走查表和代码核，预订是不可逆写授权执行。红线：实时状态查无就说查无，不拿历史数据冒充实时。
-- 房地产与保险：面积、税费、保费计算走代码核，估价是近似档报区间和依据。红线：合同条款引用逐字核，承保决定人工确认。
-- 政务与公共服务：资格条件查表核逐项核，材料清单生成验收靠规则覆盖检查。红线：审批决定不由核作出，只出核查结果。
-- 无障碍：手语识别、语音转写是感知核报置信，字幕生成验收靠转写一致性。红线：低置信片段标注不确定，不补造内容。
+- Customer service and sales: order, inventory, and price queries go to lookup cores; reply generation is generative, accepted by factual-citation checks. Red line: commitment replies (refunds, timelines) need core data behind them; no data, no commitment.
+- Human resources: attendance, payroll, and leave computation go to code cores; resume screening is perception plus judging, reporting match grounds only. Red line: hiring and firing decisions are never made by a core alone; human confirmation is recorded as an event.
+- Supply chain and logistics: route planning, inventory levels, and freight computation go to code cores; demand forecasting is approximate tier, reported as intervals. Red line: automatic replenishment orders carry limits; over-limit needs authorization.
+- Energy and power: load computation and metering settlement go to code cores; dispatch actions are actuator cores under a safety envelope. Red line: grid-level actions pass both simulation verification and human authorization.
+- Weather and environment: observation processing goes to code cores; forecasts are approximate tier, reported as probabilities with confidence intervals. Red line: disaster-warning wording follows registered templates; alert levels never improvise.
+- Spaceflight and research instruments: orbit and attitude computation go to code or compiled cores; telemetry perception carries deadlines; command uplink is the highest authorization tier of actuator. Red line: commands pass full ground-simulation replay verification before uplink.
+- Biomedical research: sequence alignment, dose gradients, and statistical tests go to code cores; candidate generation is generative, accepted by experimental data fed back. Red line: design requests involving pathogens and toxins are refused under safety review; being cored grants no pass.
+- Materials and chemistry: ratios, molar computation, and property lookup go to exact cores; synthesis-route generation is soft acceptance. Red line: hazardous synthesis steps go through safety review.
+- Chips and hardware design: timing analysis, power estimation, and rule checks go to code cores; layout generation is accepted by DRC/LVS hard checks. Red line: tape-out is an irreversible write; the sign-off checklist must fully pass, plus human authorization.
+- Telecom and network operations: configuration generation is accepted by syntax and policy checks; change execution is tier-authorized, verified in shadow mode first. Red line: core-network changes outside the change window are refused.
+- Media and news: fact-checking goes through quote cores; chart numbers are recomputed from source data; draft generation is soft acceptance. Red line: quotes are verified verbatim; no source, no publication.
+- Advertising and marketing: campaign statistics go to code cores; copy generation is accepted by judge cores and compliance word-list lookup. Red line: efficacy claims need registered grounds; without grounds, generating the claim is refused.
+- Sports and fitness: results, rankings, and training-load computation go to code cores; motion recognition is perception reporting confidence. Red line: injury advice defers to the medicine clauses; no diagnosis.
+- Travel and transport: routes, timetables, and fares go to lookup and code cores; booking is an irreversible write under authorization. Red line: live status that cannot be found is said to be not found; historical data never impersonates live data.
+- Real estate and insurance: area, tax, and premium computation go to code cores; valuation is approximate tier, reported as intervals with grounds. Red line: contract clauses are quoted verbatim; underwriting decisions get human confirmation.
+- Government and public services: eligibility conditions are checked item by item by lookup cores; document checklists are accepted by rule-coverage checks. Red line: approval decisions are not made by cores; cores output check results only.
+- Accessibility: sign-language recognition and speech transcription are perception cores reporting confidence; subtitle generation is accepted by transcription consistency. Red line: low-confidence segments are marked uncertain; content is never invented to fill them.
 
-横切条款，全部领域适用：
+Cross-cutting clauses, all domains:
 
-- 数据分级：核登记声明接触的数据级别（公开、内部、个人、敏感），profile 决定能装哪级，事件流只记哈希和级别不记原文敏感内容。
-- 隐私最小化：感知核只输出任务需要的结构化状态，原始音视频默认不落盘，落盘须登记理由和保留期。
-- 离线与边缘：核声明运行位置（本地、边缘、云端）和资源上限，断网时云端核明确不可用，不静默降级成近似核。
-- 成本预算：任务预算含费用上限，生成核调用记单价和用量，超预算停机上报，不欠费续跑。
-- 多核冲突：两个核结论不一致时不投票掩盖，按保证层高者优先并把冲突记事件；同层冲突上报调度模型或人工。
-- 版本与回滚：核升级保留旧版登记，任务可钉版本；新版验算拦截率异常升高自动回滚并告警。
+- Data tiers: core registration declares the data tier it touches (public, internal, personal, sensitive); profiles decide which tiers may be installed; the event stream records hashes and tiers, never sensitive raw content.
+- Privacy minimization: perception cores output only the structured state the task needs; raw audio/video is not persisted by default; persistence requires a registered reason and retention period.
+- Offline and edge: cores declare where they run (local, edge, cloud) and their resource ceilings; when offline, cloud cores are plainly unavailable, never silently degraded to approximate cores.
+- Cost budget: task budgets include a cost ceiling; generative core calls record unit price and usage; over budget stops and escalates, never runs on credit.
+- Multi-core conflict: when two cores disagree, no voting to paper over it; the higher guarantee tier wins and the conflict is recorded as an event; same-tier conflicts escalate to the scheduling model or a human.
+- Versioning and rollback: core upgrades keep the old registration; tasks may pin versions; if a new version's verifier interception rate spikes abnormally, it rolls back automatically with an alert.
