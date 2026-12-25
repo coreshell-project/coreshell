@@ -172,8 +172,8 @@
     <text class="small" x="585" y="660" text-anchor="middle" data-i18n="pos_estop"></text>
     <circle id="flowdot" r="7" fill="#b94b3e" opacity="0"/>
     <!-- return -->
-    <path class="arr" d="M84 696 L84 736 L330 736"/>
-    <text class="small" x="96" y="764" data-i18n="pos_return"></text>
+    <path class="arr" d="M60 490 L40 490 L40 736 L330 736"/>
+    <text class="small" x="52" y="764" data-i18n="pos_return"></text>
   </svg>
   <div style="text-align:right;margin-top:8px"><button class="chip" id="posReplay" type="button"></button></div>
   </div>
@@ -464,8 +464,8 @@ showProto("native");
         ["st-core1","st-core2","st-core3"].forEach((id,i)=>later(()=>light(id),i*180,g));
         later(()=>light("st-core4","dimlit"),560,g);
         later(next,1100,g)})},
-    g=>{moveDot([[142,528],[84,600],[84,736],[330,736]],900,g,()=>{
-        later(()=>{moveDot([[330,736],[84,736],[84,90],[105,72]],900,g,()=>{light("st-user");later(()=>{dot.setAttribute("opacity",0);next()},1500,g)})},250,g)})},
+    g=>{moveDot([[78,490],[40,490],[40,736],[330,736]],900,g,()=>{
+        later(()=>{moveDot([[330,736],[40,736],[40,50],[105,50]],900,g,()=>{light("st-user");later(()=>{dot.setAttribute("opacity",0);next()},1500,g)})},250,g)})},
   ];
   function next(){stageIdx=(stageIdx+1)%STAGES.length;if(visible&&!paused)STAGES[stageIdx](gen)}
   function play(){gen++;clearAll();paused=false;stageIdx=0;unlight();if(visible)STAGES[0](gen)}
