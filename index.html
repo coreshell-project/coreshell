@@ -176,7 +176,7 @@
   <div class="demo">
     <h3 data-i18n="d4t"></h3><p data-i18n="d4d"></p>
     <div class="chips" id="chips4"></div>
-    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button></div>
+    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button><button class="chip" id="retry4" type="button"></button></div>
     <div class="steps" id="steps4"></div>
     <div class="out" id="out4"></div>
   </div>
@@ -265,7 +265,7 @@ en:{
  d3t:"4 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
  run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
  d4t:"1 · User, scheduling model, cores", d4d:"User asks, scheduling model decomposes and dispatches, cores execute, verifier checks, expensive model reviews, answer returns with its ledger. Scheduler simulated by rules here; real deployments plug in a model adapter.",
- send:"Send", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
+ send:"Send", retry:"Retry", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -313,7 +313,7 @@ zh:{
  d3t:"4 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
  run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
  d4t:"1 · 用户、调度模型、核", d4d:"用户提问，调度模型拆题派活，核执行，验算门查，贵模型终审，答案带账本返回。这里的调度是规则模拟，真实部署换模型适配器。",
- send:"发送", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
+ send:"发送", retry:"重试", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -464,8 +464,9 @@ zh:[
   ["model","调度大模型","开放写作，没有精确子任务，不派核。我自己写，核化率如实为 0。"],
   ["model","调度大模型","「落叶停在安静的路上……」（模型亲手，功劳如实标）"]],
   final:"回到用户端：诗，功劳记模型，不记任何核。\n账本：只有模型 · 核化率 0"}]};
-let scenTimer=[];
+let scenTimer=[];let currentScen=null;
 function runScen(sc){
+  currentScen=sc;
   scenTimer.forEach(clearTimeout);scenTimer=[];
   const box=document.getElementById("steps4"),out=document.getElementById("out4");
   box.innerHTML="";box.classList.remove("expanded");out.textContent="";
@@ -501,9 +502,11 @@ function renderScen(){
     b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");runScen(sc)};
     box.appendChild(b)});
   document.getElementById("send4").textContent=T[lang].send;
+  document.getElementById("retry4").textContent=T[lang].retry;
   document.getElementById("ask4").placeholder=T[lang].ask_ph;
   runScen(SCEN[lang][0]);
 }
+document.getElementById("retry4").onclick=()=>{if(currentScen)runScen(currentScen)};
 document.getElementById("send4").onclick=()=>{
   const q=document.getElementById("ask4").value.trim();if(!q)return;
   const nums=(q.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
