@@ -222,3 +222,12 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 - **MCP** 是工具连接协议：标准化工具声明和调用搬运，工具返回什么就信什么。核壳双向接。向外，核库暴露为 MCP server，声明由 registry 生成，验算门、拒绝语义、事件流随每次调用走，任何 MCP 客户端不用采用整套壳就得到精确执行。向内，外部 MCP 工具登记为工具层核，声明副作用等级（第 11.2 节），返回过验算包装再进任务图，不裸信。
 
 分工一句话：harness 宿主，skill 指导，MCP 连接，核精确执行并自证。
+
+## 15. 原生协议（coreshell/1）
+
+核壳有自己的线协议；MCP 是同一套语义的兼容皮，不是语义本体。两头都是自有系统的封闭部署全程走原生协议；开放生态按第 14 节走 MCP 绑定。信封与传输分离：stdio JSON Lines 是参考绑定，HTTP/WebSocket 绑定复用同一信封。
+
+- 请求：`{"v":1,"id":<任意>,"type":"hello|call|program|task_graph|describe","payload":{...}}`。hello 协商版本并返回能力（工具数、保证字段）；describe 返回 registry 生成的工具声明；call 是一次核调用；program 是 code mode 编排；task_graph 是跨核与模型的完整 DAG 派发。
+- 响应：`{"v":1,"id":<回显>,"ok":bool,"result":...,"meta":{...}}`；拒绝时 `"error":{"kind":...,"message":...}` 并附核结果。meta 在信封层携带保证字段——source、provenance、verified、domain_zone、route——客户端只读 result 正文也丢不掉。拒绝是一等响应，永不伪装成空成功。
+- 身份来自连接，不来自消息：caller 与 profile 在启动/握手时定死；payload 自报不同的 caller/profile 或携带 grants，协议层直接拒（protocol_privilege）。版本不符回 protocol_version，畸形请求回 protocol_bad_request，两者都不带走连接。
+- 等价要求：同一请求经原生协议、MCP 绑定、进程内中枢三面，结果、来源、拒绝类型必须一致，契约测试三面同跑。
