@@ -51,6 +51,16 @@
   .node.done{opacity:1}
   .node span{color:var(--grey)}
   .runbtn{font-family:sans-serif;font-size:15px;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 22px;cursor:pointer;margin:0 0 12px}
+
+  .steps{display:grid;gap:8px;margin:0 0 12px}
+  .step{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 14px;opacity:.35;transition:opacity .3s}
+  .step.on{opacity:1}
+  .actor{font-family:sans-serif;font-size:12.5px;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-top:2px}
+  .actor.user{color:var(--grey)} .actor.model{color:var(--red);border-color:var(--red)}
+  .actor.core{color:#266660;border-color:#266660} .actor.gate{color:#b08434;border-color:#b08434}
+  .step div{font-size:15px}
+  .askrow{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+  .askrow input{flex:1;min-width:220px;font-size:15px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -89,6 +99,15 @@
       <button class="chip" id="tab-mcp" type="button">MCP</button>
     </div>
     <div class="out" id="out3"></div>
+  </div>
+
+
+  <div class="demo">
+    <h3 data-i18n="d4t"></h3><p data-i18n="d4d"></p>
+    <div class="chips" id="chips4"></div>
+    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button></div>
+    <div class="steps" id="steps4"></div>
+    <div class="out" id="out4"></div>
   </div>
 
   <h2 data-i18n="cores_h"></h2>
@@ -133,6 +152,8 @@ en:{
  d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
  d3t:"3 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
  run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
+ d4t:"4 · User client and scheduling model", d4d:"The full loop: the user speaks in the client, the scheduling model decomposes and dispatches, cores and the cheap model execute, the verifier gate checks, the expensive model reviews, and the answer returns to the user with its ledger. The scheduler here is a rule simulation; in a real deployment it is a model adapter. Core execution and refusal rules match the reference implementation.",
+ send:"Send", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -162,6 +183,8 @@ zh:{
  d2t:"2 · 一个任务三个价位", d2d:"贵模型规划终审，便宜模型起草，精确活派核、零模型 token。跑一遍任务图，看账本。",
  d3t:"3 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
  run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
+ d4t:"4 · 用户端与调度大模型", d4d:"完整回路：用户在客户端说话，调度大模型拆题派活，核和便宜模型执行，验算门查，贵模型终审，答案带账本回到用户端。这里的调度是规则模拟，真实部署换模型适配器；核执行与拒绝规则同参考实现。",
+ send:"发送", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -250,8 +273,93 @@ function showProto(which){
 document.getElementById("tab-native").onclick=()=>showProto("native");
 document.getElementById("tab-mcp").onclick=()=>showProto("mcp");
 showProto("native");
-document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); renderChips(); renderNodes(); };
-apply();renderChips();renderNodes();
+
+const SCEN={
+en:[
+ {label:"Sort, sum, conclude",steps:[
+  ["user","User client","Sort [3,1,4,1,5], sum them, then write one concluding sentence."],
+  ["model","Scheduling model","Decompose: SORT and SUM are exact -> cores. The sentence is open -> cheap draft model. I plan and review; I do not compute."],
+  ["core","Cores","SORT -> [1,1,3,4,5] · SUM -> 14 · source: code_core"],
+  ["core","Cheap model","Draft: \"Sorted, the five numbers total 14.\""],
+  ["gate","Verifier gate","Numbers in the draft match core output 14. Pass."],
+  ["model","Expensive model","Final review: wording fine, numbers untouched. Release."]],
+  final:"Answer to user: [1,1,3,4,5], total 14. Sorted, the five numbers total 14.\nLedger: cores 2 + draft 5 + review 8 = 15 · coreness 0.5 (2 of 4 executable nodes)"},
+ {label:"Verify a quote",steps:[
+  ["user","User client","Does the source really say \"verifier gate first\"? Quote it exactly."],
+  ["model","Scheduling model","Exact quotation -> QUOTE core. I will not recall it from memory."],
+  ["core","QUOTE core","Anchor found once. Verbatim span returned with offsets."],
+  ["gate","Verifier gate","source[start:end] == quote. Pass."],
+  ["model","Scheduling model","Relay verbatim, add nothing."]],
+  final:"Answer to user: \"verifier gate first\" — verbatim, offsets attached.\nLedger: core 1 + scheduling 8 = 9 · coreness 0.5"},
+ {label:"Write a poem",steps:[
+  ["user","User client","Write a poem about autumn."],
+  ["model","Scheduling model","Open-ended writing: no exact subtask, no core dispatched. I write it myself; coreness stays honestly 0."],
+  ["model","Scheduling model","\"Leaves settle on the quiet road…\" (model's own hand, labeled as such)"]],
+  final:"Answer to user: the poem, credited to the model, not to any core.\nLedger: model only · coreness 0"}],
+zh:[
+ {label:"排序求和写结论",steps:[
+  ["user","用户端","把 [3,1,4,1,5] 排序，求和，再写一句结论。"],
+  ["model","调度大模型","拆题：排序、求和是精确活 -> 派核。写句子是开放活 -> 派便宜模型。我只规划终审，不亲手算。"],
+  ["core","小核","SORT -> [1,1,3,4,5] · SUM -> 14 · 来源 code_core"],
+  ["core","便宜模型","起草：「排好后，五个数合计 14。」"],
+  ["gate","验算门","稿中数字与核输出 14 一致。放行。"],
+  ["model","贵模型","终审：表达没问题，数字未改。放行。"]],
+  final:"回到用户端：[1,1,3,4,5]，合计 14。排好后，五个数合计 14。\n账本：核 2 + 起草 5 + 终审 8 = 15 · 核化率 0.5（4 个可执行节点中 2 个是核）"},
+ {label:"核对一句引用",steps:[
+  ["user","用户端","原文真说了「验算门先验后放行」吗？逐字引给我。"],
+  ["model","调度大模型","逐字引用 -> 派 QUOTE 核。我不凭记忆复述。"],
+  ["core","引用核","锚点命中一次，逐字切段返回，带偏移。"],
+  ["gate","验算门","source[start:end] 与引文逐字相等。放行。"],
+  ["model","调度大模型","原样转述，不添字。"]],
+  final:"回到用户端：「验算门先验后放行」，逐字，偏移附上。\n账本：核 1 + 调度 8 = 9 · 核化率 0.5"},
+ {label:"写一首诗",steps:[
+  ["user","用户端","写一首关于秋天的诗。"],
+  ["model","调度大模型","开放写作，没有精确子任务，不派核。我自己写，核化率如实为 0。"],
+  ["model","调度大模型","「落叶停在安静的路上……」（模型亲手，功劳如实标）"]],
+  final:"回到用户端：诗，功劳记模型，不记任何核。\n账本：只有模型 · 核化率 0"}]};
+let scenTimer=[];
+function runScen(sc){
+  scenTimer.forEach(clearTimeout);scenTimer=[];
+  const box=document.getElementById("steps4"),out=document.getElementById("out4");
+  box.innerHTML="";out.textContent="";
+  sc.steps.forEach(st=>{
+    const d=document.createElement("div");d.className="step";
+    d.innerHTML='<span class="actor '+st[0]+'">'+esc(st[1])+'</span><div>'+esc(st[2])+'</div>';
+    box.appendChild(d)});
+  [...box.children].forEach((el,i)=>scenTimer.push(setTimeout(()=>el.classList.add("on"),i*650)));
+  scenTimer.push(setTimeout(()=>{out.textContent=sc.final},sc.steps.length*650));
+}
+function renderScen(){
+  const box=document.getElementById("chips4");box.innerHTML="";
+  SCEN[lang].forEach((sc,i)=>{
+    const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.type="button";b.textContent=sc.label;
+    b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");runScen(sc)};
+    box.appendChild(b)});
+  document.getElementById("send4").textContent=T[lang].send;
+  document.getElementById("ask4").placeholder=T[lang].ask_ph;
+  runScen(SCEN[lang][0]);
+}
+document.getElementById("send4").onclick=()=>{
+  const q=document.getElementById("ask4").value.trim();if(!q)return;
+  const nums=(q.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+  const zh=lang==="zh";
+  if(nums.length>=2){
+    const sorted=nums.slice().sort((a,b)=>a-b),sum=nums.reduce((a,b)=>a+b,0);
+    runScen({steps:[
+     ["user",zh?"用户端":"User client",q],
+     ["model",zh?"调度大模型":"Scheduling model",zh?"识别到数列：排序与求和是精确活 -> 派核，我不亲手算。":"Number list detected: sorting and summing are exact -> cores. I do not compute by hand."],
+     ["core",zh?"小核":"Cores","SORT -> ["+sorted.join(",")+"] · SUM -> "+sum+" · source: code_core"],
+     ["gate",zh?"验算门":"Verifier gate",zh?"排序为原数列的排列，求和可重算。放行。":"Sorted output is a permutation; sum recomputes. Pass."]],
+     final:(zh?"回到用户端：":"Answer to user: ")+"["+sorted.join(", ")+"], "+(zh?"合计 ":"total ")+sum+"\n"+(zh?"账本：核 2 + 调度 8 = 10 · 核化率 0.67":"Ledger: cores 2 + scheduling 8 = 10 · coreness 0.67")});
+  }else{
+    runScen({steps:[
+     ["user",zh?"用户端":"User client",q],
+     ["model",zh?"调度大模型":"Scheduling model",zh?"没识别到可精确化的子任务：开放部分归我，精确部分等你给出数字、原文或明确规格，我再派核。不猜、不代答冒充核。":"No exact subtask recognized: the open part is mine; give numbers, source text, or a precise spec and I will dispatch cores. No guessing, no answering in a core's place."]],
+     final:zh?"回到用户端：已说明分工，等可精确化的输入。核化率 0，如实。":"Answer to user: division of labour stated, awaiting exact input. Coreness 0, honestly."});
+  }
+};
+document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); renderChips(); renderNodes(); renderScen(); };
+apply();renderChips();renderNodes();renderScen();
 </script>
 </body>
 </html>
