@@ -233,3 +233,4 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 - 响应：`{"v":1,"id":<回显>,"ok":bool,"result":...,"meta":{...}}`；拒绝时 `"error":{"kind":...,"message":...}` 并附核结果。meta 在信封层携带保证字段——source、provenance、verified、domain_zone、route——客户端只读 result 正文也丢不掉。拒绝是一等响应，永不伪装成空成功。
 - 身份来自连接，不来自消息：caller 与 profile 在启动/握手时定死；payload 自报不同的 caller/profile 或携带 grants，协议层直接拒（protocol_privilege）。版本不符回 protocol_version，畸形请求回 protocol_bad_request，两者都不带走连接。
 - 等价要求：同一请求经原生协议、MCP 绑定、进程内中枢三面，结果、来源、拒绝类型必须一致，契约测试三面同跑。
+- 绑定现状：stdio JSON Lines（`cores/native_protocol.py`）与 HTTP/WebSocket（`cores/http_ws_binding.py`，标准库实现：POST /coreshell 一信封一响应、GET /ws 一条 text 消息一信封、GET /health；状态码只标传输层，body 恒为信封）均已落地并过契约检查（check_http_ws_binding 27/27，含与进程内 handle 等价、WS 分片/ping/close、binary 与畸形不断连）。身份仍只由启动参数定，query 带 caller/profile/grants 同样 protocol_privilege 拒；默认绑回环，绑非回环必须带 token（Bearer 或 X-Coreshell-Token）否则拒启动；TLS 不在绑定内，要加密在前面放反代，不冒充已加密。
