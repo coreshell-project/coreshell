@@ -153,11 +153,9 @@ Actuator cores register by side-effect tier: read-only, reversible write, irreve
 
 The event stream extends: task events, artifact events, authorization events, and acceptance events share the stream with call events, seq monotonic. Coreness on long tasks is computed per subtask; generative subtasks form their own tier and never mix into the exact tier.
 
-### 11.5 Robotics and real time (optional extension, not core protocol)
+### 11.5 Note: robotics and real time (example)
 
-Robotics is not a required part of CoreShell. This section is an optional extension profile: core protocol conformance does not require implementing it; only deployments that register robot or real-time actuator cores and claim the robotics profile must comply. Deployments without robot cores skip this section entirely. Streaming state, continuous action, and deadline-measurement interface specs likewise live only inside this profile, not in the core protocol.
-
-Robotics adds three hard rules. Safety envelope: hard limits on force, speed, and range of motion are implemented inside the actuator core; the scheduling model has no authority to widen them; triggering the envelope stops the machine and records an event. Real-time cores declare deadlines: the latency bound from perception to action is registered in the interface; timeouts count as failure and stale commands are never resent. Simulation before hardware: the same task graph must pass acceptance on simulation cores before switching to a real-machine profile; the switch records an authorization event.
+A note, not a protocol clause. Robotics is only one example of an actuator core, not a required part of CoreShell, and carries no conformance requirement. If a robot core is ever wired in, streaming state, continuous action, deadline, and safety specs get defined then. The three points below are reference notes only: Safety envelope: hard limits on force, speed, and range of motion are implemented inside the actuator core; the scheduling model has no authority to widen them; triggering the envelope stops the machine and records an event. Real-time cores declare deadlines: the latency bound from perception to action is registered in the interface; timeouts count as failure and stale commands are never resent. Simulation before hardware: the same task graph must pass acceptance on simulation cores before switching to a real-machine profile; the switch records an authorization event.
 
 ### 11.6 What does not change
 
