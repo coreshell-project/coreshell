@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>核壳 CoreShell — 精确执行运行时协议</title>
-<meta name="description" content="核壳 CoreShell：大模型当调度，精确执行交给登记在册的可验证小核，输出过验算门才放行。协议 v0.1。">
+<title>CoreShell — Exact-Execution Runtime Protocol</title>
+<meta name="description" content="CoreShell: the large model schedules, exact execution goes to registered verifiable cores, output passes a verifier gate before release. Protocol v0.1.">
 <style>
   :root{--bg:#fcf9f2;--ink:#1e1e1e;--red:#a63a2b;--grey:#726c63;--line:#e5e0d2;--card:#fffdf7}
   @media (prefers-color-scheme:dark){:root{--bg:#171512;--ink:#ece7da;--red:#e0785f;--grey:#a39a89;--line:#332e26;--card:#1f1c17}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif SC","Songti SC",serif;line-height:1.75}
-  main{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Noto Serif SC","Songti SC",serif;line-height:1.75}
+  main{max-width:760px;margin:0 auto;padding:56px 24px 80px}
+  .top{display:flex;justify-content:space-between;align-items:center}
   .tag{color:var(--red);font-family:sans-serif;font-size:13px;letter-spacing:.18em}
+  #lang{font-family:sans-serif;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 16px;color:var(--ink);cursor:pointer}
+  #lang:hover{border-color:var(--red);color:var(--red)}
   h1{font-size:44px;margin:8px 0 4px;font-weight:900}
-  .en{color:var(--grey);font-size:18px;margin:0 0 28px}
+  .sub{color:var(--grey);font-size:18px;margin:0 0 28px}
   .lead{font-size:19px;border-left:3px solid var(--red);padding-left:16px;margin:0 0 36px}
   h2{font-size:22px;margin:40px 0 12px}
   p{margin:0 0 14px}
@@ -33,43 +36,105 @@
 </head>
 <body>
 <main>
-  <div class="tag">协议 v0.1 · 草案</div>
-  <h1>核壳</h1>
-  <p class="en">CoreShell — 精确执行运行时</p>
-  <p class="lead">大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。</p>
+  <div class="top">
+    <div class="tag" data-i18n="tag"></div>
+    <button id="lang" type="button">中文</button>
+  </div>
+  <h1 data-i18n="title"></h1>
+  <p class="sub" data-i18n="sub"></p>
+  <p class="lead" data-i18n="lead"></p>
+  <p data-i18n="intro"></p>
 
-  <p>大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。</p>
-
-  <h2>六类核</h2>
-  <p>「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。</p>
+  <h2 data-i18n="cores_h"></h2>
+  <p data-i18n="cores_p"></p>
   <table>
-    <tr><th>来源</th><th>产线</th><th>保证层</th></tr>
-    <tr><td>代码核</td><td>人或大模型写的确定性程序</td><td>域内 100%</td></tr>
-    <tr><td>查表核</td><td>登记数据查表，查无弃权</td><td>域内 100%</td></tr>
-    <tr><td>编译核</td><td>大模型把已知算法写进小模型权重</td><td>域内 100%，验一步转移</td></tr>
-    <tr><td>训练核</td><td>梯度训练的小模型</td><td>近似，报可靠性</td></tr>
-    <tr><td>进化核</td><td>变异、嫁接、选择搜出的权重</td><td>近似，报可靠性</td></tr>
-    <tr><td>蒸馏核</td><td>抄大模型行为训练</td><td>近似，报一致率</td></tr>
+    <tr><th data-i18n="th1"></th><th data-i18n="th2"></th><th data-i18n="th3"></th></tr>
+    <tr><td data-i18n="r1a"></td><td data-i18n="r1b"></td><td data-i18n="r1c"></td></tr>
+    <tr><td data-i18n="r2a"></td><td data-i18n="r2b"></td><td data-i18n="r2c"></td></tr>
+    <tr><td data-i18n="r3a"></td><td data-i18n="r3b"></td><td data-i18n="r3c"></td></tr>
+    <tr><td data-i18n="r4a"></td><td data-i18n="r4b"></td><td data-i18n="r4c"></td></tr>
+    <tr><td data-i18n="r5a"></td><td data-i18n="r5b"></td><td data-i18n="r5c"></td></tr>
+    <tr><td data-i18n="r6a"></td><td data-i18n="r6b"></td><td data-i18n="r6c"></td></tr>
   </table>
 
-  <h2>两个指标</h2>
+  <h2 data-i18n="metrics_h"></h2>
   <div class="grid">
-    <div class="card"><b>coreness 核化率</b><span>可执行子任务中由核完成且验算通过的比例，分精确核、近似核、未完成三档报。配套路由命中率、验算通过率、拒绝率、转述错误率。</span></div>
-    <div class="card"><b>shellness 壳完备度</b><span>壳六件的覆盖程度：核的装卸、路由器、验算门、事件日志、profile 核组合、权限边界。</span></div>
+    <div class="card"><b data-i18n="m1t"></b><span data-i18n="m1d"></span></div>
+    <div class="card"><b data-i18n="m2t"></b><span data-i18n="m2d"></span></div>
   </div>
 
-  <h2>硬规矩</h2>
-  <p>域外拒绝，输入超出登记域就说明，不做近似处理。查无弃权，查表核查不到键不编造。不静默回退，精确核失败不悄悄换近似核或模型亲手算。功劳分开标，代码核、进化核、查表、模型亲手不冒充。验算门在壳内实现，不托付宿主模型的自觉。</p>
+  <h2 data-i18n="rules_h"></h2>
+  <p data-i18n="rules_p"></p>
 
-  <h2>覆盖的领域</h2>
-  <p>协议按同一问法扩领域：哪部分能精确化成核、验证靠什么、红线在哪。已写代码、视频、电影、游戏、机器人、数据科研、金融、医疗、法律、电商、自动驾驶、网络安全等三十余域。验证方式答不出的部分不接，标注未核化，coreness 如实低。</p>
+  <h2 data-i18n="domains_h"></h2>
+  <p data-i18n="domains_p"></p>
 
   <div class="btns">
-    <a class="btn solid" href="https://github.com/coreshell-project/coreshell/blob/main/PROTOCOL.md">读协议全文</a>
-    <a class="btn" href="https://github.com/coreshell-project/coreshell">GitHub 仓库</a>
+    <a class="btn solid" href="https://github.com/coreshell-project/coreshell/blob/main/PROTOCOL.md" data-i18n="btn1"></a>
+    <a class="btn" href="https://github.com/coreshell-project/coreshell" data-i18n="btn2"></a>
   </div>
 
-  <footer>CoreShell Project · 协议文本 MIT · 参考实现开发中</footer>
+  <footer data-i18n="footer"></footer>
 </main>
+<script>
+const T = {
+en:{
+ tag:"PROTOCOL v0.1 · DRAFT", title:"CoreShell", sub:"Exact-execution runtime",
+ lead:"The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place.",
+ intro:"When a model computes, copies, and tracks state by hand, that is where the errors come from. A stronger model does not fix it; the variance is structural. CoreShell takes exact execution out of the model's hands: tasks route to verifiable cores, and whatever fails verification is said out loud. Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.",
+ cores_h:"Six kinds of cores",
+ cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
+ th1:"Provenance", th2:"How it is made", th3:"Guarantee",
+ r1a:"Code core", r1b:"Deterministic program, written by a human or a model", r1c:"100% in-domain",
+ r2a:"Lookup core", r2b:"Registered data tables; abstains on a miss", r2c:"100% in-domain",
+ r3a:"Compiled core", r3b:"A model writes a known algorithm into small-model weights", r3c:"100% in-domain, one-step transition verified",
+ r4a:"Trained core", r4b:"Small model trained by gradient descent", r4c:"Approximate; reliability reported",
+ r5a:"Evolved core", r5b:"Weights searched by mutation, grafting, selection", r5c:"Approximate; reliability reported",
+ r6a:"Distilled core", r6b:"Trained to copy a large model's behavior", r6c:"Approximate; agreement rate reported",
+ metrics_h:"Two metrics",
+ m1t:"Coreness", m1d:"Share of executable subtasks completed by cores and passed by the verifier, reported in three tiers: exact cores, approximate cores, unfinished. Always with route hit rate, verifier pass rate, refusal rate, and transcription error rate.",
+ m2t:"Shellness", m2d:"Coverage of the shell's six pieces: core install/remove, router, verifier gate, event log, profile core sets, permission boundary.",
+ rules_h:"Hard rules",
+ rules_p:"Out-of-domain input is refused with a reason, never approximated. A lookup miss abstains; nothing is invented. No silent fallback: a failed exact core is never quietly swapped for an approximate core or the model's own arithmetic. Credit is labeled separately: code core, evolved core, lookup, and the model's own hand never impersonate each other. The verifier gate lives inside the shell, never entrusted to the host model's discretion.",
+ domains_h:"Domains covered",
+ domains_p:"Every domain enters by the same questions: what part can be made exact as a core, what verifies it, and where the red lines are. The protocol covers code, video, film, games, robotics, data and research, finance, medicine, law, e-commerce, autonomous driving, security, and thirty-odd domains in total. Whatever cannot state its verification method is not wired in; it is labeled un-cored, and coreness stays honestly low.",
+ btn1:"Read the full protocol", btn2:"GitHub repository",
+ footer:"CoreShell Project · Protocol text under MIT · Reference implementation in development",
+ doc:"CoreShell — Exact-Execution Runtime Protocol"
+},
+zh:{
+ tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
+ lead:"大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。",
+ intro:"大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。",
+ cores_h:"六类核",
+ cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
+ th1:"来源", th2:"产线", th3:"保证层",
+ r1a:"代码核", r1b:"人或大模型写的确定性程序", r1c:"域内 100%",
+ r2a:"查表核", r2b:"登记数据查表，查无弃权", r2c:"域内 100%",
+ r3a:"编译核", r3b:"大模型把已知算法写进小模型权重", r3c:"域内 100%，验一步转移",
+ r4a:"训练核", r4b:"梯度训练的小模型", r4c:"近似，报可靠性",
+ r5a:"进化核", r5b:"变异、嫁接、选择搜出的权重", r5c:"近似，报可靠性",
+ r6a:"蒸馏核", r6b:"抄大模型行为训练", r6c:"近似，报一致率",
+ metrics_h:"两个指标",
+ m1t:"coreness 核化率", m1d:"可执行子任务中由核完成且验算通过的比例，分精确核、近似核、未完成三档报。配套路由命中率、验算通过率、拒绝率、转述错误率。",
+ m2t:"shellness 壳完备度", m2d:"壳六件的覆盖程度：核的装卸、路由器、验算门、事件日志、profile 核组合、权限边界。",
+ rules_h:"硬规矩",
+ rules_p:"域外拒绝，输入超出登记域就说明，不做近似处理。查无弃权，查表核查不到键不编造。不静默回退，精确核失败不悄悄换近似核或模型亲手算。功劳分开标，代码核、进化核、查表、模型亲手不冒充。验算门在壳内实现，不托付宿主模型的自觉。",
+ domains_h:"覆盖的领域",
+ domains_p:"协议按同一问法扩领域：哪部分能精确化成核、验证靠什么、红线在哪。已写代码、视频、电影、游戏、机器人、数据科研、金融、医疗、法律、电商、自动驾驶、网络安全等三十余域。验证方式答不出的部分不接，标注未核化，coreness 如实低。",
+ btn1:"读协议全文", btn2:"GitHub 仓库",
+ footer:"CoreShell Project · 协议文本 MIT · 参考实现开发中",
+ doc:"核壳 CoreShell — 精确执行运行时协议"
+}};
+let lang = new URLSearchParams(location.search).get("lang") === "zh" ? "zh" : "en";
+function apply(){
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = T[lang].doc;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n]);
+  document.getElementById("lang").textContent = lang === "zh" ? "EN" : "中文";
+}
+document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); };
+apply();
+</script>
 </body>
 </html>

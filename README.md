@@ -1,25 +1,29 @@
-# 核壳 CoreShell
+# CoreShell
 
-核壳是一套精确执行运行时。大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。全程事件日志可审计。
+CoreShell is an exact-execution runtime. The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place. Every call is logged and auditable.
 
-能力积累等于核库积累。换调度模型，核库不动。换宿主 harness，只重写适配层。
+Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.
 
-## 核心概念
+Website: https://coreshell-project.github.io/coreshell/ (English default, 中文 toggle)
 
-- **核 core**：接口角色，不是来源。六类来源：代码核、查表核、编译核、训练核、进化核、蒸馏核。
-- **壳 shell**：核的装卸、路由器、验算门、事件日志、profile 核组合、权限边界。壳薄核厚。
-- **coreness（核化率）**：可执行子任务中由核完成且验算通过的比例，分精确核、近似核、未完成三档报。
-- **shellness（壳完备度）**：壳六件的覆盖程度。
-- **保证分三层**：代码/查表/编译核域内 100%；训练/进化/蒸馏核只报可靠性；系统级不对就明说。
+[中文说明](README.zh.md)
 
-## 文档
+## Core concepts
 
-协议全文见 [PROTOCOL.md](PROTOCOL.md)，当前版本 v0.1（草案）。
+- **Core**: an interface role, not a provenance. Six provenances: code, lookup, compiled, trained, evolved, distilled.
+- **Shell**: core install/remove, router, verifier gate, event log, profile core sets, permission boundary. Thin shell, thick cores.
+- **Coreness**: share of executable subtasks completed by cores and passed by the verifier, in three tiers.
+- **Shellness**: coverage of the shell's six pieces.
+- **Three guarantee tiers**: code/lookup/compiled cores are 100% in-domain; trained/evolved/distilled cores report reliability only; at system level, whatever is wrong is said out loud.
 
-## 状态
+## Documents
 
-参考实现开发中。协议先行，实现随后开源。
+Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft (Chinese; English translation pending).
 
-## 许可证
+## Status
 
-协议文本 MIT，见 [LICENSE](LICENSE)。参考实现许可证另行声明。
+Reference implementation in development. Protocol first, implementation to follow.
+
+## License
+
+Protocol text under MIT, see [LICENSE](LICENSE). Reference implementation license declared separately.
