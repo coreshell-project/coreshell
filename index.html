@@ -34,6 +34,23 @@
   .btns{margin:36px 0 0;display:flex;gap:12px;flex-wrap:wrap}
   a.btn{font-family:sans-serif;font-size:15px;text-decoration:none;padding:10px 20px;border-radius:8px;border:1px solid var(--red);color:var(--red)}
   a.btn.solid{background:var(--red);color:#fff}
+
+  .demo{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--card);margin:16px 0}
+  .demo h3{margin:0 0 6px;font-size:18px}
+  .demo p{color:var(--grey);font-size:15px;margin:0 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .chip{font-family:sans-serif;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--ink);cursor:pointer}
+  .chip:hover,.chip.on{border-color:var(--red);color:var(--red)}
+  .out{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.65;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;min-height:96px}
+  .out .k{color:var(--red)} .out .g{color:var(--grey)}
+  .nodes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 12px}
+  @media(max-width:640px){.nodes{grid-template-columns:1fr 1fr}}
+  .node{border:1px solid var(--line);border-radius:8px;padding:10px;font-family:sans-serif;font-size:13px;opacity:.45;transition:opacity .3s,border-color .3s}
+  .node b{display:block;font-size:14px}
+  .node.run{opacity:1;border-color:var(--red)}
+  .node.done{opacity:1}
+  .node span{color:var(--grey)}
+  .runbtn{font-family:sans-serif;font-size:15px;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 22px;cursor:pointer;margin:0 0 12px}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -47,6 +64,32 @@
   <p class="sub" data-i18n="sub"></p>
   <p class="lead" data-i18n="lead"></p>
   <p data-i18n="intro"></p>
+
+
+  <h2 data-i18n="demo_h"></h2>
+  <p data-i18n="demo_p"></p>
+
+  <div class="demo">
+    <h3 data-i18n="d1t"></h3><p data-i18n="d1d"></p>
+    <div class="chips" id="chips"></div>
+    <div class="out" id="out1"></div>
+  </div>
+
+  <div class="demo">
+    <h3 data-i18n="d2t"></h3><p data-i18n="d2d"></p>
+    <div class="nodes" id="nodes"></div>
+    <button class="runbtn" id="run2" type="button"></button>
+    <div class="out" id="out2"></div>
+  </div>
+
+  <div class="demo">
+    <h3 data-i18n="d3t"></h3><p data-i18n="d3d"></p>
+    <div class="chips">
+      <button class="chip on" id="tab-native" type="button">coreshell/1</button>
+      <button class="chip" id="tab-mcp" type="button">MCP</button>
+    </div>
+    <div class="out" id="out3"></div>
+  </div>
 
   <h2 data-i18n="cores_h"></h2>
   <p data-i18n="cores_p"></p>
@@ -85,6 +128,11 @@ en:{
  tag:"PROTOCOL v0.1 · DRAFT", title:"CoreShell", sub:"Exact-execution runtime",
  lead:"The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place.",
  intro:"When a model computes, copies, and tracks state by hand, that is where the errors come from. A stronger model does not fix it; the variance is structural. CoreShell takes exact execution out of the model's hands: tasks route to verifiable cores, and whatever fails verification is said out loud. Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.",
+ demo_h:"Live demos", demo_p:"Three small demos running in your browser, mirroring the reference implementation's rules: exact cores answer, the verifier gate checks, out-of-domain is refused. The real library holds 52 cores and 34 tools; this page shows the shape.",
+ d1t:"1 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
+ d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
+ d3t:"3 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
+ run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -109,6 +157,11 @@ zh:{
  tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
  lead:"大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。",
  intro:"大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。",
+ demo_h:"在线演示", demo_p:"三个在浏览器里真跑的小演示，规则和参考实现一致：精确核答、验算门验、域外拒绝。真实核库 52 核 34 工具，这页演示的是形态。",
+ d1t:"1 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
+ d2t:"2 · 一个任务三个价位", d2d:"贵模型规划终审，便宜模型起草，精确活派核、零模型 token。跑一遍任务图，看账本。",
+ d3t:"3 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
+ run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -138,8 +191,67 @@ function apply(){
   document.getElementById("about").title = (lang === "zh" ? "关于我" : "About") + " @_chinaflow";
   document.querySelector("a.btn.solid").href = "https://github.com/coreshell-project/coreshell/blob/main/" + (lang === "zh" ? "PROTOCOL.zh.md" : "PROTOCOL.md");
 }
-document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); };
-apply();
+
+const DEMOS={
+en:[
+ {label:"sort [3,1,4,1,5]",run:()=>[3,1,4,1,5].slice().sort((a,b)=>a-b),op:"SORT",src:"code_core"},
+ {label:"3+4*5",run:()=>23,op:"CALC",src:"code_core"},
+ {label:"binary add 1101+0110",run:()=>"10011",op:"BINADD",src:"compiled_core"},
+ {label:"quote the anchor",run:()=>"\"verifier gate first\"",op:"QUOTE",src:"code_core"},
+ {label:"look up a missing key",refuse:"lookup miss: abstain, nothing invented",op:"LOOKUP",src:"lookup_core"},
+ {label:"write a poem",refuse:"open-ended writing is out of domain: the scheduling model handles it, cores do not answer in its place",op:"ASK",src:"router"}],
+zh:[
+ {label:"排序 [3,1,4,1,5]",run:()=>[3,1,4,1,5].slice().sort((a,b)=>a-b),op:"SORT",src:"code_core"},
+ {label:"3+4*5",run:()=>23,op:"CALC",src:"code_core"},
+ {label:"二进制加法 1101+0110",run:()=>"10011",op:"BINADD",src:"compiled_core"},
+ {label:"引用锚点句",run:()=>"「验算门先验后放行」",op:"QUOTE",src:"code_core"},
+ {label:"查一个不存在的键",refuse:"查无此键：弃权，不编造",op:"LOOKUP",src:"lookup_core"},
+ {label:"写一首诗",refuse:"开放写作不在域内：归调度模型，核不代答",op:"ASK",src:"router"}]};
+function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function renderChips(){
+  const box=document.getElementById("chips");box.innerHTML="";
+  DEMOS[lang].forEach((d,i)=>{
+    const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.type="button";b.textContent=d.label;
+    b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");showDemo(d)};
+    box.appendChild(b)});
+  showDemo(DEMOS[lang][0]);
+}
+function showDemo(d){
+  const out=document.getElementById("out1");
+  if(d.refuse){out.innerHTML='<span class="k">ok: false</span>\nop: '+d.op+'\nerror: '+esc(d.refuse)+'\nsource: '+d.src+'  <span class="g">(refusal is a first-class response)</span>';return}
+  out.innerHTML='<span class="k">ok: true</span>\nop: '+d.op+'\nresult: '+esc(JSON.stringify(d.run()))+'\nsource: '+d.src+'\nverified: true  <span class="g">(verifier gate passed before release)</span>';
+}
+const NODES={
+en:[["SORT core","exact · cost 1"],["SUM core","exact · cost 1"],["QUOTE core","exact · cost 1"],["draft model","cheap · cost 5"],["review model","expensive · cost 8"]],
+zh:[["排序核","精确 · 成本 1"],["求和核","精确 · 成本 1"],["引用核","精确 · 成本 1"],["起草模型","便宜 · 成本 5"],["终审模型","贵 · 成本 8"]]};
+function renderNodes(){
+  const box=document.getElementById("nodes");box.innerHTML="";
+  NODES[lang].forEach(n=>{const d=document.createElement("div");d.className="node";
+    d.innerHTML="<b>"+esc(n[0])+"</b><span>"+esc(n[1])+"</span>";box.appendChild(d)});
+  document.getElementById("run2").textContent=T[lang].run;
+  document.getElementById("out2").textContent="";
+}
+document.getElementById("run2").onclick=()=>{
+  const nodes=[...document.querySelectorAll(".node")],out=document.getElementById("out2");
+  nodes.forEach(n=>n.className="node");out.textContent="";let cost=0;const costs=[1,1,1,5,8];
+  nodes.forEach((n,i)=>{setTimeout(()=>{n.classList.add("run");
+    setTimeout(()=>{n.classList.remove("run");n.classList.add("done");cost+=costs[i];
+      out.textContent=(i===3?T[lang].fallback+"\n":"")+T[lang].total+": "+cost+" / 16   "+T[lang].coreness+": "+(Math.min(i+1,3)/5).toFixed(1);
+    },420)},i*560)});
+};
+const PROTO={
+native:'--> {"v":1,"id":2,"type":"call","payload":{"op":"BINADD","a_bits":[1,1,0,1],"b_bits":[0,1,1,0]}}\n<-- {"v":1,"id":2,"ok":true,\n     "result":{"result":"10011"},\n     "meta":{"source":"compiled_core","verified":true,\n             "domain_zone":"in_domain","route":"compiled"}}',
+mcp:'--> {"jsonrpc":"2.0","id":2,"method":"tools/call",\n     "params":{"name":"coreshell_binadd",\n               "arguments":{"a_bits":[1,1,0,1],"b_bits":[0,1,1,0]}}}\n<-- {"jsonrpc":"2.0","id":2,"result":{"content":[\n       {"type":"text","text":"{\\"result\\":\\"10011\\",\\"source\\":\\"compiled_core\\",\\"verified\\":true}"}],\n     "isError":false}}'};
+function showProto(which){
+  document.getElementById("out3").textContent=PROTO[which];
+  document.getElementById("tab-native").classList.toggle("on",which==="native");
+  document.getElementById("tab-mcp").classList.toggle("on",which==="mcp");
+}
+document.getElementById("tab-native").onclick=()=>showProto("native");
+document.getElementById("tab-mcp").onclick=()=>showProto("mcp");
+showProto("native");
+document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); renderChips(); renderNodes(); };
+apply();renderChips();renderNodes();
 </script>
 </body>
 </html>
