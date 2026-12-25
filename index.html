@@ -15,6 +15,9 @@
   .tag{color:var(--red);font-family:sans-serif;font-size:13px;letter-spacing:.18em}
   #lang{font-family:sans-serif;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 16px;color:var(--ink);cursor:pointer}
   #lang:hover{border-color:var(--red);color:var(--red)}
+  #about{font-family:sans-serif;font-size:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 14px;display:inline-flex;align-items:center;gap:6px}
+  #about:hover{border-color:var(--red);color:var(--red)}
+  .topright{display:flex;gap:8px;align-items:center}
   h1{font-size:44px;margin:8px 0 4px;font-weight:900}
   .sub{color:var(--grey);font-size:18px;margin:0 0 28px}
   .lead{font-size:19px;border-left:3px solid var(--red);padding-left:16px;margin:0 0 36px}
@@ -38,7 +41,7 @@
 <main>
   <div class="top">
     <div class="tag" data-i18n="tag"></div>
-    <button id="lang" type="button">中文</button>
+    <div class="topright"><a id="about" href="https://x.com/_chinaflow" title="About @_chinaflow"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span data-i18n="about"></span></a><button id="lang" type="button">中文</button></div>
   </div>
   <h1 data-i18n="title"></h1>
   <p class="sub" data-i18n="sub"></p>
@@ -100,7 +103,7 @@ en:{
  domains_p:"Every domain enters by the same questions: what part can be made exact as a core, what verifies it, and where the red lines are. The protocol covers code, video, film, games, robotics, data and research, finance, medicine, law, e-commerce, autonomous driving, security, and thirty-odd domains in total. Whatever cannot state its verification method is not wired in; it is labeled un-cored, and coreness stays honestly low.",
  btn1:"Read the full protocol", btn2:"GitHub repository",
  footer:"CoreShell Project · Protocol text under MIT · Reference implementation in development",
- doc:"CoreShell — Exact-Execution Runtime Protocol"
+ doc:"CoreShell — Exact-Execution Runtime Protocol", about:"About"
 },
 zh:{
  tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
@@ -124,7 +127,7 @@ zh:{
  domains_p:"协议按同一问法扩领域：哪部分能精确化成核、验证靠什么、红线在哪。已写代码、视频、电影、游戏、机器人、数据科研、金融、医疗、法律、电商、自动驾驶、网络安全等三十余域。验证方式答不出的部分不接，标注未核化，coreness 如实低。",
  btn1:"读协议全文", btn2:"GitHub 仓库",
  footer:"CoreShell Project · 协议文本 MIT · 参考实现开发中",
- doc:"核壳 CoreShell — 精确执行运行时协议"
+ doc:"核壳 CoreShell — 精确执行运行时协议", about:"关于我"
 }};
 let lang = new URLSearchParams(location.search).get("lang") === "zh" ? "zh" : "en";
 function apply(){
@@ -132,6 +135,7 @@ function apply(){
   document.title = T[lang].doc;
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n]);
   document.getElementById("lang").textContent = lang === "zh" ? "EN" : "中文";
+  document.getElementById("about").title = (lang === "zh" ? "关于我" : "About") + " @_chinaflow";
   document.querySelector("a.btn.solid").href = "https://github.com/coreshell-project/coreshell/blob/main/" + (lang === "zh" ? "PROTOCOL.zh.md" : "PROTOCOL.md");
 }
 document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); };
