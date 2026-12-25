@@ -169,6 +169,15 @@
   <p data-i18n="demo_p"></p>
 
   <div class="demo">
+    <h3 data-i18n="d4t"></h3><p data-i18n="d4d"></p>
+    <div class="chips" id="chips4"></div>
+    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button></div>
+    <div class="steps" id="steps4"></div>
+    <div class="out" id="out4"></div>
+  </div>
+
+
+  <div class="demo">
     <h3 data-i18n="d1t"></h3><p data-i18n="d1d"></p>
     <div class="chips" id="chips"></div>
     <div class="out" id="out1"></div>
@@ -190,14 +199,6 @@
     <div class="out" id="out3"></div>
   </div>
 
-
-  <div class="demo">
-    <h3 data-i18n="d4t"></h3><p data-i18n="d4d"></p>
-    <div class="chips" id="chips4"></div>
-    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button></div>
-    <div class="steps" id="steps4"></div>
-    <div class="out" id="out4"></div>
-  </div>
 
   <h2 data-i18n="cores_h"></h2>
   <p data-i18n="cores_p"></p>
@@ -235,8 +236,8 @@ const T = {
 en:{
  tag:"PROTOCOL v0.1 · DRAFT", title:"CoreShell", sub:"Exact-execution runtime",
  lead:"The large model schedules: it understands, decomposes, picks cores, and explains. Exact execution goes to registered small cores, and their output passes a verifier gate before release. Out-of-domain tasks are refused plainly. No guessing, no answering in the core's place.",
- intro:"When a model computes, copies, and tracks state by hand, that is where the errors come from. A stronger model does not fix it; the variance is structural. CoreShell takes exact execution out of the model's hands: tasks route to verifiable cores, and whatever fails verification is said out loud. Capability accumulates as the core library accumulates. Swap the scheduling model and the library stands; swap the host harness and only the adapter is rewritten.",
- pos_h:"Where CoreShell sits", pos_p:"The harness hosts, the skill instructs, MCP connects, cores execute exactly and prove it. CoreShell is the layer under the harness: protocol boundary, shell, and core library. The evolved AB cores are one provenance inside the library, kept as research counterparts; exact work defaults to code cores.",
+ intro:"Models err where they compute, copy, and track state by hand — structural variance, not a size problem. CoreShell routes that work to verifiable cores. Capability accumulates as the core library accumulates; swap the model or the harness and the library stands.",
+ pos_h:"Where CoreShell sits", pos_p:"Harness hosts, skill instructs, MCP connects, cores execute exactly and prove it. AB evolved cores sit inside the library as research counterparts; exact work defaults to code cores.",
  pos_user:"User client", pos_user_d:"speaks · approves · sees ledger",
  pos_harness:"harness host (Claude Code / Codex / dsh)",
  pos_llm:"Scheduling LLM", pos_llm_d1:"expensive: plan + final review", pos_llm_d2:"cheap: bulk drafting",
@@ -253,12 +254,12 @@ en:{
  pos_plan:"planning core", pos_plan_d:"goal -> trajectory",
  pos_ctrl:"control core", pos_ctrl_d:"deadline loop",
  pos_robot_body:"robot", pos_estop:"envelope · e-stop",
- demo_h:"Live demos", demo_p:"Three small demos running in your browser, mirroring the reference implementation's rules: exact cores answer, the verifier gate checks, out-of-domain is refused. The real library holds 52 cores and 34 tools; this page shows the shape.",
- d1t:"1 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
- d2t:"2 · One task, three price tiers", d2d:"Expensive model plans and reviews, cheap model drafts, cores do the exact work for zero model tokens. Run the task graph and watch the ledger.",
- d3t:"3 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
+ demo_h:"Live demos", demo_p:"Four browser demos. They simulate the rules — routing, verification, refusal, ledger — and do not connect to the real 52-core library. Costs are illustrative units.",
+ d1t:"2 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
+ d2t:"3 · One task, three price tiers", d2d:"Expensive plans and reviews, cheap drafts, cores do exact work. Run it and watch the ledger.",
+ d3t:"4 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
  run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
- d4t:"4 · User client and scheduling model", d4d:"The full loop: the user speaks in the client, the scheduling model decomposes and dispatches, cores and the cheap model execute, the verifier gate checks, the expensive model reviews, and the answer returns to the user with its ledger. The scheduler here is a rule simulation; in a real deployment it is a model adapter. Core execution and refusal rules match the reference implementation.",
+ d4t:"1 · User, scheduling model, cores", d4d:"User asks, scheduling model decomposes and dispatches, cores execute, verifier checks, expensive model reviews, answer returns with its ledger. Scheduler simulated by rules here; real deployments plug in a model adapter.",
  send:"Send", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
@@ -270,21 +271,21 @@ en:{
  r5a:"Evolved core", r5b:"Weights searched by mutation, grafting, selection", r5c:"Approximate; reliability reported",
  r6a:"Distilled core", r6b:"Trained to copy a large model's behavior", r6c:"Approximate; agreement rate reported",
  metrics_h:"Two metrics",
- m1t:"Coreness", m1d:"Share of executable subtasks completed by cores and passed by the verifier, reported in three tiers: exact cores, approximate cores, unfinished. Always with route hit rate, verifier pass rate, refusal rate, and transcription error rate.",
+ m1t:"Coreness", m1d:"Share of executable subtasks finished by cores and passed by the verifier: exact, approximate, unfinished. Reported with route hit, verifier pass, refusal, and transcription error rates.",
  m2t:"Shellness", m2d:"Coverage of the shell's six pieces: core install/remove, router, verifier gate, event log, profile core sets, permission boundary.",
  rules_h:"Hard rules",
- rules_p:"Out-of-domain input is refused with a reason, never approximated. A lookup miss abstains; nothing is invented. No silent fallback: a failed exact core is never quietly swapped for an approximate core or the model's own arithmetic. Credit is labeled separately: code core, evolved core, lookup, and the model's own hand never impersonate each other. The verifier gate lives inside the shell, never entrusted to the host model's discretion.",
+ rules_p:"Out of domain: refuse with a reason. Lookup miss: abstain, invent nothing. No silent fallback to approximate cores or the model's own arithmetic. Credit labeled by source. The verifier gate lives in the shell, not in the host model's discretion.",
  domains_h:"Domains covered",
- domains_p:"Every domain enters by the same questions: what part can be made exact as a core, what verifies it, and where the red lines are. The protocol covers code, video, film, games, robotics, data and research, finance, medicine, law, e-commerce, autonomous driving, security, and thirty-odd domains in total. Whatever cannot state its verification method is not wired in; it is labeled un-cored, and coreness stays honestly low.",
+ domains_p:"Same questions per domain: what can be exact, what verifies it, where are the red lines. Thirty-odd domains covered; robotics is an optional extension example, not required. No verification method, no wiring — labeled un-cored.",
  btn1:"Read the full protocol", btn2:"GitHub repository",
- footer:"CoreShell Project · Protocol text under MIT · Reference implementation in development",
+ footer:"CoreShell Project · Protocol v0.1 draft · Protocol text under MIT · Reference implementation not yet public",
  doc:"CoreShell — Exact-Execution Runtime Protocol", about:"About"
 },
 zh:{
  tag:"协议 v0.1 · 草案", title:"核壳", sub:"CoreShell — 精确执行运行时",
  lead:"大模型当调度，负责理解、拆题、选核、表达。精确执行交给登记在册的小核，核的输出过验算门才放行。域外任务明确拒绝，不猜、不代答。",
- intro:"大模型亲手算、亲手抄、亲手记状态，错误全从这来，换更强的模型也补不上，方差是结构问题。核壳把精确执行从模型手里拿走：任务路由给可验证小核，验不过就明说。能力积累等于核库积累，换调度模型核库不动，换宿主 harness 只重写适配层。",
- pos_h:"核壳在什么位置", pos_p:"harness 宿主，skill 指导，MCP 连接，核精确执行并自证。核壳是 harness 底下那层：协议边界、壳、核库。AB 进化核只是核库里的一类来源，留作研究对照；精确活默认走代码核。",
+ intro:"模型亲手算、亲手抄、亲手记状态，错误从这来，是结构方差，不是大小问题。核壳把这类活路由给可验证小核。能力随核库积累，换模型、换 harness，核库不动。",
+ pos_h:"核壳在什么位置", pos_p:"harness 宿主，skill 指导，MCP 连接，核精确执行并自证。AB 进化核在核库里作研究对照，精确活默认走代码核。",
  pos_user:"用户端", pos_user_d:"说话 · 拍板 · 看账本",
  pos_harness:"harness 宿主（Claude Code / Codex / dsh）",
  pos_llm:"调度大模型", pos_llm_d1:"贵的：规划 + 终审", pos_llm_d2:"便宜的：批量起草",
@@ -301,12 +302,12 @@ zh:{
  pos_plan:"规划核", pos_plan_d:"目标 -> 轨迹",
  pos_ctrl:"控制核", pos_ctrl_d:"本地闭环 · 带时限",
  pos_robot_body:"机器人本体", pos_estop:"安全包络 · 急停",
- demo_h:"在线演示", demo_p:"三个在浏览器里真跑的小演示，规则和参考实现一致：精确核答、验算门验、域外拒绝。真实核库 52 核 34 工具，这页演示的是形态。",
- d1t:"1 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
- d2t:"2 · 一个任务三个价位", d2d:"贵模型规划终审，便宜模型起草，精确活派核、零模型 token。跑一遍任务图，看账本。",
- d3t:"3 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
+ demo_h:"在线演示", demo_p:"四个浏览器演示，模拟路由、验算、拒绝和账本规则，不连真实的 52 核库。成本是示意单位。",
+ d1t:"2 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
+ d2t:"3 · 一个任务三个价位", d2d:"贵的规划终审，便宜的起草，精确活派核。跑一遍，看账本。",
+ d3t:"4 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
  run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
- d4t:"4 · 用户端与调度大模型", d4d:"完整回路：用户在客户端说话，调度大模型拆题派活，核和便宜模型执行，验算门查，贵模型终审，答案带账本回到用户端。这里的调度是规则模拟，真实部署换模型适配器；核执行与拒绝规则同参考实现。",
+ d4t:"1 · 用户、调度模型、核", d4d:"用户提问，调度模型拆题派活，核执行，验算门查，贵模型终审，答案带账本返回。这里的调度是规则模拟，真实部署换模型适配器。",
  send:"发送", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
@@ -318,14 +319,14 @@ zh:{
  r5a:"进化核", r5b:"变异、嫁接、选择搜出的权重", r5c:"近似，报可靠性",
  r6a:"蒸馏核", r6b:"抄大模型行为训练", r6c:"近似，报一致率",
  metrics_h:"两个指标",
- m1t:"coreness 核化率", m1d:"可执行子任务中由核完成且验算通过的比例，分精确核、近似核、未完成三档报。配套路由命中率、验算通过率、拒绝率、转述错误率。",
+ m1t:"coreness 核化率", m1d:"可执行子任务中由核完成且验算通过的比例，分精确、近似、未完成三档，配套路由命中、验算通过、拒绝、转述错误四率。",
  m2t:"shellness 壳完备度", m2d:"壳六件的覆盖程度：核的装卸、路由器、验算门、事件日志、profile 核组合、权限边界。",
  rules_h:"硬规矩",
- rules_p:"域外拒绝，输入超出登记域就说明，不做近似处理。查无弃权，查表核查不到键不编造。不静默回退，精确核失败不悄悄换近似核或模型亲手算。功劳分开标，代码核、进化核、查表、模型亲手不冒充。验算门在壳内实现，不托付宿主模型的自觉。",
+ rules_p:"域外拒绝并说明原因。查无弃权，不编造。不静默回退到近似核或模型亲手算。功劳按来源标。验算门在壳内，不托付宿主模型自觉。",
  domains_h:"覆盖的领域",
- domains_p:"协议按同一问法扩领域：哪部分能精确化成核、验证靠什么、红线在哪。已写代码、视频、电影、游戏、机器人、数据科研、金融、医疗、法律、电商、自动驾驶、网络安全等三十余域。验证方式答不出的部分不接，标注未核化，coreness 如实低。",
+ domains_p:"每域同一问法：哪部分能精确化、验证靠什么、红线在哪。已写三十余域，机器人只是可选扩展示例，非必需。答不出验证方式的不接，标注未核化。",
  btn1:"读协议全文", btn2:"GitHub 仓库",
- footer:"CoreShell Project · 协议文本 MIT · 参考实现开发中",
+ footer:"CoreShell Project · 协议 v0.1 草案 · 协议文本 MIT · 参考实现尚未公开",
  doc:"核壳 CoreShell — 精确执行运行时协议", about:"关于我"
 }};
 let lang = new URLSearchParams(location.search).get("lang") === "zh" ? "zh" : "en";
