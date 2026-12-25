@@ -73,6 +73,11 @@
   .posmap .shelltext{fill:var(--bg)}
   .posmap .accent{stroke:var(--red)}
   .posmap .arr{stroke:var(--grey);stroke-width:2;fill:none;marker-end:url(#ah)}
+
+  .donebar{border:1px dashed var(--line);border-radius:8px;padding:8px 14px;font-size:13.5px;color:var(--grey);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .donebar:hover{color:var(--ink);border-color:var(--grey)}
+  .steps .step.done{display:none}
+  .steps.expanded .step.done{display:flex}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -463,13 +468,31 @@ let scenTimer=[];
 function runScen(sc){
   scenTimer.forEach(clearTimeout);scenTimer=[];
   const box=document.getElementById("steps4"),out=document.getElementById("out4");
-  box.innerHTML="";out.textContent="";
-  sc.steps.forEach(st=>{
+  box.innerHTML="";box.classList.remove("expanded");out.textContent="";
+  const bar=document.createElement("div");bar.className="donebar";bar.style.display="none";
+  bar.title=lang==="zh"?"点击展开已完成阶段":"Click to expand finished stages";
+  bar.onclick=()=>{box.classList.toggle("expanded");paintBar()};
+  box.appendChild(bar);
+  const els=sc.steps.map(st=>{
     const d=document.createElement("div");d.className="step";
     d.innerHTML='<span class="actor '+st[0]+'">'+esc(st[1])+'</span><div>'+esc(st[2])+'</div>';
-    box.appendChild(d)});
-  [...box.children].forEach((el,i)=>scenTimer.push(setTimeout(()=>el.classList.add("on"),i*650)));
-  scenTimer.push(setTimeout(()=>{out.textContent=sc.final},sc.steps.length*650));
+    box.appendChild(d);return d});
+  let done=0;
+  function paintBar(){
+    if(!done){bar.style.display="none";return}
+    bar.style.display="block";
+    const names=sc.steps.slice(0,done).map(st=>st[1]).join(" \u2192 ");
+    const open=box.classList.contains("expanded");
+    bar.textContent=(open?"\u25be ":"\u25b8 ")+(lang==="zh"?("已完成 "+done+" 步："):("Done "+done+": "))+names;
+  }
+  els.forEach((el,i)=>scenTimer.push(setTimeout(()=>{
+    el.classList.add("on");
+    if(i>0){els[i-1].classList.add("done");done=i;paintBar()}
+  },i*650)));
+  scenTimer.push(setTimeout(()=>{
+    els[els.length-1].classList.add("done");done=els.length;paintBar();
+    out.textContent=sc.final;
+  },sc.steps.length*650));
 }
 function renderScen(){
   const box=document.getElementById("chips4");box.innerHTML="";
