@@ -91,6 +91,24 @@
   .flowline{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:1 11;opacity:0;transition:opacity .4s;animation:dashmove .7s linear infinite}
   @keyframes dashmove{to{stroke-dashoffset:-24}}
   @media (prefers-reduced-motion: reduce){.flowline{animation:none}}
+
+  .viz{margin:0 0 12px}
+  .pool{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .pool span{font-family:ui-monospace,Menlo,monospace;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+  .pool span b{color:var(--red)}
+  .word{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+  .word span{font-family:ui-monospace,Menlo,monospace;font-size:17px;font-weight:700;border:1px solid var(--line);border-radius:6px;width:30px;height:36px;display:flex;align-items:center;justify-content:center;opacity:.25;transition:opacity .3s,border-color .3s}
+  .word span.on{opacity:1;border-color:#266660;color:#266660}
+  .sgrid{display:grid;grid-template-columns:repeat(9,1fr);max-width:360px;margin:0 auto 12px;border:2px solid var(--ink)}
+  .sgrid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,Menlo,monospace;font-size:16px;border:.5px solid var(--line)}
+  .sgrid div.given{font-weight:900}
+  .sgrid div.fill{color:#266660;opacity:0;transition:opacity .3s}
+  .sgrid div.fill.on{opacity:1}
+  .sgrid div.br{border-right:2px solid var(--ink)} .sgrid div.bb{border-bottom:2px solid var(--ink)}
+  .tgrid{display:grid;grid-template-columns:repeat(16,1fr);max-width:480px;margin:0 auto 12px;border:2px solid var(--ink)}
+  .tgrid div{aspect-ratio:1;border:.5px solid rgba(0,0,0,.08);opacity:.15;transition:opacity .3s;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--red);font-family:sans-serif}
+  .tgrid div.on{opacity:1}
+  .tgrid div.empty{background:var(--card)!important}
   footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);color:var(--grey);font-family:sans-serif;font-size:13px}
 </style>
 </head>
@@ -227,37 +245,29 @@
   <h2 data-i18n="demo_h"></h2>
   <p data-i18n="demo_p"></p>
 
-  <div class="demo">
-    <h3 data-i18n="d4t"></h3><p data-i18n="d4d"></p>
-    <div class="chips" id="chips4"></div>
-    <div class="askrow"><input id="ask4" type="text"><button class="runbtn" id="send4" type="button" style="margin:0"></button><button class="chip" id="retry4" type="button"></button></div>
-    <div class="steps" id="steps4"></div>
-    <div class="out" id="out4"></div>
-  </div>
-
-
-  <div class="demo">
+  <div class="demo" id="demo-anagram">
     <h3 data-i18n="d1t"></h3><p data-i18n="d1d"></p>
-    <div class="chips" id="chips"></div>
-    <div class="out" id="out1"></div>
+    <div class="viz" id="viz-anagram"></div>
+    <div class="steps" id="steps-anagram"></div>
+    <div class="out" id="out-anagram"></div>
+    <button class="chip" id="retry-anagram" type="button" style="margin-top:10px"></button>
   </div>
 
-  <div class="demo">
+  <div class="demo" id="demo-sudoku">
     <h3 data-i18n="d2t"></h3><p data-i18n="d2d"></p>
-    <div class="nodes" id="nodes"></div>
-    <button class="runbtn" id="run2" type="button"></button>
-    <div class="out" id="out2"></div>
+    <div class="viz" id="viz-sudoku"></div>
+    <div class="steps" id="steps-sudoku"></div>
+    <div class="out" id="out-sudoku"></div>
+    <button class="chip" id="retry-sudoku" type="button" style="margin-top:10px"></button>
   </div>
 
-  <div class="demo">
+  <div class="demo" id="demo-matilda">
     <h3 data-i18n="d3t"></h3><p data-i18n="d3d"></p>
-    <div class="chips">
-      <button class="chip on" id="tab-native" type="button">coreshell/1</button>
-      <button class="chip" id="tab-mcp" type="button">MCP</button>
-    </div>
-    <div class="out" id="out3"></div>
+    <div class="viz" id="viz-matilda"></div>
+    <div class="steps" id="steps-matilda"></div>
+    <div class="out" id="out-matilda"></div>
+    <button class="chip" id="retry-matilda" type="button" style="margin-top:10px"></button>
   </div>
-
 
   <h2 data-i18n="cores_h"></h2>
   <p data-i18n="cores_p"></p>
@@ -306,7 +316,7 @@ en:{
  pos_proto:"MCP skin  ·  coreshell/1 native protocol", pos_proto_d:"adapter by CoreShell · identity at launch · refusal first-class",
  pos_shell:"CoreShell shell", pos_shell_d:"router · verifier · event log · profiles · permissions",
  pos_lib:"core library · 56 registered · 38 tools",
- pos_code:"code 26", pos_lookup:"lookup 7", pos_compiled:"compiled 1", pos_exact:"exact · default route",
+ pos_code:"code 27", pos_lookup:"lookup 7", pos_compiled:"compiled 1", pos_exact:"exact · default route",
  pos_evolved:"advanced cores", pos_evolved_d1:"composite · many sub-cores", pos_evolved_d2:"see diagram below",
  pos_return:"verified result + source + ledger back to model, then user",
  pos_drive:"advanced core drives it", pos_life:"propose → verify → register", pos_feed:"state feedback to scheduler", pos_robot:"example only, not required — robot lane · simulator first · physical grant",
@@ -327,13 +337,10 @@ en:{
  adv_judge:"judge", adv_judge_d:"acceptance",
  adv_gen:"generative", adv_gen_d:"artifacts",
  adv_robot:"a normal robot model = perception + planning + control (example grouping)", adv_gate:"internal verifier gate · event log · envelope",
- demo_h:"Live demos", demo_p:"Four browser demos. They simulate the rules — routing, verification, refusal, ledger — and do not connect to the 56-core library. Costs are illustrative units.",
- d1t:"2 · Call a core", d1d:"Pick a task. The answer carries its source and verification state; refusals say why.",
- d2t:"3 · One task, three price tiers", d2d:"Expensive plans and reviews, cheap drafts, cores do exact work. Run it and watch the ledger.",
- d3t:"4 · Native protocol vs MCP skin", d3d:"Same call, two wire formats. The native envelope carries guarantee fields at envelope level; MCP carries them in the result body.",
- run:"Run task graph", total:"total cost", coreness:"coreness", fallback:"draft model down -> explicit fallback to backup model, source change recorded",
- d4t:"1 · User, scheduling model, cores", d4d:"User asks, scheduling model decomposes and dispatches, cores execute, verifier checks, expensive model reviews, answer returns with its ledger. Scheduler simulated by rules here; real deployments plug in a model adapter.",
- send:"Send", retry:"Retry", replay:"Replay", flow_legend:"flow lines — red: exact cores · gold: model's own output · teal: robot example branch · purple: core lifecycle (propose → verify → register → retire)", ask_ph:"Type a request, e.g. sort 3 1 4 1 5 and sum them",
+ demo_h:"Live demos", demo_p:"Three hard examples, replayed in the browser: they simulate routing, verification, refusal and the ledger, and do not connect to the 56-core library. The real cores ran these in the reference implementation; costs are illustrative units.",
+ d1t:"1 · Anagram: longest word from three words", d1d:"Use as many letters of operation, permitted and oppress as possible. The ANAGRAM lookup core searches all 370,079 registered words; the verifier checks no letter is overspent.",
+ d2t:"2 · Sudoku: a core grown on demand", d2d:"No sudoku core existed. The model proposed one, the verifier gate registered it as core 55, and it solves with a uniqueness check. Unsolvable puzzles are refused, never invented.",
+ d3t:"3 · Matilda tiles: proof task, honest coreness", d3d:"16x16 grid, every row and column exactly one uncovered cell, fewest rectangular tiles. Construction and arithmetic go to cores; the lower-bound proof stays with the model. Coreness is not 1, and the ledger says so.", retry:"Retry", replay:"Replay", flow_legend:"flow lines — red: exact cores · gold: model's own output · teal: robot example branch · purple: core lifecycle (propose → verify → register → retire)",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -368,7 +375,7 @@ zh:{
  pos_proto:"MCP 皮  ·  coreshell/1 原生协议", pos_proto_d:"适配层由核壳写 · 身份启动时定死 · 拒绝是一等响应",
  pos_shell:"核壳的壳", pos_shell_d:"路由器 · 验算门 · 事件流 · profile 核组合 · 权限边界",
  pos_lib:"核库 · 登记 56 核 · 38 工具",
- pos_code:"代码核 26", pos_lookup:"查表核 7", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
+ pos_code:"代码核 27", pos_lookup:"查表核 7", pos_compiled:"编译核 1", pos_exact:"精确 · 默认路由",
  pos_evolved:"高级核", pos_evolved_d1:"复合核 · 内含多核", pos_evolved_d2:"见下图",
  pos_return:"验过的结果 + 来源 + 账本，先回模型，再回用户端",
  pos_drive:"高级核驱动", pos_life:"提议 → 验算 → 登记", pos_feed:"状态反馈给调度模型", pos_robot:"仅为示例，非必需 — 机器人执行道 · 仿真先行 · 须 physical 授权",
@@ -389,13 +396,10 @@ zh:{
  adv_judge:"裁判核", adv_judge_d:"验收打分",
  adv_gen:"生成核", adv_gen_d:"产出工件",
  adv_robot:"正常机器人模型 = 感知 + 规划 + 控制（示例组合）", adv_gate:"内部验算门 · 事件流 · 安全包络",
- demo_h:"在线演示", demo_p:"四个浏览器演示，模拟路由、验算、拒绝和账本规则，不连真实的 56 核库。成本是示意单位。",
- d1t:"2 · 调一个核", d1d:"点一个任务。答案带来源和验算状态，拒绝的说明原因。",
- d2t:"3 · 一个任务三个价位", d2d:"贵的规划终审，便宜的起草，精确活派核。跑一遍，看账本。",
- d3t:"4 · 原生协议与 MCP 皮", d3d:"同一次调用，两种线格式。原生信封把保证字段放在信封层，MCP 放在结果正文里。",
- run:"跑任务图", total:"总成本", coreness:"核化率", fallback:"起草模型宕机 -> 显式换备选模型，来源变化记账",
- d4t:"1 · 用户、调度模型、核", d4d:"用户提问，调度模型拆题派活，核执行，验算门查，贵模型终审，答案带账本返回。这里的调度是规则模拟，真实部署换模型适配器。",
- send:"发送", retry:"重试", replay:"重播", flow_legend:"流量线 — 红：精确核 · 金：模型亲手输出 · 青：机器人示例分支 · 紫：核生命周期（提议→验算→登记→停用）", ask_ph:"输入请求，如：把 3 1 4 1 5 排序并求和",
+ demo_h:"在线演示", demo_p:"三个复杂例子，浏览器里回放：模拟路由、验算、拒绝和账本规则，不连真实的 56 核库。真实核在参考实现里跑过这些题，成本是示意单位。",
+ d1t:"1 · 拼词：三个词拼最长单词", d1d:"用 operation、permitted、oppress 尽可能多的字母组一个英语单词。ANAGRAM 查表核全量搜 370,079 词，验算门逐字母查不超支。",
+ d2t:"2 · 数独：缺核就长一个核", d2d:"原来没有数独核。模型提议、验算门登记成第 55 核，求解带唯一性检查。无解题拒绝，不编造。",
+ d3t:"3 · Matilda 瓷砖：证明题，核化率如实不满", d3d:"16x16 网格，每行每列恰好一个空格，矩形瓷砖最少几块。构造和算术走核，下界证明走模型，核化率不满，账本明说。", retry:"重试", replay:"重播", flow_legend:"流量线 — 红：精确核 · 金：模型亲手输出 · 青：机器人示例分支 · 紫：核生命周期（提议→验算→登记→停用）",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -428,74 +432,145 @@ function apply(){
   document.querySelector("a.btn.solid").href = "https://github.com/coreshell-project/coreshell/blob/main/" + (lang === "zh" ? "PROTOCOL.zh.md" : "PROTOCOL.md");
 }
 
-const DEMOS={
-en:[
- {label:"sort [3,1,4,1,5]",run:()=>[3,1,4,1,5].slice().sort((a,b)=>a-b),op:"SORT",src:"code_core"},
- {label:"3+4*5",run:()=>23,op:"CALC",src:"code_core"},
- {label:"binary add 1101+0110",run:()=>"10011",op:"BINADD",src:"compiled_core"},
- {label:"quote the anchor",run:()=>"\"verifier gate first\"",op:"QUOTE",src:"code_core"},
- {label:"look up a missing key",refuse:"lookup miss: abstain, nothing invented",op:"LOOKUP",src:"lookup_core"},
- {label:"write a poem",refuse:"open-ended writing is out of domain: the scheduling model handles it, cores do not answer in its place",op:"ASK",src:"router"}],
-zh:[
- {label:"排序 [3,1,4,1,5]",run:()=>[3,1,4,1,5].slice().sort((a,b)=>a-b),op:"SORT",src:"code_core"},
- {label:"3+4*5",run:()=>23,op:"CALC",src:"code_core"},
- {label:"二进制加法 1101+0110",run:()=>"10011",op:"BINADD",src:"compiled_core"},
- {label:"引用锚点句",run:()=>"「验算门先验后放行」",op:"QUOTE",src:"code_core"},
- {label:"查一个不存在的键",refuse:"查无此键：弃权，不编造",op:"LOOKUP",src:"lookup_core"},
- {label:"机器人示例：放杯子",steps:[
-  ["user","用户端","把杯子放到桌上。（可选示例，这里没有真机器人）"],
-  ["model","调度大模型","拆题：感知、规划、控制都是核。我只下目标和约束，不发电机指令。"],
-  ["user","用户端","批准本次任务的 physical 授权，仅限本次。"],
-  ["core","仿真核","同一任务图先在仿真里跑通验收。"],
-  ["core","感知核 + 规划核","杯子在 (0.32, 0.18)，抓取稳定。轨迹避开花瓶。"],
-  ["core","控制核","本地时限闭环执行，安全包络内：力、速度、范围上限写死在核内。"],
-  ["gate","验算门","终态核查：杯子在桌上、直立、没碰倒东西。放行。"]],
-  final:"回到用户端：杯子放好，终态验过，包络未触发。\n账本：核 4 + 调度终审 8 = 12 · 核化率 0.8（5 个节点中 4 个是核）· 仅为示例，模拟运行"},
- {label:"写一首诗",refuse:"开放写作不在域内：归调度模型，核不代答",op:"ASK",src:"router"}]};
-function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function renderChips(){
-  const box=document.getElementById("chips");box.innerHTML="";
-  DEMOS[lang].forEach((d,i)=>{
-    const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.type="button";b.textContent=d.label;
-    b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");showDemo(d)};
-    box.appendChild(b)});
-  showDemo(DEMOS[lang][0]);
-}
-function showDemo(d){
-  const out=document.getElementById("out1");
-  if(d.refuse){out.innerHTML='<span class="k">ok: false</span>\nop: '+d.op+'\nerror: '+esc(d.refuse)+'\nsource: '+d.src+'  <span class="g">(refusal is a first-class response)</span>';return}
-  out.innerHTML='<span class="k">ok: true</span>\nop: '+d.op+'\nresult: '+esc(JSON.stringify(d.run()))+'\nsource: '+d.src+'\nverified: true  <span class="g">(verifier gate passed before release)</span>';
-}
-const NODES={
-en:[["SORT core","exact · cost 1"],["SUM core","exact · cost 1"],["QUOTE core","exact · cost 1"],["draft model","cheap · cost 5"],["review model","expensive · cost 8"]],
-zh:[["排序核","精确 · 成本 1"],["求和核","精确 · 成本 1"],["引用核","精确 · 成本 1"],["起草模型","便宜 · 成本 5"],["终审模型","贵 · 成本 8"]]};
-function renderNodes(){
-  const box=document.getElementById("nodes");box.innerHTML="";
-  NODES[lang].forEach(n=>{const d=document.createElement("div");d.className="node";
-    d.innerHTML="<b>"+esc(n[0])+"</b><span>"+esc(n[1])+"</span>";box.appendChild(d)});
-  document.getElementById("run2").textContent=T[lang].run;
-  document.getElementById("out2").textContent="";
-}
-document.getElementById("run2").onclick=()=>{
-  const nodes=[...document.querySelectorAll(".node")],out=document.getElementById("out2");
-  nodes.forEach(n=>n.className="node");out.textContent="";let cost=0;const costs=[1,1,1,5,8];
-  nodes.forEach((n,i)=>{setTimeout(()=>{n.classList.add("run");
-    setTimeout(()=>{n.classList.remove("run");n.classList.add("done");cost+=costs[i];
-      out.textContent=(i===3?T[lang].fallback+"\n":"")+T[lang].total+": "+cost+" / 16   "+T[lang].coreness+": "+(Math.min(i+1,3)/5).toFixed(1);
-    },420)},i*560)});
-};
-const PROTO={
-native:'--> {"v":1,"id":2,"type":"call","payload":{"op":"BINADD","a_bits":[1,1,0,1],"b_bits":[0,1,1,0]}}\n<-- {"v":1,"id":2,"ok":true,\n     "result":{"result":"10011"},\n     "meta":{"source":"compiled_core","verified":true,\n             "domain_zone":"in_domain","route":"compiled"}}',
-mcp:'--> {"jsonrpc":"2.0","id":2,"method":"tools/call",\n     "params":{"name":"coreshell_binadd",\n               "arguments":{"a_bits":[1,1,0,1],"b_bits":[0,1,1,0]}}}\n<-- {"jsonrpc":"2.0","id":2,"result":{"content":[\n       {"type":"text","text":"{\\"result\\":\\"10011\\",\\"source\\":\\"compiled_core\\",\\"verified\\":true}"}],\n     "isError":false}}'};
-function showProto(which){
-  document.getElementById("out3").textContent=PROTO[which];
-  document.getElementById("tab-native").classList.toggle("on",which==="native");
-  document.getElementById("tab-mcp").classList.toggle("on",which==="mcp");
-}
-document.getElementById("tab-native").onclick=()=>showProto("native");
-document.getElementById("tab-mcp").onclick=()=>showProto("mcp");
-showProto("native");
 
+const EX={
+en:[
+ {id:"anagram",steps:[
+  ["user","User client","Use as many letters of operation, permitted and oppress as possible to form one English word. Show the trace."],
+  ["model","Scheduling model","Letter pool is exact counting, word search is a table scan. I decompose; I do not guess a word and hope."],
+  ["core","ANAGRAM core","Pool counted: 25 letters (a1 d1 e4 i2 m1 n1 o3 p4 r3 s2 t3). Full scan of 370,079 registered words, longest first."],
+  ["core","ANAGRAM core","Longest hit: disproportionates — 17 letters, unique at that length. Leftover: eeempprt."],
+  ["gate","Verifier gate","Per-letter audit: used <= pool for all 10 letters, remainders e3 m1 p2 r1 t1, none negative. Pass."],
+  ["model","Scheduling model","Relay with the ledger. Longest is proven against the registered wordlist, not asserted."]],
+  final:"disproportionates (17 letters, unique longest) · leftover eeempprt\nLedger: core 1 + verifier 1 + scheduling 8 = 10 · coreness 1.0 for the executable part"},
+ {id:"sudoku",steps:[
+  ["user","User client","Solve this sudoku. (81 cells, 0 = empty)"],
+  ["model","Scheduling model","No sudoku core registered yet. I propose one: constraint propagation + backtracking, count to 2 for uniqueness."],
+  ["gate","Verifier gate","Proposal checked: known unique puzzle, multi-solution flagged, unsolvable rejected, salt tests. Registered as core 55, version 1."],
+  ["core","SUDOKU core","Solving in the sandbox: MRV candidate sets, propagation, backtrack. Unique solution found."],
+  ["gate","Verifier gate","Givens preserved; all 27 row/column/box units are permutations of 1-9. Pass."],
+  ["core","SUDOKU core","Unsolvable variant fed back: refused — no completion exists, nothing invented."]],
+  final:"Unique solution, verified cell by cell. Unsolvable input refused.\nLedger: propose 1 + verify 1 + core 1 + scheduling 8 = 11 · coreness 1.0 after registration"},
+ {id:"matilda",steps:[
+  ["user","User client","16x16 grid, rectangular tiles on grid lines, each cell covered at most once, every row and column exactly one uncovered cell. Fewest tiles?"],
+  ["model","Scheduling model","Proof task. Upper bound is a construction, lower bound is an argument. I split: construction check and arithmetic to cores, proof idea stays with me."],
+  ["core","TILE_VERIFY core","21-tile construction checked cell by cell: 240 covered, 0 overlaps, exactly one empty cell in every row and column."],
+  ["core","CALC core","Counting steps in the lower bound recomputed one by one. Arithmetic passes; the chain/marking idea is the model's."],
+  ["gate","Verifier gate","Construction valid. Lower bound 21 rests on the model's proof, labeled as such — no core proved it."]],
+  final:"Answer: 21 tiles. Construction verified by core; lower-bound proof by model.\nLedger: cores 2 + model proof 1 · coreness 0.67 — honestly below 1"}],
+zh:[
+ {id:"anagram",steps:[
+  ["user","用户端","用 operation、permitted、oppress 尽可能多的字母组成一个英语单词，展示推理轨迹。"],
+  ["model","调度大模型","数字母是精确计数，搜词是查表扫描。我拆题，不猜一个词碰运气。"],
+  ["core","ANAGRAM 核","字母池数清：25 个（a1 d1 e4 i2 m1 n1 o3 p4 r3 s2 t3）。370,079 词全量搜，按长度降序。"],
+  ["core","ANAGRAM 核","最长命中：disproportionates，17 字母，该长度唯一。剩余 eeempprt。"],
+  ["gate","验算门","逐字母审计：10 个字母用量都不超池量，余量 e3 m1 p2 r1 t1，无负数。放行。"],
+  ["model","调度大模型","带账本转述。最长是对登记词表证明的，不是断言的。"]],
+  final:"disproportionates（17 字母，唯一最长）· 剩余 eeempprt\n账本：核 1 + 验算 1 + 调度 8 = 10 · 可执行部分核化率 1.0"},
+ {id:"sudoku",steps:[
+  ["user","用户端","解这道数独。（81 格，0 为空）"],
+  ["model","调度大模型","核库还没有数独核。我提议一个：约束传播加回溯，计数到 2 判唯一。"],
+  ["gate","验算门","提议过检：已知唯一解、多解标注、无解拒绝、盐测。登记为第 55 核 v1。"],
+  ["core","SUDOKU 核","沙箱里求解：MRV 候选集、传播、回溯。唯一解找到。"],
+  ["gate","验算门","给定数字全保留，27 个行列宫单元各为 1-9 全排列。放行。"],
+  ["core","SUDOKU 核","喂回无解变体：拒绝——不存在完整填法，不编造。"]],
+  final:"唯一解，逐格验过。无解输入拒绝。\n账本：提议 1 + 验算 1 + 核 1 + 调度 8 = 11 · 登记后核化率 1.0"},
+ {id:"matilda",steps:[
+  ["user","用户端","16x16 网格，矩形瓷砖边在网格线上，每格至多盖一次，每行每列恰好一个空格。最少几块？"],
+  ["model","调度大模型","证明题。上界是构造，下界是论证。我拆开：构造验算和算术派核，证明思路留给我。"],
+  ["core","TILE_VERIFY 核","21 块构造逐格验：盖 240 格、重叠 0、每行每列恰好一个空格。"],
+  ["core","CALC 核","下界里的计数步骤逐条复算。算术过，链和标记的想法是模型的。"],
+  ["gate","验算门","构造有效。下界 21 靠模型证明，如实标注——没有核证明它。"]],
+  final:"答案：21 块。构造由核验算，下界证明由模型。\n账本：核 2 + 模型证明 1 · 核化率 0.67，如实不满"}]};
+function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+const POOL=[["a",1],["d",1],["e",4],["i",2],["m",1],["n",1],["o",3],["p",4],["r",3],["s",2],["t",3]];
+const SUD_P="100007090030020008009600500005300900010080002600004000300000010040000007007000300";
+const SUD_S="162857493534129678789643521475312986913586742628794135356478219241935867897261354";
+const TILES=[[2,4,5,7],[3,8,6,11],[4,12,7,15],[6,3,9,6],[7,7,10,10],[8,11,11,14],[10,2,13,5],[11,6,14,9],[12,10,15,13],[1,1,4,3],[1,5,1,8],[1,9,2,12],[1,13,3,16],[5,1,8,2],[5,16,8,16],[9,1,12,1],[9,15,12,16],[13,14,16,16],[14,1,16,4],[15,5,16,8],[16,9,16,12]];
+const TILE_COLORS=["#c9b8e8","#a8d8e0","#96cdb6","#f2c4ce","#a9c6ee","#f5d9a8","#f0b98a","#efe08a","#d9c27a"];
+function buildViz(id){
+  const box=document.getElementById("viz-"+id);box.innerHTML="";
+  if(id==="anagram"){
+    const pool=document.createElement("div");pool.className="pool";
+    POOL.forEach(([ch,n])=>{const sp=document.createElement("span");sp.innerHTML=ch+" <b>x"+n+"</b>";pool.appendChild(sp)});
+    const word=document.createElement("div");word.className="word";
+    "disproportionates".split("").forEach(ch=>{const sp=document.createElement("span");sp.textContent=ch;word.appendChild(sp)});
+    box.append(pool,word);
+  }else if(id==="sudoku"){
+    const g=document.createElement("div");g.className="sgrid";
+    for(let i=0;i<81;i++){const d=document.createElement("div");const r=(i/9)|0,c=i%9;
+      if(c===2||c===5)d.classList.add("br");if(r===2||r===5)d.classList.add("bb");
+      if(SUD_P[i]!=="0"){d.textContent=SUD_P[i];d.classList.add("given")}
+      else{d.textContent=SUD_S[i];d.classList.add("fill")}
+      g.appendChild(d)}
+    box.appendChild(g);
+  }else{
+    const g=document.createElement("div");g.className="tgrid";
+    const cellTile=Array(256).fill(-1);
+    TILES.forEach((t,ti)=>{for(let r=t[0]-1;r<t[2];r++)for(let c=t[1]-1;c<t[3];c++)cellTile[r*16+c]=ti});
+    for(let i=0;i<256;i++){const d=document.createElement("div");
+      if(cellTile[i]<0){d.classList.add("empty");d.textContent="·"}
+      else d.style.background=TILE_COLORS[cellTile[i]%TILE_COLORS.length];
+      d.dataset.tile=cellTile[i];g.appendChild(d)}
+    box.appendChild(g);
+  }
+}
+function vizStage(id,stage){
+  const box=document.getElementById("viz-"+id);
+  if(id==="anagram"){
+    box.querySelectorAll(".word span").forEach((sp,i)=>sp.classList.toggle("on",stage>=3));
+  }else if(id==="sudoku"){
+    const fills=[...box.querySelectorAll(".fill")];
+    const n=stage<3?0:stage===3?Math.ceil(fills.length/2):fills.length;
+    fills.forEach((d,i)=>d.classList.toggle("on",i<n));
+  }else{
+    const cells=[...box.querySelectorAll(".tgrid div")];
+    const upto=stage<2?0:stage===2?9:21;
+    cells.forEach(d=>{const t=+d.dataset.tile;d.classList.toggle("on",t<0?stage>=3:t<upto)});
+  }
+}
+let demoTimers={};
+function runDemo(idx){
+  const ex=EX[lang][idx],id=ex.id;
+  (demoTimers[id]||[]).forEach(clearTimeout);demoTimers[id]=[];
+  buildViz(id);vizStage(id,0);
+  const box=document.getElementById("steps-"+id),out=document.getElementById("out-"+id);
+  box.innerHTML="";box.classList.remove("expanded");out.textContent="";
+  const bar=document.createElement("div");bar.className="donebar";bar.style.display="none";
+  bar.title=lang==="zh"?"点击展开已完成阶段":"Click to expand finished stages";
+  bar.onclick=()=>{box.classList.toggle("expanded");paintBar()};
+  box.appendChild(bar);
+  const els=ex.steps.map(st=>{
+    const d=document.createElement("div");d.className="step";
+    d.innerHTML='<span class="actor '+st[0]+'">'+esc(st[1])+'</span><div>'+esc(st[2])+'</div>';
+    box.appendChild(d);return d});
+  let done=0;
+  function paintBar(){
+    if(!done){bar.style.display="none";return}
+    bar.style.display="block";
+    const names=ex.steps.slice(0,done).map(st=>st[1]).join(" \u2192 ");
+    bar.textContent=(box.classList.contains("expanded")?"\u25be ":"\u25b8 ")+(lang==="zh"?("已完成 "+done+" 步："):("Done "+done+": "))+names;
+  }
+  els.forEach((el,i)=>demoTimers[id].push(setTimeout(()=>{
+    el.classList.add("on");vizStage(id,i);
+    if(i>0){els[i-1].classList.add("done");done=i;paintBar()}
+  },i*750)));
+  demoTimers[id].push(setTimeout(()=>{
+    els[els.length-1].classList.add("done");done=els.length;paintBar();
+    vizStage(id,99);out.textContent=ex.final;
+  },ex.steps.length*750));
+}
+let currentDemo=0;
+function renderDemos(){
+  EX[lang].forEach((ex,i)=>{
+    document.getElementById("retry-"+ex.id).textContent=T[lang].retry;
+    document.getElementById("retry-"+ex.id).onclick=()=>{currentDemo=i;runDemo(i)};
+  });
+  EX[lang].forEach((ex,i)=>{if(i!==currentDemo){buildViz(ex.id);vizStage(ex.id,99);
+    document.getElementById("steps-"+ex.id).innerHTML="";
+    document.getElementById("out-"+ex.id).textContent=ex.final;}});
+  runDemo(currentDemo);
+}
 // ---- position map animation ----
 (function(){
   const $=id=>document.getElementById(id);
@@ -582,122 +657,13 @@ showProto("native");
   if(!reduced)play();
 })();
 
-const SCEN={
-en:[
- {label:"Sort, sum, conclude",steps:[
-  ["user","User client","Sort [3,1,4,1,5], sum them, then write one concluding sentence."],
-  ["model","Scheduling model","Decompose: SORT and SUM are exact -> cores. The sentence is open -> cheap draft model. I plan and review; I do not compute."],
-  ["core","Cores","SORT -> [1,1,3,4,5] · SUM -> 14 · source: code_core"],
-  ["core","Cheap model","Draft: \"Sorted, the five numbers total 14.\""],
-  ["gate","Verifier gate","Numbers in the draft match core output 14. Pass."],
-  ["model","Expensive model","Final review: wording fine, numbers untouched. Release."]],
-  final:"Answer to user: [1,1,3,4,5], total 14. Sorted, the five numbers total 14.\nLedger: cores 2 + draft 5 + review 8 = 15 · coreness 0.5 (2 of 4 executable nodes)"},
- {label:"Verify a quote",steps:[
-  ["user","User client","Does the source really say \"verifier gate first\"? Quote it exactly."],
-  ["model","Scheduling model","Exact quotation -> QUOTE core. I will not recall it from memory."],
-  ["core","QUOTE core","Anchor found once. Verbatim span returned with offsets."],
-  ["gate","Verifier gate","source[start:end] == quote. Pass."],
-  ["model","Scheduling model","Relay verbatim, add nothing."]],
-  final:"Answer to user: \"verifier gate first\" — verbatim, offsets attached.\nLedger: core 1 + scheduling 8 = 9 · coreness 0.5"},
- {label:"Robot example: move a cup",steps:[
-  ["user","User client","Put the cup on the table. (optional example — no real robot here)"],
-  ["model","Scheduling model","Decompose: perceive, plan, control are cores. I set the goal and constraints; I never send motor commands."],
-  ["user","User client","Physical-action grant approved for this task only."],
-  ["core","Sim core","Same task graph passes in simulation first."],
-  ["core","Perception + planning cores","Cup at (0.32, 0.18), grasp stable. Trajectory avoids the vase."],
-  ["core","Control core","Local deadline loop executes inside the safety envelope: force, speed, range capped in-core."],
-  ["gate","Verifier gate","Final state checked: cup on table, upright, nothing knocked over. Pass."]],
-  final:"Answer to user: cup placed, state verified, envelope never triggered.\nLedger: cores 4 + scheduling/review 8 = 12 · coreness 0.8 (4 of 5 nodes) · example only, simulated"},
- {label:"Write a poem",steps:[
-  ["user","User client","Write a poem about autumn."],
-  ["model","Scheduling model","Open-ended writing: no exact subtask, no core dispatched. I write it myself; coreness stays honestly 0."],
-  ["model","Scheduling model","\"Leaves settle on the quiet road…\" (model's own hand, labeled as such)"]],
-  final:"Answer to user: the poem, credited to the model, not to any core.\nLedger: model only · coreness 0"}],
-zh:[
- {label:"排序求和写结论",steps:[
-  ["user","用户端","把 [3,1,4,1,5] 排序，求和，再写一句结论。"],
-  ["model","调度大模型","拆题：排序、求和是精确活 -> 派核。写句子是开放活 -> 派便宜模型。我只规划终审，不亲手算。"],
-  ["core","小核","SORT -> [1,1,3,4,5] · SUM -> 14 · 来源 code_core"],
-  ["core","便宜模型","起草：「排好后，五个数合计 14。」"],
-  ["gate","验算门","稿中数字与核输出 14 一致。放行。"],
-  ["model","贵模型","终审：表达没问题，数字未改。放行。"]],
-  final:"回到用户端：[1,1,3,4,5]，合计 14。排好后，五个数合计 14。\n账本：核 2 + 起草 5 + 终审 8 = 15 · 核化率 0.5（4 个可执行节点中 2 个是核）"},
- {label:"核对一句引用",steps:[
-  ["user","用户端","原文真说了「验算门先验后放行」吗？逐字引给我。"],
-  ["model","调度大模型","逐字引用 -> 派 QUOTE 核。我不凭记忆复述。"],
-  ["core","引用核","锚点命中一次，逐字切段返回，带偏移。"],
-  ["gate","验算门","source[start:end] 与引文逐字相等。放行。"],
-  ["model","调度大模型","原样转述，不添字。"]],
-  final:"回到用户端：「验算门先验后放行」，逐字，偏移附上。\n账本：核 1 + 调度 8 = 9 · 核化率 0.5"},
- {label:"写一首诗",steps:[
-  ["user","用户端","写一首关于秋天的诗。"],
-  ["model","调度大模型","开放写作，没有精确子任务，不派核。我自己写，核化率如实为 0。"],
-  ["model","调度大模型","「落叶停在安静的路上……」（模型亲手，功劳如实标）"]],
-  final:"回到用户端：诗，功劳记模型，不记任何核。\n账本：只有模型 · 核化率 0"}]};
-let scenTimer=[];let currentScen=null;let currentScenIdx=new URLSearchParams(location.search).get("demo")==="robot"?2:0;
-function runScen(sc){
-  currentScen=sc;const _i=SCEN[lang].indexOf(sc);currentScenIdx=_i;
-  scenTimer.forEach(clearTimeout);scenTimer=[];
-  const box=document.getElementById("steps4"),out=document.getElementById("out4");
-  box.innerHTML="";box.classList.remove("expanded");out.textContent="";
-  const bar=document.createElement("div");bar.className="donebar";bar.style.display="none";
-  bar.title=lang==="zh"?"点击展开已完成阶段":"Click to expand finished stages";
-  bar.onclick=()=>{box.classList.toggle("expanded");paintBar()};
-  box.appendChild(bar);
-  const els=sc.steps.map(st=>{
-    const d=document.createElement("div");d.className="step";
-    d.innerHTML='<span class="actor '+st[0]+'">'+esc(st[1])+'</span><div>'+esc(st[2])+'</div>';
-    box.appendChild(d);return d});
-  let done=0;
-  function paintBar(){
-    if(!done){bar.style.display="none";return}
-    bar.style.display="block";
-    const names=sc.steps.slice(0,done).map(st=>st[1]).join(" \u2192 ");
-    const open=box.classList.contains("expanded");
-    bar.textContent=(open?"\u25be ":"\u25b8 ")+(lang==="zh"?("已完成 "+done+" 步："):("Done "+done+": "))+names;
-  }
-  els.forEach((el,i)=>scenTimer.push(setTimeout(()=>{
-    el.classList.add("on");
-    if(i>0){els[i-1].classList.add("done");done=i;paintBar()}
-  },i*650)));
-  scenTimer.push(setTimeout(()=>{
-    els[els.length-1].classList.add("done");done=els.length;paintBar();
-    out.textContent=sc.final;
-  },sc.steps.length*650));
-}
-function renderScen(){
-  const box=document.getElementById("chips4");box.innerHTML="";
-  SCEN[lang].forEach((sc,i)=>{
-    const b=document.createElement("button");b.className="chip"+(i===(currentScenIdx>=0?currentScenIdx:0)?" on":"");b.type="button";b.textContent=sc.label;
-    b.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");runScen(sc)};
-    box.appendChild(b)});
-  document.getElementById("send4").textContent=T[lang].send;
-  document.getElementById("retry4").textContent=T[lang].retry;
-  document.getElementById("ask4").placeholder=T[lang].ask_ph;
-  runScen(SCEN[lang][currentScenIdx>=0?currentScenIdx:0]);
-}
-document.getElementById("retry4").onclick=()=>{runScen(currentScenIdx>=0?SCEN[lang][currentScenIdx]:currentScen)};
-document.getElementById("send4").onclick=()=>{
-  const q=document.getElementById("ask4").value.trim();if(!q)return;
-  const nums=(q.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
-  const zh=lang==="zh";
-  if(nums.length>=2){
-    const sorted=nums.slice().sort((a,b)=>a-b),sum=nums.reduce((a,b)=>a+b,0);
-    runScen({steps:[
-     ["user",zh?"用户端":"User client",q],
-     ["model",zh?"调度大模型":"Scheduling model",zh?"识别到数列：排序与求和是精确活 -> 派核，我不亲手算。":"Number list detected: sorting and summing are exact -> cores. I do not compute by hand."],
-     ["core",zh?"小核":"Cores","SORT -> ["+sorted.join(",")+"] · SUM -> "+sum+" · source: code_core"],
-     ["gate",zh?"验算门":"Verifier gate",zh?"排序为原数列的排列，求和可重算。放行。":"Sorted output is a permutation; sum recomputes. Pass."]],
-     final:(zh?"回到用户端：":"Answer to user: ")+"["+sorted.join(", ")+"], "+(zh?"合计 ":"total ")+sum+"\n"+(zh?"账本：核 2 + 调度 8 = 10 · 核化率 0.67":"Ledger: cores 2 + scheduling 8 = 10 · coreness 0.67")});
-  }else{
-    runScen({steps:[
-     ["user",zh?"用户端":"User client",q],
-     ["model",zh?"调度大模型":"Scheduling model",zh?"没识别到可精确化的子任务：开放部分归我，精确部分等你给出数字、原文或明确规格，我再派核。不猜、不代答冒充核。":"No exact subtask recognized: the open part is mine; give numbers, source text, or a precise spec and I will dispatch cores. No guessing, no answering in a core's place."]],
-     final:zh?"回到用户端：已说明分工，等可精确化的输入。核化率 0，如实。":"Answer to user: division of labour stated, awaiting exact input. Coreness 0, honestly."});
-  }
-};
-document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); renderChips(); renderNodes(); renderScen(); };
-apply();renderChips();renderNodes();renderScen();
+document.getElementById("lang").onclick = () => { lang = lang === "zh" ? "en" : "zh"; apply(); renderDemos(); };
+(function(){const q=new URLSearchParams(location.search).get("demo");
+ const map={anagram:0,sudoku:1,matilda:2};
+ if(q in map){currentDemo=map[q];setTimeout(()=>document.getElementById("demo-"+q).scrollIntoView({behavior:"smooth"}),350)}
+ else if(q==="robot"){setTimeout(()=>document.querySelector(".posmap").scrollIntoView({behavior:"smooth"}),350)}
+})();
+apply();renderDemos();
 </script>
 </body>
 </html>
