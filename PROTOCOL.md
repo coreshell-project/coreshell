@@ -241,10 +241,93 @@ The division of labour in one line: the harness hosts, the skill instructs, MCP 
 
 ## 16. Native protocol (coreshell/1)
 
-CoreShell has its own wire protocol; MCP is a compatibility skin over the same semantics, not the semantics itself. Closed deployments where both ends are ours speak the native protocol end to end; open ecosystems connect through the MCP binding of section 15. The envelope is transport-agnostic: stdio JSON Lines is the reference binding, HTTP/WebSocket bindings reuse the same envelope.
+CoreShell has its own wire protocol; MCP is a compatibility skin over the same semantics, not the semantics itself (section 15). Closed deployments where both ends are ours speak the native protocol end to end; open ecosystems connect through the MCP binding. This section is the wire-format and semantics specification: implement to it and you interoperate with the reference implementation. Implementation code does not go into the protocol; see 16.8. The envelope is transport-agnostic: 16.1–16.6 are transport-independent, 16.7 covers bindings.
 
-- Request: `{"v":1,"id":<any>,"type":"hello|call|program|task_graph|describe|core_*","payload":{...}}`. `hello` negotiates version and returns capabilities (tool count, guarantee fields); `describe` returns registry-generated tool declarations; `call` is one core call; `program` is code-mode orchestration; `task_graph` is a full DAG dispatch across cores and models; `core_propose`/`core_verify`/`core_register`/`core_deprecate`/`core_rollback`/`core_list_versions` are the core-lifecycle messages (section 9, same permission gate).
-- Response: `{"v":1,"id":<echoed>,"ok":bool,"result":...,"meta":{...}}`, or on refusal `"error":{"kind":...,"message":...}` with the core result attached. `meta` carries the guarantee fields — source, provenance, verified, domain_zone, route — at envelope level, so a client cannot accidentally drop them by reading only the result body. Refusal is a first-class response, never an empty success.
-- Identity comes from the connection, never from the message: caller and profile are fixed at launch/handshake; a payload claiming a different caller/profile, or carrying grants, is rejected at the protocol layer (`protocol_privilege`). Version mismatch is `protocol_version`; malformed requests are `protocol_bad_request`; neither kills the connection.
-- Equivalence requirement: the same request through the native protocol, the MCP binding and the in-process hub must agree on result, source and refusal kind — contract tests run across all three surfaces.
-- Binding status: stdio JSON Lines (`cores/native_protocol.py`) and HTTP/WebSocket (`cores/http_ws_binding.py`, standard library only: POST /coreshell one envelope one response, GET /ws one text message one envelope, GET /health; status codes mark transport only, body is always the envelope) both landed and pass contract checks (check_http_ws_binding 27/27, including equivalence with in-process handle, WS fragmentation/ping/close, binary and malformed frames refused without dropping the connection). Identity still comes only from launch arguments; caller/profile/grants in the query get the same protocol_privilege refusal. Loopback by default; binding non-loopback requires a token (Bearer or X-Coreshell-Token) or startup is refused. TLS is not in the binding; put a reverse proxy in front for encryption, never claim encryption that is not there. No real browser or third-party WebSocket client has connected yet.
+### 16.1 Envelope
+
+A request envelope is a JSON object:
+
+| Field | Type | Required | Semantics |
+|---|---|---|---|
+| `v` | integer | yes | Protocol major version; only `1` is accepted |
+| `id` | any JSON value | no | Client-chosen, echoed verbatim in the response; `null` if absent |
+| `type` | string | yes | Message type, full table in 16.2; unknown types are refused |
+| `payload` | object | no | Message body; absent means empty object; non-object is refused |
+
+A response envelope is a JSON object:
+
+| Field | Type | Semantics |
+|---|---|---|
+| `v` | integer | Always `1` |
+| `id` | any | Echoes the request `id`; `null` when the request was too malformed to read one |
+| `ok` | boolean | `true` on success, `false` for every refusal and error |
+| `result` | any | Result body on success; on core refusal, the full core result is attached (16.4) |
+| `error` | object | Only when `ok=false`: `{"kind": <error kind>, "message": <human-readable note>}` |
+| `meta` | object | Envelope-level copy of the guarantee fields, below |
+
+`meta` promotes these fields from the result body (promoted when present, never fabricated when absent): `source` (credit: code/lookup/compiled/distilled/genome/lifecycle/tool layer), `provenance` (the six provenance classes), `verified` (`true` passed the verifier gate, `false` failed it, `null` approximate core, no promise), `domain_zone` (in-domain/edge/out-of-domain label), `route` (the path actually taken), `credit` (credit label text), `core_id`. Guarantee fields sit at envelope level so a client cannot drop them by reading only the result body. `core_version`, `pinned`, `pinned_version`, `safety_override` and `version_snapshot` live in the result body and event log (16.5), not in `meta`.
+
+### 16.2 Message types
+
+| type | payload | result |
+|---|---|---|
+| `hello` | empty | `{protocol:"coreshell/1", types:[...], caller, profile, tools:<declaration count>, guarantee_fields:[...], refusal_is_error:true}` — version negotiation, capabilities, launch identity |
+| `describe` | empty | `{tools:[...]}`, registry-generated tool declarations filtered by launch profile |
+| `call` | one core call: `op` required, remaining fields are that core's inputs; optional `core` selects the core class (e.g. `genome` for research comparison) | Core result with source/verified/route guarantee fields |
+| `program` | code-mode program: `steps` is a list of 1–32 calls, later steps may reference earlier results; profile/permissions propagate only from program level down, appearing inside a step refuses the whole program | `{ok, steps:[per-step results], version_snapshot}`, fail-fast by default |
+| `task_graph` | task-graph spec: `nodes` (kind core/model/tool, `depends_on` ordering, `accept` gates, explicit `fallback`), optional `budget{max_cost, deadline_s}`; cycles refused | Artifacts, coreness split three ways (core/model/tool nodes counted separately), `version_snapshot` |
+| `core_propose` | `{manifest}`: op/domain/interface/verifier cases/provenance/side_effect/role/domain_dose plus implementation (section 9) | Proposal id; operator/owner may propose, viewer/external refused |
+| `core_verify` | `{proposal_id}` | Structured verification report: per-check results and overall pass |
+| `core_register` | `{proposal_id}` | Registered op and new version; nothing registers unless verify fully passed |
+| `core_deprecate` | `{op}` | Deprecation confirmation; owner only, disables without erasing |
+| `core_rollback` | `{op, version}` | Rollback confirmation; owner only |
+| `core_list_versions` | `{op}` optional, absent lists all | Version list and current version |
+
+Owner approval for `core_register` is the launch identity itself: only a launch caller of owner counts as approval (required for irreversible_write/physical); a self-reported `approve` in the payload is not honoured. Lifecycle messages are exposed only on the native protocol and CLI, never on the MCP surface (section 9).
+
+### 16.3 Identity
+
+Identity comes from the connection, never from the message. Caller and profile are fixed at launch (reference bindings take `--caller`/`--profile`; caller defaults to `external`). A payload carrying a `caller`/`profile` different from the launch identity, or carrying `grants`, is refused at the protocol layer with `protocol_privilege`; matching values still defer to the launch identity and grant nothing. For `call`/`program` the shell injects the launch caller/profile before the task enters the hub. Caller/profile/grants in an HTTP/WS query string get the same refusal — no second identity channel for messages.
+
+### 16.4 Error kinds and refusal semantics
+
+Refusal is a first-class response, never an empty success: `ok=false`, `error.kind` machine-decidable, `error.message` human-readable, and on core refusal `result` carries the full core result. Protocol-layer errors never kill the connection; the next request is handled normally.
+
+| kind | Trigger | result attached |
+|---|---|---|
+| `protocol_version` | `v` is not 1 | no |
+| `protocol_bad_request` | Request not a JSON object, unknown type, non-object payload, JSON parse failure | no |
+| `protocol_privilege` | Self-reported identity or grants in payload/query (16.3), missing or wrong token (16.7) | no |
+| `protocol_internal` | Unexpected shell exception; message carries the exception type | no |
+| `domain_reject` | Out-of-domain input, not found, abstention: the core says it will not answer | yes |
+| `unknown_op` | op not registered | yes |
+| `core_deprecated` | Calling a deprecated core | yes |
+| `verify_gate` | Result stopped by the verifier gate | yes |
+| `core_crash` | Core execution crashed (sandbox timeout/exception etc.) | yes |
+| `lifecycle_not_found` | Lifecycle target op/version does not exist | yes |
+| `core_refusal` | Fallback for core refusals not covered above | yes |
+
+Core-layer kinds are an open set: a new core may pass through its own `error_kind`, and clients must treat unknown kinds as refusals, never as success. Profile admission and permission-ceiling refusals use the same `ok=false` plus kind/message shape; there is no side channel.
+
+### 16.5 Version pinning and safety_epoch
+
+Version switches happen at task boundaries, not mid-task. At the start of a `program` or `task_graph` the shell snapshots the versions of the cores involved (`version_snapshot`: lifecycle cores record version/enabled/safety_epoch, static cores record registry version/enabled) and the whole task pins that snapshot: a mid-task `core_register` does not affect the running task, new tasks get the new version; a single `call` resolves the current version. Node/step results and the event log carry the actual `core_version`, `pinned` and `pinned_version`; checkpoints carry the snapshot and resume without switching. Snapshots are minted by the shell only — a payload carrying its own `version_snapshot`/pin is refused, so old-version calls cannot be forged.
+
+Safety exception: `core_deprecate` and `core_rollback` are the owner's stop-loss actions; they take effect immediately and increment that core's `safety_epoch` (register does not). A pinned task that sees an epoch change follows current state: deprecation refuses explicitly (`core_deprecated`) and pinning never bypasses it; rollback runs the rolled-back version and marks `safety_override:true`. Rationale: registration is capability evolution, consistency first; deprecation and rollback are stop-loss, safety first.
+
+### 16.6 Conformance
+
+The same request through the native protocol, the MCP binding and the in-process hub must agree on result, source and refusal kind (event-count fields such as the trust posterior excepted); contract tests run across all three surfaces. An implementer must at least pass: hello negotiation and capability fields; call success and out-of-domain refusal; unknown-op refusal; program chaining and in-step privilege refusal; self-reported identity refusal; version mismatch and malformed requests without dropping the connection; lifecycle permission gates (viewer propose refused, no registration without full verify pass, non-owner deprecate refused); pinning unaffected by mid-task registration with deprecation effective immediately.
+
+### 16.7 Transport bindings
+
+- **stdio JSON Lines** (reference binding): one request envelope per line, one response envelope per line, blank lines skipped; JSON parse failure returns a `protocol_bad_request` envelope without dropping the connection.
+- **HTTP**: `POST /coreshell` (`/` synonymous), body is one request envelope, response is one response envelope. Status codes mark transport only; the body is always the envelope: ok 200, `protocol_*` errors 400, core refusal 422, wrong token 401, unknown path 404, wrong method 405, non-JSON Content-Type 415, body over 1,000,000 bytes 413. `GET /health` returns protocol name, launch identity and binding list.
+- **WebSocket**: `GET /ws` upgrade (RFC 6455); one text message is one request envelope, answered with one text response envelope; ping gets pong, close gets close, fragmented messages are reassembled; binary frames and malformed JSON get a `protocol_bad_request` envelope without dropping the connection, oversized messages close with 1009.
+- **Binding and auth**: loopback by default (127.0.0.1); binding a non-loopback address requires a token (launch argument or environment variable) or startup is refused. The token travels as `Authorization: Bearer <token>` or the `X-Coreshell-Token` header, same rule for HTTP and the WS handshake. TLS is not in the binding; put a reverse proxy in front for encryption and never claim encryption that is not there.
+
+Binding status, honestly: stdio and HTTP/WS both landed and pass contract checks (check_http_ws_binding 27/27, including equivalence with in-process handle, WS fragmentation/ping/close, binary and malformed frames without dropping); no real browser or third-party WebSocket client has connected yet.
+
+### 16.8 Reference implementation
+
+The reference implementation evolves with the protocol and is not yet public: native protocol `cores/native_protocol.py` (envelope handling and stdio binding), HTTP/WS binding `cores/http_ws_binding.py` (standard library only), lifecycle `cores/lifecycle.py`, task graph `cores/task_graph.py`, code mode `cores/code_mode.py`. Contract checks: `cores/check_native_protocol.py`, `cores/check_http_ws_binding.py`, `cores/check_three_surface.py` (three-surface equivalence), `cores/check_version_pin.py` (pinning). This section was reconciled line by line against the implementation on 2026-12-26; anything specified here but not implemented would be marked draft-unimplemented, never written as existing.

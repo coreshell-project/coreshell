@@ -241,10 +241,93 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 ## 16. 原生协议（coreshell/1）
 
-核壳有自己的线协议；MCP 是同一套语义的兼容皮，不是语义本体。两头都是自有系统的封闭部署全程走原生协议；开放生态按第 15 节走 MCP 绑定。信封与传输分离：stdio JSON Lines 是参考绑定，HTTP/WebSocket 绑定复用同一信封。
+核壳有自己的线协议；MCP 是同一套语义的兼容皮，不是语义本体（第 15 节）。两头都是自有系统的封闭部署全程走原生协议；开放生态走 MCP 绑定。本节是线格式与语义规范：照此实现即可与参考实现互通。实现代码不进协议，参考实现见 16.8。信封与传输分离，16.1–16.6 与传输无关，16.7 是绑定。
 
-- 请求：`{"v":1,"id":<任意>,"type":"hello|call|program|task_graph|describe|core_*","payload":{...}}`。hello 协商版本并返回能力（工具数、保证字段）；describe 返回 registry 生成的工具声明；call 是一次核调用；program 是 code mode 编排；task_graph 是跨核与模型的完整 DAG 派发；core_propose/core_verify/core_register/core_deprecate/core_rollback/core_list_versions 是核生命周期消息（第 9 节，权限门同口径）。
-- 响应：`{"v":1,"id":<回显>,"ok":bool,"result":...,"meta":{...}}`；拒绝时 `"error":{"kind":...,"message":...}` 并附核结果。meta 在信封层携带保证字段——source、provenance、verified、domain_zone、route——客户端只读 result 正文也丢不掉。拒绝是一等响应，永不伪装成空成功。
-- 身份来自连接，不来自消息：caller 与 profile 在启动/握手时定死；payload 自报不同的 caller/profile 或携带 grants，协议层直接拒（protocol_privilege）。版本不符回 protocol_version，畸形请求回 protocol_bad_request，两者都不带走连接。
-- 等价要求：同一请求经原生协议、MCP 绑定、进程内中枢三面，结果、来源、拒绝类型必须一致，契约测试三面同跑。
-- 绑定现状：stdio JSON Lines（`cores/native_protocol.py`）与 HTTP/WebSocket（`cores/http_ws_binding.py`，标准库实现：POST /coreshell 一信封一响应、GET /ws 一条 text 消息一信封、GET /health；状态码只标传输层，body 恒为信封）均已落地并过契约检查（check_http_ws_binding 27/27，含与进程内 handle 等价、WS 分片/ping/close、binary 与畸形不断连）。身份仍只由启动参数定，query 带 caller/profile/grants 同样 protocol_privilege 拒；默认绑回环，绑非回环必须带 token（Bearer 或 X-Coreshell-Token）否则拒启动；TLS 不在绑定内，要加密在前面放反代，不冒充已加密。
+### 16.1 信封
+
+请求信封是一个 JSON 对象：
+
+| 字段 | 类型 | 必填 | 语义 |
+|---|---|---|---|
+| `v` | 整数 | 是 | 协议大版本，现行只认 `1` |
+| `id` | 任意 JSON 值 | 否 | 客户端自选，响应原样回显；缺省回 `null` |
+| `type` | 字符串 | 是 | 消息类型，见 16.2 全表，未知类型拒绝 |
+| `payload` | 对象 | 否 | 消息体，缺省按空对象；非对象拒绝 |
+
+响应信封是一个 JSON 对象：
+
+| 字段 | 类型 | 语义 |
+|---|---|---|
+| `v` | 整数 | 恒为 `1` |
+| `id` | 任意 | 回显请求 `id`；请求本身畸形到读不出时为 `null` |
+| `ok` | 布尔 | 成功为 `true`，一切拒绝与错误为 `false` |
+| `result` | 任意 | 成功时是结果正文；核拒绝时附完整核结果（见 16.4） |
+| `error` | 对象 | 仅 `ok=false` 时出现：`{"kind": <错误码>, "message": <人话说明>}` |
+| `meta` | 对象 | 保证字段的信封层副本，见下 |
+
+`meta` 从结果正文提升以下字段（结果里有才提升，没有不补造）：`source`（功劳归属：代码核/查表核/编译核/蒸馏核/基因组/生命周期核/工具层）、`provenance`（来源六类）、`verified`（`true` 过验算门、`false` 验算不过、`null` 近似核不承诺）、`domain_zone`（域内/边缘/域外标注）、`route`（实际走的路）、`credit`（功劳标注文本）、`core_id`。保证字段放在信封层，客户端只读 `result` 正文也丢不掉；`core_version`、`pinned`、`pinned_version`、`safety_override`、`version_snapshot` 在结果正文与事件流里（16.5），不进 `meta`。
+
+### 16.2 消息类型
+
+| type | payload | 响应 result |
+|---|---|---|
+| `hello` | 空 | `{protocol:"coreshell/1", types:[...], caller, profile, tools:<工具声明数>, guarantee_fields:[...], refusal_is_error:true}`，协商版本并报能力与启动身份 |
+| `describe` | 空 | `{tools:[...]}`，registry 生成的工具声明，按启动 profile 过滤 |
+| `call` | 一次核调用任务：`op` 必填，其余字段是该核的入参；可选 `core` 指定走哪类核（如 `genome` 研究对照） | 核结果，带 source/verified/route 等保证字段 |
+| `program` | code mode 程序：`steps` 为 1–32 步调用列表，后步可引用前步结果；profile/权限只从程序层向下传播，步内出现整程序拒绝 | `{ok, steps:[每步结果], version_snapshot}`，默认 fail-fast |
+| `task_graph` | 任务图 spec：`nodes`（kind 为 core/model/tool，`depends_on` 定序，`accept` 验收门，`fallback` 显式换路）、可选 `budget{max_cost, deadline_s}`；有环拒绝 | 工件、coreness 三分（core/model/tool 节点分开记）、`version_snapshot` |
+| `core_propose` | `{manifest}`：op/domain/interface/verifier 用例/provenance/side_effect/role/domain_dose 与实现（第 9 节） | 提议 id；operator/owner 可提议，viewer/external 拒绝 |
+| `core_verify` | `{proposal_id}` | 结构化验算报告：逐项检查与是否全过 |
+| `core_register` | `{proposal_id}` | 登记的 op 与新 version；verify 没全过不登记 |
+| `core_deprecate` | `{op}` | 停用确认；仅 owner，停用不抹除 |
+| `core_rollback` | `{op, version}` | 回滚确认；仅 owner |
+| `core_list_versions` | `{op}` 可选，缺省列全部 | 版本清单与当前版 |
+
+`core_register` 的 owner 批准以启动身份为准：启动 caller 是 owner 才算批准（irreversible_write/physical 才可登记），payload 自报 `approve` 不采信。生命周期消息只在原生协议与 CLI 暴露，MCP 面不暴露（第 9 节）。
+
+### 16.3 身份
+
+身份来自连接，不来自消息。caller 与 profile 在启动时定死（参考绑定为 `--caller`/`--profile` 参数，caller 缺省 `external`）。payload 里出现与启动身份不同的 `caller`/`profile`，或携带 `grants`，协议层直接拒 `protocol_privilege`；与启动身份相同也以启动身份为准，消息字段不产生任何权限。`call`/`program` 的 caller/profile 由壳注入启动身份后才进中枢。HTTP/WS 绑定的 query 带 caller/profile/grants 同样拒绝，不给消息留第二条身份通道。
+
+### 16.4 错误码与拒绝语义
+
+拒绝是一等响应，永不伪装成空成功：`ok=false`，`error.kind` 给机器可判的种类，`error.message` 给人话，核拒绝时 `result` 附完整核结果。协议层错误不带走连接，下一条请求照常处理。
+
+| kind | 触发 | 附 result |
+|---|---|---|
+| `protocol_version` | `v` 不是 1 | 否 |
+| `protocol_bad_request` | 请求非 JSON 对象、未知 type、payload 非对象、JSON 解析失败 | 否 |
+| `protocol_privilege` | payload/query 自报身份或 grants（16.3）、token 缺失或不对（16.7） | 否 |
+| `protocol_internal` | 壳内未预期异常，message 带异常类型 | 否 |
+| `domain_reject` | 域外输入、查无、弃权：核明说不答 | 是 |
+| `unknown_op` | op 未登记 | 是 |
+| `core_deprecated` | 调用已停用的核 | 是 |
+| `verify_gate` | 结果没过验算门被拦下 | 是 |
+| `core_crash` | 核执行崩溃（沙箱超时/异常等） | 是 |
+| `lifecycle_not_found` | 生命周期目标 op/版本不存在 | 是 |
+| `core_refusal` | 以上未覆盖的核拒绝兜底 | 是 |
+
+核层 kind 是开放集：新核可带自己的 `error_kind` 透传，客户端须按未知 kind 同样当拒绝处理，不许当成功。profile 放行、权限天花板等拒绝同样走 `ok=false` 加 kind/message，不另开通道。
+
+### 16.5 版本钉住与 safety_epoch
+
+版本切换发生在任务边界，不发生在任务中间。`program` 与 `task_graph` 开始时壳快照所涉核版本（`version_snapshot`：生命周期核记 version/enabled/safety_epoch，静态核记 registry version/enabled），整条任务钉住快照版：中途 `core_register` 登记新版不影响在跑任务，新任务才用新版；单次 `call` 解析当前版。节点/步结果与事件流带实际 `core_version`、`pinned`、`pinned_version`；checkpoint 带快照，续跑不换版。快照只由壳生成，payload 自带 `version_snapshot`/pin 一律拒绝，防伪造旧版调用。
+
+安全例外：`core_deprecate` 与 `core_rollback` 是 owner 的止损动作，立即生效并递增该核 `safety_epoch`（register 不递增）。钉住任务见 epoch 变化按当前状态走：停用明确拒绝（`core_deprecated`），不许借钉版绕过；回滚用回滚版，结果标 `safety_override:true`。理由：登记是能力演进，一致性优先；停用回滚是止损，安全优先。
+
+### 16.6 一致性要求
+
+同一请求经原生协议、MCP 绑定、进程内中枢三面，结果、source、拒绝 kind 必须一致（trust 后验等事件计数字段除外），契约测试三面同跑。实现者至少须过：hello 协商与能力字段、call 成功与域外拒绝、未知 op 拒绝、program 链式引用与步内提权拒绝、身份自报拒绝、版本不符与畸形请求不断连、生命周期权限门（viewer 提议拒、verify 不过不登记、非 owner 停用拒）、钉版中途登记不影响在跑任务与停用立即生效。
+
+### 16.7 传输绑定
+
+- **stdio JSON Lines**（参考绑定）：一行一个请求信封，一行一个响应信封，空行跳过；JSON 解析失败回 `protocol_bad_request` 信封不断连。
+- **HTTP**：`POST /coreshell`（`/` 同义），body 是一个请求信封，回一个响应信封。状态码只标传输层，body 恒为信封：ok 200、`protocol_*` 错误 400、核拒绝 422、token 不对 401、未知路径 404、方法不对 405、Content-Type 非 JSON 415、body 超 1,000,000 字节 413。`GET /health` 回协议名、启动身份与绑定清单。
+- **WebSocket**：`GET /ws` 升级（RFC 6455），一条 text 消息一个请求信封，回一条 text 响应信封；ping 回 pong，close 回 close，分片消息重组；binary 与畸形 JSON 回 `protocol_bad_request` 信封不断连，超限消息以 1009 关闭。
+- **绑定与鉴权**：默认绑回环（127.0.0.1）；绑非回环必须带 token（启动参数或环境变量），否则拒启动。token 经 `Authorization: Bearer <token>` 或 `X-Coreshell-Token` 头传，HTTP 与 WS 握手同口径。TLS 不在绑定内，要加密在前面放反代，不冒充已加密。
+
+绑定现状如实：stdio 与 HTTP/WS 均已落地并过契约检查（check_http_ws_binding 27/27，含与进程内 handle 等价、WS 分片/ping/close、binary 与畸形不断连）；真实浏览器与第三方 WebSocket 客户端尚未实连。
+
+### 16.8 参考实现
+
+参考实现随协议演进、尚未公开：原生协议 `cores/native_protocol.py`（信封处理与 stdio 绑定）、HTTP/WS 绑定 `cores/http_ws_binding.py`（标准库实现）、生命周期 `cores/lifecycle.py`、任务图 `cores/task_graph.py`、code mode `cores/code_mode.py`。契约检查：`cores/check_native_protocol.py`、`cores/check_http_ws_binding.py`、`cores/check_three_surface.py`（三面等价）、`cores/check_version_pin.py`（钉版）。本节与实现逐项对账于 2026-12-26；规范写而实现没有的，一律标草案未实现，不写成已有。
