@@ -98,29 +98,42 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 证据不足不入库、不接线。核的 trust 随后验更新：事件流里验算通过、拦截、盐测结果持续修正可靠性估计，路由器按后验选核，长期被拦的核降权或停用。
 
-## 9. 适配层
+## 9. 核生命周期：增删改是核心能力
+
+核库不是写死的一批函数。核壳的核心能力之一，是调度大模型能在运行中给核库添核、改核，壳负责验算登记，用户负责停用——能力积累等于核库积累，每次积累都过门、留账、可回滚。权责分开写死：
+
+- **提议权在调度模型**（operator/owner 可提议，viewer/external 拒绝）：提议包含 manifest（id/op、domain、interface、verifier 用例、provenance 来源、side_effect、role、domain_dose）与实现。身份只由启动参数定，消息自报 caller/grants 提权一律拒绝。
+- **登记权在壳的验算门**：verify 自动跑 manifest 完整性、撞名检查、域内用例、域外拒绝、盐测（扰动输入不许原样吐期望值）、副作用行为一致、性能上限，报告结构化落盘，失败明说哪条不过。verify 没全过不登记，模型不能绕过验算门直接改核库。exact 核须证明性用例，近似核只报可靠性数字、不承诺满分。
+- **停用权在用户**（owner）：deprecate 只停用不抹除，schema 不再导出，调用明确拒绝并指明已停用版本，旧版本与历史事件保留。
+- **改核升版本**：同一 op 新实现登记为新版本，旧版本保留可 rollback；trust 后验按 (op, route, version) 隔离，旧版证据不冒充新版。事件流记 lifecycle 事件（propose/verify/register/deprecate/rollback，带 caller、版本、提议哈希）。
+- **副作用分级登记**：none/read 的核 verify 过后可自动登记；reversible_write 须 owner 批准或 grants 点名；irreversible_write/physical 必须 owner 显式批准，不自动。
+- **实现形态与安全边界**：声明式查表（table）与受限算术表达式（expr）无代码执行；Python 实现永不在壳进程内执行，每次验算与调用都进沙箱子进程（无网络、文件系统只读、临时目录、资源与超时上限、import 白名单），无沙箱环境明说不支持。任意二进制、联网服务、常驻进程形态不支持，不假装。外部 MCP 面不暴露生命周期，只读声明加调用核；增删改走原生协议（core_propose/core_verify/core_register/core_deprecate/core_rollback/core_list_versions）或 CLI，过同一权限门。
+
+## 10. 适配层
 
 外部 harness（dsh、Claude Code、Codex 等）只作可选宿主。适配层把核库挂进宿主，核库和壳保持独立。接入成功的标准是契约测试双跑：同一套测试在核壳原生壳和宿主适配层各跑一遍，结果逐项一致。
 
 宿主的模型不决定调不调核、不决定采不采信核输出。路由和验算在壳内，宿主只提供探索、编辑、浏览器等外围能力。
 
-## 10. 参考实现现状
+## 11. 参考实现现状
 
 参考实现随协议演进，现状如实标注，不把计划写成已完成：
 
 - 核库 54 核：进化核 20、代码/查表核 31、编译核 1（BINADD 二进制加法进位，手写权重、source=compiled_core、core=code/genome 拒绝、exact/calc 放行）、蒸馏核 1（DISTILL_SIN 合成正弦规则分类，学生 MLP 只学教师软输出，近似核 verified=None、低置信弃权、不进 exact/calc）、路由器 1。接口逐核登记，校验 54/54。
 - 事件流 schema v1 已落地，coreness 可算；历史日志无 route 标注，不补造。
 - 壳六件齐：registry 装卸版本依赖字段、路由器、验算门、事件日志、五档 profile 核组合、副作用分级权限边界。code mode 编排已落地：一段程序最多 32 步多核调用，后步引用前步结果，profile 与权限只从程序层向下传播。
-- 可靠性后验已落地：每 (op, route) 一条 Beta 后验，事件流验算结果记成功/失败，域外/profile/权限拒绝不记失败；证据不足（n<8）不给路由建议，保证层代码/查表核不被经验后验降级。每核登记适用域剂量三档（域内/边缘/域外），每次调用结果与事件流带 domain_zone；改核/改路由前有只读 brief 入口汇总登记、事件分布、后验与账本条目。自检：trust 13/13、适用域剂量 16/16、brief 14/14，旧自检全回归不破。
+- 可靠性后验已落地：每 (op, route, version) 一条 Beta 后验（版本隔离，旧版证据不冒充新版），事件流验算结果记成功/失败，域外/profile/权限拒绝不记失败；证据不足（n<8）不给路由建议，保证层代码/查表核不被经验后验降级。每核登记适用域剂量三档（域内/边缘/域外），每次调用结果与事件流带 domain_zone；改核/改路由前有只读 brief 入口汇总登记、事件分布、后验与账本条目。自检：trust 13/13、适用域剂量 16/16、brief 14/14，旧自检全回归不破。
 - 多模型接入第一件已落地：registry 自动生成 generic/OpenAI/Anthropic/Gemini 四种 function calling 工具声明（54 登记去重 36 工具，profile 过滤同口径），换调度模型只换声明格式，核库不动。适配层契约测试双跑已落地：cores/adapter_stdio.py 最小 stdio 适配（JSON Lines，task/program 两类请求，只转发不路由不验算，caller 原样转发不背书，畸形行回 adapter_bad_request 不崩），check_adapter_contract.py 同一套 18 例（代码核/基因组/查表/ASK 答拒/未知 op/profile 放拒/权限 viewer 拒 owner 放/code mode 链式与传播与步内提权）在原生壳与适配层子进程各跑一遍逐项一致（只剔 trust_belief 事件计数），加畸形行 2 例共 20/20。口径如实：验的是自有 stdio 适配面，dsh/Claude Code 等真实宿主尚未接入，接入时复用同一套契约用例对宿主适配层再双跑。
-- MCP server 适配已落地（协议第 14 节向外一侧）：stdio JSON-RPC，initialize/ping/tools/list/tools/call，声明与 schema 同源生成 36 工具，调用进中枢，验算门、拒绝语义、功劳标注随调用走；身份只由启动参数定，arguments 提权与未声明参数偷渡在协议层拦截。验通的是自有 stdio 面，真实 MCP 客户端未实连。向内一侧已落地（cores/mcp_import.py）：外部 MCP server 的 tools/list 声明登记为工具层核（op=MCP_<server>_<tool>，与 registry 撞名拒），副作用等级须导入映射或 server annotations 声明、无声明拒导入，调用前过权限门、参数按 inputSchema 校验、身份参数声明拒登记；返回过验算包装才 verified=true，没给包装 verified=None 标 unverified_external，任务图 kind="tool" 节点 coreness 单记 tool_nodes 不冒充核。自检 check_mcp_import.py 23/23（回环自家 mcp_server，真实第三方 server 未实连）。
+- MCP server 适配已落地（协议第 15 节向外一侧）：stdio JSON-RPC，initialize/ping/tools/list/tools/call，声明与 schema 同源生成 36 工具，调用进中枢，验算门、拒绝语义、功劳标注随调用走；身份只由启动参数定，arguments 提权与未声明参数偷渡在协议层拦截。验通的是自有 stdio 面，真实 MCP 客户端未实连。向内一侧已落地（cores/mcp_import.py）：外部 MCP server 的 tools/list 声明登记为工具层核（op=MCP_<server>_<tool>，与 registry 撞名拒），副作用等级须导入映射或 server annotations 声明、无声明拒导入，调用前过权限门、参数按 inputSchema 校验、身份参数声明拒登记；返回过验算包装才 verified=true，没给包装 verified=None 标 unverified_external，任务图 kind="tool" 节点 coreness 单记 tool_nodes 不冒充核。自检 check_mcp_import.py 23/23（回环自家 mcp_server，真实第三方 server 未实连）。
 - 编译核首实例已登记接线：二进制加法进位核，权重手写未经训练，一步转移穷举与 4096 位进位链验证，调用带大整数验算门，功劳标编译核。核库现 54 核（代码 25、进化 20、查表 7、编译 1、蒸馏 1），工具声明 36 个；查表核新增 ANAGRAM 英文拼词全量搜索（dwyl/english-words 词表 370079 词，Unlicense，对登记词表 exact，词表外不承诺）。蒸馏核首实例已登记接线（DISTILL_SIN，教师是合成规则大 MLP 不是大模型，真大模型教师等真实宿主/适配器选定后同管线换软输出）；训练核仍无实例。
 
-## 11. 扩展域：代码、视频、电影、游戏、机器人
+- 核生命周期接口已落地（第 9 节，2026-12-26）：cores/lifecycle.py 四步 propose/verify/register/deprecate 加 rollback/list-versions，CLI 与原生协议 core_* 消息同口径，MCP 不暴露。实现形态 table/expr 声明式与 python 沙箱子进程（bwrap 无网络/只读文件系统/资源超时上限/import 白名单，无 bwrap 明说不支持）；viewer 提议、payload 自报提权、撞名、写死答案、写文件/联网/死循环实现、physical 无 owner 批准均实测被拦。自检 check_lifecycle.py 48/48（隔离临时 registry/store，生产计数 54 核/36 工具不变），全回归不破。trust 后验已按 (op, route, version) 隔离。
+
+## 12. 扩展域：代码、视频、电影、游戏、机器人
 
 现在的协议管单次精确调用。写代码、生成视频、做电影、做游戏、接机器人干活，任务形态变了：长程、多步、产出是文件和世界状态、有副作用、机器人还有物理后果。协议加五层，核的定义不变，变的是任务和验证的形态。
 
-### 11.1 核类型扩展
+### 12.1 核类型扩展
 
 六类来源之外，按角色再分三类，可与来源组合标注：
 
@@ -130,13 +143,13 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 裁判类小模型是感知核加生成验收的组合：它不产出内容，它验内容。
 
-### 11.2 任务层
+### 12.2 任务层
 
 单次调用升为任务：任务有 id、目标、预算（时间、算力、费用）、检查点。任务拆成子任务图（DAG），节点是核调用或子任务，边是数据依赖。code mode 编排就是任务图的程序形态。
 
 每个节点产出工件 artifact，工件登记：路径或句柄、哈希、产出核、输入哈希、验收结果。工件可复现、可回滚。长任务中断后从检查点续，不重跑已验收节点。
 
-### 11.3 验证扩展
+### 12.3 验证扩展
 
 验算门按域换形态，原则不变：先验后放行，验不过明说。
 
@@ -147,23 +160,23 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 生成类验收分两档：硬验收（规格、测试、不变量，不过就拒）和软验收（裁判核分数、人工确认，分数和确认人记进事件流）。软验收不冒充硬验收，保证层标注随工件走。
 
-### 11.4 副作用与权限
+### 12.4 副作用与权限
 
 执行核按副作用分级登记：只读、可逆写、不可逆写、物理动作。profile 决定装哪些级别的核，任务预算决定能花多少。不可逆写和物理动作默认需要显式授权，授权范围写进任务登记，超范围拒绝。
 
 事件流扩展：任务事件、工件事件、授权事件、验收事件与调用事件同流，seq 单调。coreness 在长任务里按子任务算，生成核子任务单独成档，不混精确核档。
 
-### 11.5 机器人与实时（可选扩展接口）
+### 12.5 机器人与实时（可选扩展接口）
 
 机器人不是核壳的必要组成，本节是可选扩展：核心协议一致性不要求实现，接口先留好，可扩展。登记接口预留四个可选槽位，普通核不填、不受影响：stream（流式状态通道）、action（连续动作 schema）、deadline（感知到动作的时限声明）、envelope（安全包络参数）。只有填了这些槽位、宣称 robotics profile 的部署才须实现本节并遵守下面三条；槽位字段的细规格在该 profile 内定义，不进核心协议。没有机器人核的部署整节跳过。
 
 机器人多三条硬规矩。安全包络：力、速度、活动范围的硬上限在执行核内实现，调度模型无权放宽，包络触发即停机并记事件。实时核声明时限：感知到动作的延迟上限登记在接口，超时按失败处理不补发旧指令。真机前仿真：同一任务图先在仿真核上跑通验收，才允许切真机 profile，切换记授权事件。
 
-### 11.6 不变的部分
+### 12.6 不变的部分
 
 来源分类、保证分层、域外拒绝、查无弃权、不静默回退、功劳标注、事件流审计，扩展域全部沿用。生成核再强也不承诺满分，机器人再顺也不放宽包络。核壳扩的是任务形态和验证形态，不是保证口径。
 
-## 12. 更多领域
+## 13. 更多领域
 
 每个领域进核壳的问法一样：哪部分能精确化成核，验证靠什么，红线在哪。答不出验证方式的领域不接，只登记为域外。
 
@@ -184,7 +197,7 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 领域扩展不改协议骨架：新领域进来，先登记核的来源、角色、域、验证、副作用级别，五样齐了才接线。验证方式答不出的部分留给调度模型并标注未核化，coreness 如实低，不硬凑。
 
-## 13. 领域续扩与横切条款（仍为 0.1）
+## 14. 领域续扩与横切条款（仍为 0.1）
 
 版本不动，领域继续按同一问法扩：精确化部分、验证方式、红线。
 
@@ -215,21 +228,21 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 - 多核冲突：两个核结论不一致时不投票掩盖，按保证层高者优先并把冲突记事件；同层冲突上报调度模型或人工。
 - 版本与回滚：核升级保留旧版登记，任务可钉版本；新版验算拦截率异常升高自动回滚并告警。
 
-## 14. 与 harness、skill、MCP 的边界
+## 15. 与 harness、skill、MCP 的边界
 
 核壳不替代 harness、skill 和 MCP。它是三者底下的精确执行层，补的是三者都没有的保证语义：域内精确、验算门、拒绝代替猜测、功劳与信任记账、coreness。
 
-- **harness**（Claude Code、Codex、dsh 等）是宿主运行时：会话、文件、浏览器、权限界面、上下文管理、探索和歧义判断。核壳按第 9 节适配层挂进去。探索什么由 harness 定，核不参与探索决策；核结果可不可信不由宿主模型定，由验算门定。
+- **harness**（Claude Code、Codex、dsh 等）是宿主运行时：会话、文件、浏览器、权限界面、上下文管理、探索和歧义判断。核壳按第 10 节适配层挂进去。探索什么由 harness 定，核不参与探索决策；核结果可不可信不由宿主模型定，由验算门定。
 - **skill** 是给调度模型的程序性知识：一类活该怎么干，散文写成，每次靠模型临场解读，没有验证。skill 分两类：开放打法留散文；能精确化的部分编译成任务图模板加验收规格（第 11.2 节），调度模型照图派活，节点过验收门，coreness 可测。散文 skill 是建议，任务图模板是合同。
 - **MCP** 是工具连接协议：标准化工具声明和调用搬运，工具返回什么就信什么。核壳双向接。向外，核库暴露为 MCP server，声明由 registry 生成，验算门、拒绝语义、事件流随每次调用走，任何 MCP 客户端不用采用整套壳就得到精确执行。向内，外部 MCP 工具登记为工具层核，声明副作用等级（第 11.2 节），返回过验算包装再进任务图，不裸信。
 
 分工一句话：harness 宿主，skill 指导，MCP 连接，核精确执行并自证。
 
-## 15. 原生协议（coreshell/1）
+## 16. 原生协议（coreshell/1）
 
-核壳有自己的线协议；MCP 是同一套语义的兼容皮，不是语义本体。两头都是自有系统的封闭部署全程走原生协议；开放生态按第 14 节走 MCP 绑定。信封与传输分离：stdio JSON Lines 是参考绑定，HTTP/WebSocket 绑定复用同一信封。
+核壳有自己的线协议；MCP 是同一套语义的兼容皮，不是语义本体。两头都是自有系统的封闭部署全程走原生协议；开放生态按第 15 节走 MCP 绑定。信封与传输分离：stdio JSON Lines 是参考绑定，HTTP/WebSocket 绑定复用同一信封。
 
-- 请求：`{"v":1,"id":<任意>,"type":"hello|call|program|task_graph|describe","payload":{...}}`。hello 协商版本并返回能力（工具数、保证字段）；describe 返回 registry 生成的工具声明；call 是一次核调用；program 是 code mode 编排；task_graph 是跨核与模型的完整 DAG 派发。
+- 请求：`{"v":1,"id":<任意>,"type":"hello|call|program|task_graph|describe|core_*","payload":{...}}`。hello 协商版本并返回能力（工具数、保证字段）；describe 返回 registry 生成的工具声明；call 是一次核调用；program 是 code mode 编排；task_graph 是跨核与模型的完整 DAG 派发；core_propose/core_verify/core_register/core_deprecate/core_rollback/core_list_versions 是核生命周期消息（第 9 节，权限门同口径）。
 - 响应：`{"v":1,"id":<回显>,"ok":bool,"result":...,"meta":{...}}`；拒绝时 `"error":{"kind":...,"message":...}` 并附核结果。meta 在信封层携带保证字段——source、provenance、verified、domain_zone、route——客户端只读 result 正文也丢不掉。拒绝是一等响应，永不伪装成空成功。
 - 身份来自连接，不来自消息：caller 与 profile 在启动/握手时定死；payload 自报不同的 caller/profile 或携带 grants，协议层直接拒（protocol_privilege）。版本不符回 protocol_version，畸形请求回 protocol_bad_request，两者都不带走连接。
 - 等价要求：同一请求经原生协议、MCP 绑定、进程内中枢三面，结果、来源、拒绝类型必须一致，契约测试三面同跑。

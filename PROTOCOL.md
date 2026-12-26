@@ -97,30 +97,43 @@ New cores are admitted on end-to-end reliability, not single-round score gains. 
 
 Insufficient evidence means no admission and no wiring. A core's trust updates as a posterior: verifier passes, interceptions, and salt-test results in the event stream continuously revise the reliability estimate; the router picks cores by posterior, and cores intercepted too often are down-weighted or disabled.
 
-## 9. Adapter layer
+## 9. Core lifecycle: add, revise, retire is a core capability
+
+The core library is not a fixed set of functions. One of CoreShell's core capabilities is that the scheduling model can add and revise cores at runtime, the shell verifies and registers them, and the user retires them — capability accumulates as the library accumulates, and every accumulation passes a gate, leaves a ledger entry, and can be rolled back. Authority is split and fixed:
+
+- **Proposal rights belong to the scheduling model** (operator/owner may propose; viewer/external are refused): a proposal carries a manifest (id/op, domain, interface, verifier cases, provenance, side_effect, role, domain_dose) plus an implementation. Identity comes only from launch arguments; self-reported caller/grants in a message are refused as privilege escalation.
+- **Registration rights belong to the shell's verifier gate**: verify automatically runs manifest completeness, name-collision checks, in-domain cases, out-of-domain refusals, salt tests (perturbed inputs must not echo the expected answer), side-effect behaviour consistency, and performance limits, with a structured report on disk naming every failed check. Nothing registers unless verify fully passes; the model cannot edit the library around the gate. Exact cores need proof-grade cases; approximate cores report reliability numbers and never promise a perfect score.
+- **Retirement rights belong to the user** (owner): deprecate disables without erasing — schemas stop exporting the core, calls are refused naming the deprecated version, and old versions and event history remain.
+- **Revisions are new versions**: a new implementation of the same op registers as a new version, old versions stay available for rollback, and trust posteriors are isolated by (op, route, version) so old evidence never impersonates a new version. The event stream records lifecycle events (propose/verify/register/deprecate/rollback, with caller, version, proposal hash).
+- **Side-effect-tiered registration**: none/read cores may auto-register after verify; reversible_write needs owner approval or an explicit grant; irreversible_write/physical always need explicit owner approval, never automatic.
+- **Implementation forms and safety boundary**: declarative lookup tables (table) and restricted arithmetic expressions (expr) execute no code; Python implementations never run inside the shell process — every verify and call runs in a sandboxed subprocess (no network, read-only filesystem, temp directory, resource and timeout limits, import allowlist), and without a sandbox the form is declared unsupported. Arbitrary binaries, network services and resident processes are not supported and are not pretended to be. The external MCP surface does not expose the lifecycle; add/revise/retire goes through the native protocol (core_propose/core_verify/core_register/core_deprecate/core_rollback/core_list_versions) or the CLI, through the same permission gate.
+
+## 10. Adapter layer
 
 External harnesses (dsh, Claude Code, Codex, and the like) are optional hosts only. An adapter mounts the core library into the host; library and shell stay independent. Successful integration means contract tests run twice: the same suite in the native CoreShell shell and in the host adapter, results matching item by item.
 
 The host's model does not decide whether to call a core or whether to trust core output. Routing and verification live in the shell; the host provides exploration, editing, browser, and other peripheral capabilities.
 
-## 10. Reference implementation status
+## 11. Reference implementation status
 
 The reference implementation evolves with the protocol; status is labeled as it is, plans are not written as done:
 
 - Library of 54 cores: 20 evolved, 31 code/lookup, 1 compiled (BINADD binary-addition carry, hand-written weights, source=compiled_core, exact/calc profiles admit it), 1 distilled (DISTILL_SIN synthetic sine-rule classification, student MLP learns only the teacher's soft outputs, approximate, verified=None, low-confidence abstention, excluded from exact/calc), 1 router. Interfaces registered per core; checker passes 54/54.
 - Event stream schema v1 landed; coreness is computable. Historical logs without route labels are not backfilled.
 - Shell's six pieces complete: registry with install/remove, version and dependency fields; router; verifier gate; event log; five profile core sets; permission boundary with side-effect tiers. Code-mode orchestration landed: one program, up to 32 core calls, later steps referencing earlier results, profile and permissions propagating from the program level only.
-- Reliability posteriors landed: one Beta posterior per (op, route), updated by verifier outcomes in the event stream; out-of-domain, profile, and permission refusals do not count as failures. Below n=8 no routing advice is given, and guarantee-layer code/lookup cores are never demoted by an empirical posterior. Each core registers a three-tier domain dose (in-domain / edge / out-of-domain); every call result and event carries its domain_zone. A read-only brief entry point summarizes registry, event distribution, posteriors, and ledger entries before any core or routing change. Checks: trust 13/13, domain dose 16/16, brief 14/14, older suites unbroken.
+- Reliability posteriors landed: one Beta posterior per (op, route, version), updated by verifier outcomes in the event stream; out-of-domain, profile, and permission refusals do not count as failures. Below n=8 no routing advice is given, and guarantee-layer code/lookup cores are never demoted by an empirical posterior. Each core registers a three-tier domain dose (in-domain / edge / out-of-domain); every call result and event carries its domain_zone. A read-only brief entry point summarizes registry, event distribution, posteriors, and ledger entries before any core or routing change. Checks: trust 13/13, domain dose 16/16, brief 14/14, older suites unbroken.
 - First piece of multi-model access landed: the registry auto-generates generic/OpenAI/Anthropic/Gemini function-calling tool declarations (54 registrations deduplicated to 36 tools, profile filtering in the same terms); swapping the scheduling model changes only the declaration format, the library stands. Adapter contract tests run twice pass on the reference stdio adapter (18 cases item-identical native vs adapter, 20/20 with malformed-input cases); real hosts such as dsh or Claude Code are not integrated yet and reuse the same suite when they are.
 - Task-graph executor landed: DAG nodes dispatch to cores or to large models (adapter registry; no adapter means plain refusal, never answering in its place), artifacts registered with hash and producer, acceptance gates, explicit fallbacks, budget stop, checkpoint resume, coreness per node. Real model adapters, parallel execution and posterior-based dispatch are not done yet.
-- MCP server adapter landed (the outbound side of section 14): stdio JSON-RPC with initialize/ping/tools/list/tools/call, declarations generated from the same registry source as the schemas (36 tools), calls entering the hub with the verifier gate, refusal semantics and credit labels travelling along; identity comes only from launch arguments, and privilege escalation or undeclared arguments are rejected at the protocol layer. Verified against our own stdio surface; no real MCP client has connected yet. The inbound side has landed: external MCP tools register as tool-layer cores, side-effect tier must be declared or import is refused, permission gate and schema validation run before the call, results are verified only with a verifier wrapper and otherwise labeled unverified_external, task-graph tool nodes count separately from coreness. Loopback-checked 23/23; no real third-party server connected yet.
+- MCP server adapter landed (the outbound side of section 15): stdio JSON-RPC with initialize/ping/tools/list/tools/call, declarations generated from the same registry source as the schemas (36 tools), calls entering the hub with the verifier gate, refusal semantics and credit labels travelling along; identity comes only from launch arguments, and privilege escalation or undeclared arguments are rejected at the protocol layer. Verified against our own stdio surface; no real MCP client has connected yet. The inbound side has landed: external MCP tools register as tool-layer cores, side-effect tier must be declared or import is refused, permission gate and schema validation run before the call, results are verified only with a verifier wrapper and otherwise labeled unverified_external, task-graph tool nodes count separately from coreness. Loopback-checked 23/23; no real third-party server connected yet.
 - First compiled core registered and wired: a binary-addition carry core, weights hand-written and never trained, verified by exhaustive one-step transitions and a 4096-bit carry chain, called behind a big-integer verifier gate and credited as a compiled core. The library now holds 54 cores (code 25, evolved 20, lookup 7, compiled 1, distilled 1) and 36 tool declarations; the newest lookup core is ANAGRAM, exhaustive English word search over a 370,079-word list (dwyl/english-words, Unlicense), exact against the registered list, no promise outside it. The first distilled core is registered and wired (DISTILL_SIN; its teacher is a synthetic-rule MLP, not a large model — a real large-model teacher swaps in through the same pipeline once a host/adapter is chosen); trained cores still have no instance.
 
-## 11. Extension domains: code, video, film, games, robotics
+- Core lifecycle interface landed (section 9, 2026-12-26): cores/lifecycle.py four steps propose/verify/register/deprecate plus rollback/list-versions, CLI and native-protocol core_* messages under the same permission gate, not exposed over MCP. Implementation forms: declarative table/expr, and Python in a sandboxed subprocess (bwrap: no network, read-only filesystem, resource/timeout limits, import allowlist; declared unsupported without bwrap). Viewer proposals, self-reported privilege, name collisions, hard-coded answers, file-writing/networking/infinite-loop implementations, and physical cores without owner approval are all measured as blocked. Self-check check_lifecycle.py 48/48 (isolated temp registry/store; production counts stay 54 cores / 36 tools), full regression intact. Trust posteriors are now isolated by (op, route, version).
+
+## 12. Extension domains: code, video, film, games, robotics
 
 The protocol so far governs single exact calls. Writing code, generating video, making films and games, and putting robots to work change the task shape: long-horizon, multi-step, outputs are files and world state, side effects exist, and robotics has physical consequences. The protocol adds five layers; the definition of a core does not change, the shapes of tasks and verification do.
 
-### 11.1 Core roles
+### 12.1 Core roles
 
 Beyond the six provenances, cores are also classed by role, combinable with provenance labels:
 
@@ -130,13 +143,13 @@ Beyond the six provenances, cores are also classed by role, combinable with prov
 
 Judge-style small models are perception cores combined with generative acceptance: they do not produce content, they verify it.
 
-### 11.2 Task layer
+### 12.2 Task layer
 
 Single calls rise to tasks: a task has an id, a goal, a budget (time, compute, cost), and checkpoints. Tasks decompose into a subtask graph (DAG); nodes are core calls or subtasks, edges are data dependencies. Code-mode orchestration is the program form of the task graph.
 
 Each node produces an artifact, registered with path or handle, hash, producing core, input hash, and acceptance result. Artifacts are reproducible and rollback-able. Long tasks resume from checkpoints after interruption; accepted nodes are not rerun.
 
-### 11.3 Verification, extended
+### 12.3 Verification, extended
 
 The verifier gate changes shape by domain; the principle does not: verify before release, say failures out loud.
 
@@ -147,23 +160,23 @@ The verifier gate changes shape by domain; the principle does not: verify before
 
 Generative acceptance has two tiers: hard acceptance (format, tests, invariants; fail means refuse) and soft acceptance (judge-core scores, human confirmation; score and confirmer recorded in the event stream). Soft acceptance never impersonates hard acceptance; the guarantee label travels with the artifact.
 
-### 11.4 Side effects and permissions
+### 12.4 Side effects and permissions
 
 Actuator cores register by side-effect tier: read-only, reversible write, irreversible write, physical action. Profiles decide which tiers are installed; task budgets decide how much can be spent. Irreversible writes and physical actions require explicit authorization by default; the authorized scope is written into the task registration, and anything beyond it is refused.
 
 The event stream extends: task events, artifact events, authorization events, and acceptance events share the stream with call events, seq monotonic. Coreness on long tasks is computed per subtask; generative subtasks form their own tier and never mix into the exact tier.
 
-### 11.5 Robotics and real time (optional extension interface)
+### 12.5 Robotics and real time (optional extension interface)
 
 Robotics is not a required part of CoreShell. This section is an optional extension: core protocol conformance does not require implementing it, but the interface hooks are reserved so it can grow. Registration reserves four optional slots that ordinary cores leave empty and are unaffected by: stream (streaming state channel), action (continuous action schema), deadline (perception-to-action latency declaration), and envelope (safety envelope parameters). Only deployments that fill these slots and claim the robotics profile must implement this section and obey the three rules below; the detailed field specs live inside that profile, not in the core protocol. Deployments without robot cores skip this section entirely.
 
 Robotics adds three hard rules. Safety envelope: hard limits on force, speed, and range of motion are implemented inside the actuator core; the scheduling model has no authority to widen them; triggering the envelope stops the machine and records an event. Real-time cores declare deadlines: the latency bound from perception to action is registered in the interface; timeouts count as failure and stale commands are never resent. Simulation before hardware: the same task graph must pass acceptance on simulation cores before switching to a real-machine profile; the switch records an authorization event.
 
-### 11.6 What does not change
+### 12.6 What does not change
 
 Provenance classes, guarantee tiers, out-of-domain refusal, abstain-on-miss, no silent fallback, credit labels, event-stream audit — extension domains inherit all of it. Generative cores never promise perfection however strong; envelopes never widen however smooth the robot. CoreShell expands task shapes and verification shapes, not its guarantee language.
 
-## 12. More domains
+## 13. More domains
 
 Every domain enters by the same questions: what part can be made exact as a core, what verifies it, and where the red lines are. Whatever cannot state its verification method is not wired in; it is registered as out-of-domain.
 
@@ -184,7 +197,7 @@ Every domain enters by the same questions: what part can be made exact as a core
 
 Domain expansion does not change the protocol skeleton: a new domain first registers each core's provenance, role, domain, verification, and side-effect tier; all five present before wiring. Whatever cannot state its verification stays with the scheduling model, labeled un-cored, coreness honestly low, never padded.
 
-## 13. Further domains and cross-cutting clauses (still 0.1)
+## 14. Further domains and cross-cutting clauses (still 0.1)
 
 The version does not move; domains keep expanding by the same questions: what can be made exact, what verifies it, where the red lines are.
 
@@ -215,21 +228,21 @@ Cross-cutting clauses, all domains:
 - Multi-core conflict: when two cores disagree, no voting to paper over it; the higher guarantee tier wins and the conflict is recorded as an event; same-tier conflicts escalate to the scheduling model or a human.
 - Versioning and rollback: core upgrades keep the old registration; tasks may pin versions; if a new version's verifier interception rate spikes abnormally, it rolls back automatically with an alert.
 
-## 14. Boundaries with harness, skill and MCP
+## 15. Boundaries with harness, skill and MCP
 
 CoreShell does not replace the harness, skills or MCP. It is the exact-execution layer underneath them, supplying the guarantee semantics none of the three has: in-domain exactness, a verifier gate, refusal instead of guessing, provenance and trust accounting, and coreness.
 
 - **Harness** (Claude Code, Codex, dsh and the like) is the host runtime: sessions, files, browser, permission UI, context management, exploration and ambiguity judgement. CoreShell mounts into it through the adapter layer of section 9. The harness decides what to explore; cores decide nothing about exploration, and the harness model does not decide whether a core result is trustworthy — the verifier gate does.
-- **Skill** is procedural knowledge for the scheduling model: how a class of work should be done, written as prose and interpreted afresh each run, with no verification. Skills split in two. Open-ended know-how stays prose. The part that can be made exact compiles into a task-graph template plus acceptance specs (section 11.2): the scheduler dispatches by the graph, nodes pass acceptance gates, and coreness is measurable. A prose skill is advice; a task-graph template is a contract.
-- **MCP** is a tool-connection protocol: it standardises tool declarations and call transport, and trusts whatever a tool returns. CoreShell inter-operates in both directions. Outbound, the core library is exposed as an MCP server — registry-generated declarations, with the verifier gate, refusal semantics and event log travelling with every call — so any MCP client gains exact execution without adopting the whole shell. Inbound, external MCP tools are registered as tool-layer cores with a declared side-effect level (section 11.2), and their returns pass a verification wrapper before entering a task graph instead of being trusted bare.
+- **Skill** is procedural knowledge for the scheduling model: how a class of work should be done, written as prose and interpreted afresh each run, with no verification. Skills split in two. Open-ended know-how stays prose. The part that can be made exact compiles into a task-graph template plus acceptance specs (section 12.2): the scheduler dispatches by the graph, nodes pass acceptance gates, and coreness is measurable. A prose skill is advice; a task-graph template is a contract.
+- **MCP** is a tool-connection protocol: it standardises tool declarations and call transport, and trusts whatever a tool returns. CoreShell inter-operates in both directions. Outbound, the core library is exposed as an MCP server — registry-generated declarations, with the verifier gate, refusal semantics and event log travelling with every call — so any MCP client gains exact execution without adopting the whole shell. Inbound, external MCP tools are registered as tool-layer cores with a declared side-effect level (section 12.2), and their returns pass a verification wrapper before entering a task graph instead of being trusted bare.
 
 The division of labour in one line: the harness hosts, the skill instructs, MCP connects, and cores execute exactly and prove it.
 
-## 15. Native protocol (coreshell/1)
+## 16. Native protocol (coreshell/1)
 
-CoreShell has its own wire protocol; MCP is a compatibility skin over the same semantics, not the semantics itself. Closed deployments where both ends are ours speak the native protocol end to end; open ecosystems connect through the MCP binding of section 14. The envelope is transport-agnostic: stdio JSON Lines is the reference binding, HTTP/WebSocket bindings reuse the same envelope.
+CoreShell has its own wire protocol; MCP is a compatibility skin over the same semantics, not the semantics itself. Closed deployments where both ends are ours speak the native protocol end to end; open ecosystems connect through the MCP binding of section 15. The envelope is transport-agnostic: stdio JSON Lines is the reference binding, HTTP/WebSocket bindings reuse the same envelope.
 
-- Request: `{"v":1,"id":<any>,"type":"hello|call|program|task_graph|describe","payload":{...}}`. `hello` negotiates version and returns capabilities (tool count, guarantee fields); `describe` returns registry-generated tool declarations; `call` is one core call; `program` is code-mode orchestration; `task_graph` is a full DAG dispatch across cores and models.
+- Request: `{"v":1,"id":<any>,"type":"hello|call|program|task_graph|describe|core_*","payload":{...}}`. `hello` negotiates version and returns capabilities (tool count, guarantee fields); `describe` returns registry-generated tool declarations; `call` is one core call; `program` is code-mode orchestration; `task_graph` is a full DAG dispatch across cores and models; `core_propose`/`core_verify`/`core_register`/`core_deprecate`/`core_rollback`/`core_list_versions` are the core-lifecycle messages (section 9, same permission gate).
 - Response: `{"v":1,"id":<echoed>,"ok":bool,"result":...,"meta":{...}}`, or on refusal `"error":{"kind":...,"message":...}` with the core result attached. `meta` carries the guarantee fields — source, provenance, verified, domain_zone, route — at envelope level, so a client cannot accidentally drop them by reading only the result body. Refusal is a first-class response, never an empty success.
 - Identity comes from the connection, never from the message: caller and profile are fixed at launch/handshake; a payload claiming a different caller/profile, or carrying grants, is rejected at the protocol layer (`protocol_privilege`). Version mismatch is `protocol_version`; malformed requests are `protocol_bad_request`; neither kills the connection.
 - Equivalence requirement: the same request through the native protocol, the MCP binding and the in-process hub must agree on result, source and refusal kind — contract tests run across all three surfaces.
