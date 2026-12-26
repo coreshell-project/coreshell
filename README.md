@@ -12,12 +12,12 @@ Website: https://coreshell-project.github.io/coreshell/ (English default, 中文
 
 ## Core concepts
 
-- **Core**: an interface role, not a provenance. Six provenances: code, lookup, compiled, trained, evolved, distilled.
+- **Core**: an interface role, not a provenance. Seven provenances: code, lookup, compiled, trained, evolved, distilled, carved (circuit pruned out of a large model, zero training).
 - **Shell**: core install/remove, router, verifier gate, event log, profile core sets, permission boundary. Thin shell, thick cores.
 - **Core lifecycle**: propose (model) → verify (shell gate) → register (new version) → deprecate (user). The library grows under verification, not by editing files.
 - **Coreness**: share of executable subtasks completed by cores and passed by the verifier, in three tiers.
 - **Shellness**: coverage of the shell's six pieces.
-- **Three guarantee tiers**: code/lookup/compiled cores are 100% in-domain; trained/evolved/distilled cores report reliability only; at system level, whatever is wrong is said out loud.
+- **Three guarantee tiers**: code/lookup/compiled cores are 100% in-domain; trained/evolved/distilled/carved cores report reliability only; at system level, whatever is wrong is said out loud.
 
 ## Documents
 
