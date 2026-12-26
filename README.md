@@ -23,10 +23,21 @@ Website: https://coreshell-project.github.io/coreshell/ (English default, 中文
 
 Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft. Chinese version: [PROTOCOL.zh.md](PROTOCOL.zh.md).
 
-## Status
+## Reference implementation
 
-Reference implementation in development. Protocol first, implementation to follow.
+Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) are **not** included; those cores are registered but refuse cleanly in the open edition, and default routing uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
+
+Run it (Python 3, numpy required; bubblewrap `bwrap` optional for sandboxed Python lifecycle cores — without it that form is declared unsupported):
+
+    cd src
+    python3 ab_hub.py '{"op":"CALC","expr":"3+4*5"}'
+    python3 ab_hub.py '{"op":"ASK","q":"go的过去式是什么"}'
+    python3 cores/check_registry.py
+    python3 cores/check_native_protocol.py
+    python3 cores/check_lifecycle.py
+
+56 registered cores, 38 tool declarations. Protocol first: implementation code does not go into the protocol text.
 
 ## License
 
-Protocol text under MIT, see [LICENSE](LICENSE). Reference implementation license declared separately.
+Protocol text under MIT, see [LICENSE](LICENSE). Reference implementation code under MIT + NO CLAUDE (MITNC-1.0), see [LICENSE-CODE](LICENSE-CODE); third-party data keeps its own license as noted above.

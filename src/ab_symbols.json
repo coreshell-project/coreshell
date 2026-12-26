@@ -1,0 +1,2678 @@
+{
+ "version": "2026-12-24",
+ "encoding": "unicode_codepoint",
+ "note": "单符号ID层,同一码点一个ID可属多类(p既是字母也是IPA辅音);声母韵母整体认读为多字符单位",
+ "count": 233,
+ "symbols": [
+  {
+   "id": 0,
+   "char": "a",
+   "codepoints": [
+    "U+0061"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER A"
+  },
+  {
+   "id": 1,
+   "char": "b",
+   "codepoints": [
+    "U+0062"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER B"
+  },
+  {
+   "id": 2,
+   "char": "c",
+   "codepoints": [
+    "U+0063"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER C"
+  },
+  {
+   "id": 3,
+   "char": "d",
+   "codepoints": [
+    "U+0064"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER D"
+  },
+  {
+   "id": 4,
+   "char": "e",
+   "codepoints": [
+    "U+0065"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER E"
+  },
+  {
+   "id": 5,
+   "char": "f",
+   "codepoints": [
+    "U+0066"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER F"
+  },
+  {
+   "id": 6,
+   "char": "g",
+   "codepoints": [
+    "U+0067"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER G"
+  },
+  {
+   "id": 7,
+   "char": "h",
+   "codepoints": [
+    "U+0068"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER H"
+  },
+  {
+   "id": 8,
+   "char": "i",
+   "codepoints": [
+    "U+0069"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER I"
+  },
+  {
+   "id": 9,
+   "char": "j",
+   "codepoints": [
+    "U+006A"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER J"
+  },
+  {
+   "id": 10,
+   "char": "k",
+   "codepoints": [
+    "U+006B"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER K"
+  },
+  {
+   "id": 11,
+   "char": "l",
+   "codepoints": [
+    "U+006C"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER L"
+  },
+  {
+   "id": 12,
+   "char": "m",
+   "codepoints": [
+    "U+006D"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER M"
+  },
+  {
+   "id": 13,
+   "char": "n",
+   "codepoints": [
+    "U+006E"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER N"
+  },
+  {
+   "id": 14,
+   "char": "o",
+   "codepoints": [
+    "U+006F"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER O"
+  },
+  {
+   "id": 15,
+   "char": "p",
+   "codepoints": [
+    "U+0070"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER P"
+  },
+  {
+   "id": 16,
+   "char": "q",
+   "codepoints": [
+    "U+0071"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER Q"
+  },
+  {
+   "id": 17,
+   "char": "r",
+   "codepoints": [
+    "U+0072"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER R"
+  },
+  {
+   "id": 18,
+   "char": "s",
+   "codepoints": [
+    "U+0073"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER S"
+  },
+  {
+   "id": 19,
+   "char": "t",
+   "codepoints": [
+    "U+0074"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER T"
+  },
+  {
+   "id": 20,
+   "char": "u",
+   "codepoints": [
+    "U+0075"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER U"
+  },
+  {
+   "id": 21,
+   "char": "v",
+   "codepoints": [
+    "U+0076"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER V"
+  },
+  {
+   "id": 22,
+   "char": "w",
+   "codepoints": [
+    "U+0077"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER W"
+  },
+  {
+   "id": 23,
+   "char": "x",
+   "codepoints": [
+    "U+0078"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER X"
+  },
+  {
+   "id": 24,
+   "char": "y",
+   "codepoints": [
+    "U+0079"
+   ],
+   "categories": [
+    "letter_lower"
+   ],
+   "name": "LATIN SMALL LETTER Y"
+  },
+  {
+   "id": 25,
+   "char": "z",
+   "codepoints": [
+    "U+007A"
+   ],
+   "categories": [
+    "letter_lower",
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER Z"
+  },
+  {
+   "id": 26,
+   "char": "A",
+   "codepoints": [
+    "U+0041"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER A"
+  },
+  {
+   "id": 27,
+   "char": "B",
+   "codepoints": [
+    "U+0042"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER B"
+  },
+  {
+   "id": 28,
+   "char": "C",
+   "codepoints": [
+    "U+0043"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER C"
+  },
+  {
+   "id": 29,
+   "char": "D",
+   "codepoints": [
+    "U+0044"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER D"
+  },
+  {
+   "id": 30,
+   "char": "E",
+   "codepoints": [
+    "U+0045"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER E"
+  },
+  {
+   "id": 31,
+   "char": "F",
+   "codepoints": [
+    "U+0046"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER F"
+  },
+  {
+   "id": 32,
+   "char": "G",
+   "codepoints": [
+    "U+0047"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER G"
+  },
+  {
+   "id": 33,
+   "char": "H",
+   "codepoints": [
+    "U+0048"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER H"
+  },
+  {
+   "id": 34,
+   "char": "I",
+   "codepoints": [
+    "U+0049"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER I"
+  },
+  {
+   "id": 35,
+   "char": "J",
+   "codepoints": [
+    "U+004A"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER J"
+  },
+  {
+   "id": 36,
+   "char": "K",
+   "codepoints": [
+    "U+004B"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER K"
+  },
+  {
+   "id": 37,
+   "char": "L",
+   "codepoints": [
+    "U+004C"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER L"
+  },
+  {
+   "id": 38,
+   "char": "M",
+   "codepoints": [
+    "U+004D"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER M"
+  },
+  {
+   "id": 39,
+   "char": "N",
+   "codepoints": [
+    "U+004E"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER N"
+  },
+  {
+   "id": 40,
+   "char": "O",
+   "codepoints": [
+    "U+004F"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER O"
+  },
+  {
+   "id": 41,
+   "char": "P",
+   "codepoints": [
+    "U+0050"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER P"
+  },
+  {
+   "id": 42,
+   "char": "Q",
+   "codepoints": [
+    "U+0051"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER Q"
+  },
+  {
+   "id": 43,
+   "char": "R",
+   "codepoints": [
+    "U+0052"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER R"
+  },
+  {
+   "id": 44,
+   "char": "S",
+   "codepoints": [
+    "U+0053"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER S"
+  },
+  {
+   "id": 45,
+   "char": "T",
+   "codepoints": [
+    "U+0054"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER T"
+  },
+  {
+   "id": 46,
+   "char": "U",
+   "codepoints": [
+    "U+0055"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER U"
+  },
+  {
+   "id": 47,
+   "char": "V",
+   "codepoints": [
+    "U+0056"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER V"
+  },
+  {
+   "id": 48,
+   "char": "W",
+   "codepoints": [
+    "U+0057"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER W"
+  },
+  {
+   "id": 49,
+   "char": "X",
+   "codepoints": [
+    "U+0058"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER X"
+  },
+  {
+   "id": 50,
+   "char": "Y",
+   "codepoints": [
+    "U+0059"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER Y"
+  },
+  {
+   "id": 51,
+   "char": "Z",
+   "codepoints": [
+    "U+005A"
+   ],
+   "categories": [
+    "letter_upper"
+   ],
+   "name": "LATIN CAPITAL LETTER Z"
+  },
+  {
+   "id": 52,
+   "char": "0",
+   "codepoints": [
+    "U+0030"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT ZERO"
+  },
+  {
+   "id": 53,
+   "char": "1",
+   "codepoints": [
+    "U+0031"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT ONE"
+  },
+  {
+   "id": 54,
+   "char": "2",
+   "codepoints": [
+    "U+0032"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT TWO"
+  },
+  {
+   "id": 55,
+   "char": "3",
+   "codepoints": [
+    "U+0033"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT THREE"
+  },
+  {
+   "id": 56,
+   "char": "4",
+   "codepoints": [
+    "U+0034"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT FOUR"
+  },
+  {
+   "id": 57,
+   "char": "5",
+   "codepoints": [
+    "U+0035"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT FIVE"
+  },
+  {
+   "id": 58,
+   "char": "6",
+   "codepoints": [
+    "U+0036"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT SIX"
+  },
+  {
+   "id": 59,
+   "char": "7",
+   "codepoints": [
+    "U+0037"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT SEVEN"
+  },
+  {
+   "id": 60,
+   "char": "8",
+   "codepoints": [
+    "U+0038"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT EIGHT"
+  },
+  {
+   "id": 61,
+   "char": "9",
+   "codepoints": [
+    "U+0039"
+   ],
+   "categories": [
+    "digit"
+   ],
+   "name": "DIGIT NINE"
+  },
+  {
+   "id": 62,
+   "char": ".",
+   "codepoints": [
+    "U+002E"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "FULL STOP"
+  },
+  {
+   "id": 63,
+   "char": ",",
+   "codepoints": [
+    "U+002C"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "COMMA"
+  },
+  {
+   "id": 64,
+   "char": "?",
+   "codepoints": [
+    "U+003F"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "QUESTION MARK"
+  },
+  {
+   "id": 65,
+   "char": "!",
+   "codepoints": [
+    "U+0021"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "EXCLAMATION MARK"
+  },
+  {
+   "id": 66,
+   "char": "'",
+   "codepoints": [
+    "U+0027"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "APOSTROPHE"
+  },
+  {
+   "id": 67,
+   "char": "\"",
+   "codepoints": [
+    "U+0022"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "QUOTATION MARK"
+  },
+  {
+   "id": 68,
+   "char": ":",
+   "codepoints": [
+    "U+003A"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "COLON"
+  },
+  {
+   "id": 69,
+   "char": ";",
+   "codepoints": [
+    "U+003B"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "SEMICOLON"
+  },
+  {
+   "id": 70,
+   "char": "(",
+   "codepoints": [
+    "U+0028"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "LEFT PARENTHESIS"
+  },
+  {
+   "id": 71,
+   "char": ")",
+   "codepoints": [
+    "U+0029"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "RIGHT PARENTHESIS"
+  },
+  {
+   "id": 72,
+   "char": "[",
+   "codepoints": [
+    "U+005B"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "LEFT SQUARE BRACKET"
+  },
+  {
+   "id": 73,
+   "char": "]",
+   "codepoints": [
+    "U+005D"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "RIGHT SQUARE BRACKET"
+  },
+  {
+   "id": 74,
+   "char": "{",
+   "codepoints": [
+    "U+007B"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "LEFT CURLY BRACKET"
+  },
+  {
+   "id": 75,
+   "char": "}",
+   "codepoints": [
+    "U+007D"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "RIGHT CURLY BRACKET"
+  },
+  {
+   "id": 76,
+   "char": "<",
+   "codepoints": [
+    "U+003C"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "LESS-THAN SIGN"
+  },
+  {
+   "id": 77,
+   "char": ">",
+   "codepoints": [
+    "U+003E"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "GREATER-THAN SIGN"
+  },
+  {
+   "id": 78,
+   "char": "-",
+   "codepoints": [
+    "U+002D"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "HYPHEN-MINUS"
+  },
+  {
+   "id": 79,
+   "char": "_",
+   "codepoints": [
+    "U+005F"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "LOW LINE"
+  },
+  {
+   "id": 80,
+   "char": "/",
+   "codepoints": [
+    "U+002F"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "SOLIDUS"
+  },
+  {
+   "id": 81,
+   "char": "\\",
+   "codepoints": [
+    "U+005C"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "REVERSE SOLIDUS"
+  },
+  {
+   "id": 82,
+   "char": "@",
+   "codepoints": [
+    "U+0040"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "COMMERCIAL AT"
+  },
+  {
+   "id": 83,
+   "char": "#",
+   "codepoints": [
+    "U+0023"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "NUMBER SIGN"
+  },
+  {
+   "id": 84,
+   "char": "$",
+   "codepoints": [
+    "U+0024"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "DOLLAR SIGN"
+  },
+  {
+   "id": 85,
+   "char": "%",
+   "codepoints": [
+    "U+0025"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "PERCENT SIGN"
+  },
+  {
+   "id": 86,
+   "char": "&",
+   "codepoints": [
+    "U+0026"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "AMPERSAND"
+  },
+  {
+   "id": 87,
+   "char": "*",
+   "codepoints": [
+    "U+002A"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "ASTERISK"
+  },
+  {
+   "id": 88,
+   "char": "+",
+   "codepoints": [
+    "U+002B"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "PLUS SIGN"
+  },
+  {
+   "id": 89,
+   "char": "=",
+   "codepoints": [
+    "U+003D"
+   ],
+   "categories": [
+    "punct",
+    "math"
+   ],
+   "name": "EQUALS SIGN"
+  },
+  {
+   "id": 90,
+   "char": "|",
+   "codepoints": [
+    "U+007C"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "VERTICAL LINE"
+  },
+  {
+   "id": 91,
+   "char": "~",
+   "codepoints": [
+    "U+007E"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "TILDE"
+  },
+  {
+   "id": 92,
+   "char": "^",
+   "codepoints": [
+    "U+005E"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "CIRCUMFLEX ACCENT"
+  },
+  {
+   "id": 93,
+   "char": "`",
+   "codepoints": [
+    "U+0060"
+   ],
+   "categories": [
+    "punct"
+   ],
+   "name": "GRAVE ACCENT"
+  },
+  {
+   "id": 94,
+   "char": "×",
+   "codepoints": [
+    "U+00D7"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "MULTIPLICATION SIGN"
+  },
+  {
+   "id": 95,
+   "char": "÷",
+   "codepoints": [
+    "U+00F7"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "DIVISION SIGN"
+  },
+  {
+   "id": 96,
+   "char": "≠",
+   "codepoints": [
+    "U+2260"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "NOT EQUAL TO"
+  },
+  {
+   "id": 97,
+   "char": "≤",
+   "codepoints": [
+    "U+2264"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "LESS-THAN OR EQUAL TO"
+  },
+  {
+   "id": 98,
+   "char": "≥",
+   "codepoints": [
+    "U+2265"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "GREATER-THAN OR EQUAL TO"
+  },
+  {
+   "id": 99,
+   "char": "±",
+   "codepoints": [
+    "U+00B1"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "PLUS-MINUS SIGN"
+  },
+  {
+   "id": 100,
+   "char": "√",
+   "codepoints": [
+    "U+221A"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "SQUARE ROOT"
+  },
+  {
+   "id": 101,
+   "char": "π",
+   "codepoints": [
+    "U+03C0"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "GREEK SMALL LETTER PI"
+  },
+  {
+   "id": 102,
+   "char": "∞",
+   "codepoints": [
+    "U+221E"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "INFINITY"
+  },
+  {
+   "id": 103,
+   "char": "∑",
+   "codepoints": [
+    "U+2211"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "N-ARY SUMMATION"
+  },
+  {
+   "id": 104,
+   "char": "∏",
+   "codepoints": [
+    "U+220F"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "N-ARY PRODUCT"
+  },
+  {
+   "id": 105,
+   "char": "∫",
+   "codepoints": [
+    "U+222B"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "INTEGRAL"
+  },
+  {
+   "id": 106,
+   "char": "∂",
+   "codepoints": [
+    "U+2202"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "PARTIAL DIFFERENTIAL"
+  },
+  {
+   "id": 107,
+   "char": "∆",
+   "codepoints": [
+    "U+2206"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "INCREMENT"
+  },
+  {
+   "id": 108,
+   "char": "∈",
+   "codepoints": [
+    "U+2208"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "ELEMENT OF"
+  },
+  {
+   "id": 109,
+   "char": "∉",
+   "codepoints": [
+    "U+2209"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "NOT AN ELEMENT OF"
+  },
+  {
+   "id": 110,
+   "char": "⊂",
+   "codepoints": [
+    "U+2282"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "SUBSET OF"
+  },
+  {
+   "id": 111,
+   "char": "⊃",
+   "codepoints": [
+    "U+2283"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "SUPERSET OF"
+  },
+  {
+   "id": 112,
+   "char": "∪",
+   "codepoints": [
+    "U+222A"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "UNION"
+  },
+  {
+   "id": 113,
+   "char": "∩",
+   "codepoints": [
+    "U+2229"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "INTERSECTION"
+  },
+  {
+   "id": 114,
+   "char": "∅",
+   "codepoints": [
+    "U+2205"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "EMPTY SET"
+  },
+  {
+   "id": 115,
+   "char": "∀",
+   "codepoints": [
+    "U+2200"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "FOR ALL"
+  },
+  {
+   "id": 116,
+   "char": "∃",
+   "codepoints": [
+    "U+2203"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "THERE EXISTS"
+  },
+  {
+   "id": 117,
+   "char": "∴",
+   "codepoints": [
+    "U+2234"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "THEREFORE"
+  },
+  {
+   "id": 118,
+   "char": "∵",
+   "codepoints": [
+    "U+2235"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "BECAUSE"
+  },
+  {
+   "id": 119,
+   "char": "∠",
+   "codepoints": [
+    "U+2220"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "ANGLE"
+  },
+  {
+   "id": 120,
+   "char": "⊥",
+   "codepoints": [
+    "U+22A5"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "UP TACK"
+  },
+  {
+   "id": 121,
+   "char": "∥",
+   "codepoints": [
+    "U+2225"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "PARALLEL TO"
+  },
+  {
+   "id": 122,
+   "char": "°",
+   "codepoints": [
+    "U+00B0"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "DEGREE SIGN"
+  },
+  {
+   "id": 123,
+   "char": "′",
+   "codepoints": [
+    "U+2032"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "PRIME"
+  },
+  {
+   "id": 124,
+   "char": "″",
+   "codepoints": [
+    "U+2033"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "DOUBLE PRIME"
+  },
+  {
+   "id": 125,
+   "char": "≈",
+   "codepoints": [
+    "U+2248"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "ALMOST EQUAL TO"
+  },
+  {
+   "id": 126,
+   "char": "≡",
+   "codepoints": [
+    "U+2261"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "IDENTICAL TO"
+  },
+  {
+   "id": 127,
+   "char": "∝",
+   "codepoints": [
+    "U+221D"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "PROPORTIONAL TO"
+  },
+  {
+   "id": 128,
+   "char": "→",
+   "codepoints": [
+    "U+2192"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "RIGHTWARDS ARROW"
+  },
+  {
+   "id": 129,
+   "char": "←",
+   "codepoints": [
+    "U+2190"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "LEFTWARDS ARROW"
+  },
+  {
+   "id": 130,
+   "char": "↔",
+   "codepoints": [
+    "U+2194"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "LEFT RIGHT ARROW"
+  },
+  {
+   "id": 131,
+   "char": "⇒",
+   "codepoints": [
+    "U+21D2"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "RIGHTWARDS DOUBLE ARROW"
+  },
+  {
+   "id": 132,
+   "char": "⇔",
+   "codepoints": [
+    "U+21D4"
+   ],
+   "categories": [
+    "math"
+   ],
+   "name": "LEFT RIGHT DOUBLE ARROW"
+  },
+  {
+   "id": 133,
+   "char": "ɡ",
+   "codepoints": [
+    "U+0261"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER SCRIPT G"
+  },
+  {
+   "id": 134,
+   "char": "θ",
+   "codepoints": [
+    "U+03B8"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "GREEK SMALL LETTER THETA"
+  },
+  {
+   "id": 135,
+   "char": "ð",
+   "codepoints": [
+    "U+00F0"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER ETH"
+  },
+  {
+   "id": 136,
+   "char": "ʃ",
+   "codepoints": [
+    "U+0283"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER ESH"
+  },
+  {
+   "id": 137,
+   "char": "ʒ",
+   "codepoints": [
+    "U+0292"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER EZH"
+  },
+  {
+   "id": 138,
+   "char": "ŋ",
+   "codepoints": [
+    "U+014B"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER ENG"
+  },
+  {
+   "id": 139,
+   "char": "tʃ",
+   "codepoints": [
+    "U+0074",
+    "U+0283"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER T + LATIN SMALL LETTER ESH"
+  },
+  {
+   "id": 140,
+   "char": "dʒ",
+   "codepoints": [
+    "U+0064",
+    "U+0292"
+   ],
+   "categories": [
+    "ipa_consonant"
+   ],
+   "name": "LATIN SMALL LETTER D + LATIN SMALL LETTER EZH"
+  },
+  {
+   "id": 141,
+   "char": "ɪ",
+   "codepoints": [
+    "U+026A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN LETTER SMALL CAPITAL I"
+  },
+  {
+   "id": 142,
+   "char": "æ",
+   "codepoints": [
+    "U+00E6"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER AE"
+  },
+  {
+   "id": 143,
+   "char": "ɑ",
+   "codepoints": [
+    "U+0251"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER ALPHA"
+  },
+  {
+   "id": 144,
+   "char": "ɒ",
+   "codepoints": [
+    "U+0252"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER TURNED ALPHA"
+  },
+  {
+   "id": 145,
+   "char": "ɔ",
+   "codepoints": [
+    "U+0254"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER OPEN O"
+  },
+  {
+   "id": 146,
+   "char": "ʊ",
+   "codepoints": [
+    "U+028A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER UPSILON"
+  },
+  {
+   "id": 147,
+   "char": "ʌ",
+   "codepoints": [
+    "U+028C"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER TURNED V"
+  },
+  {
+   "id": 148,
+   "char": "ə",
+   "codepoints": [
+    "U+0259"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER SCHWA"
+  },
+  {
+   "id": 149,
+   "char": "ɜ",
+   "codepoints": [
+    "U+025C"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER REVERSED OPEN E"
+  },
+  {
+   "id": 150,
+   "char": "eɪ",
+   "codepoints": [
+    "U+0065",
+    "U+026A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER E + LATIN LETTER SMALL CAPITAL I"
+  },
+  {
+   "id": 151,
+   "char": "aɪ",
+   "codepoints": [
+    "U+0061",
+    "U+026A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER A + LATIN LETTER SMALL CAPITAL I"
+  },
+  {
+   "id": 152,
+   "char": "ɔɪ",
+   "codepoints": [
+    "U+0254",
+    "U+026A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER OPEN O + LATIN LETTER SMALL CAPITAL I"
+  },
+  {
+   "id": 153,
+   "char": "aʊ",
+   "codepoints": [
+    "U+0061",
+    "U+028A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER A + LATIN SMALL LETTER UPSILON"
+  },
+  {
+   "id": 154,
+   "char": "əʊ",
+   "codepoints": [
+    "U+0259",
+    "U+028A"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER SCHWA + LATIN SMALL LETTER UPSILON"
+  },
+  {
+   "id": 155,
+   "char": "ɪə",
+   "codepoints": [
+    "U+026A",
+    "U+0259"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN LETTER SMALL CAPITAL I + LATIN SMALL LETTER SCHWA"
+  },
+  {
+   "id": 156,
+   "char": "eə",
+   "codepoints": [
+    "U+0065",
+    "U+0259"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER E + LATIN SMALL LETTER SCHWA"
+  },
+  {
+   "id": 157,
+   "char": "ʊə",
+   "codepoints": [
+    "U+028A",
+    "U+0259"
+   ],
+   "categories": [
+    "ipa_vowel"
+   ],
+   "name": "LATIN SMALL LETTER UPSILON + LATIN SMALL LETTER SCHWA"
+  },
+  {
+   "id": 158,
+   "char": "ˈ",
+   "codepoints": [
+    "U+02C8"
+   ],
+   "categories": [
+    "ipa_mark"
+   ],
+   "name": "MODIFIER LETTER VERTICAL LINE"
+  },
+  {
+   "id": 159,
+   "char": "ˌ",
+   "codepoints": [
+    "U+02CC"
+   ],
+   "categories": [
+    "ipa_mark"
+   ],
+   "name": "MODIFIER LETTER LOW VERTICAL LINE"
+  },
+  {
+   "id": 160,
+   "char": "ː",
+   "codepoints": [
+    "U+02D0"
+   ],
+   "categories": [
+    "ipa_mark"
+   ],
+   "name": "MODIFIER LETTER TRIANGULAR COLON"
+  },
+  {
+   "id": 161,
+   "char": "ā",
+   "codepoints": [
+    "U+0101"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER A WITH MACRON"
+  },
+  {
+   "id": 162,
+   "char": "á",
+   "codepoints": [
+    "U+00E1"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER A WITH ACUTE"
+  },
+  {
+   "id": 163,
+   "char": "ǎ",
+   "codepoints": [
+    "U+01CE"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER A WITH CARON"
+  },
+  {
+   "id": 164,
+   "char": "à",
+   "codepoints": [
+    "U+00E0"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER A WITH GRAVE"
+  },
+  {
+   "id": 165,
+   "char": "ē",
+   "codepoints": [
+    "U+0113"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER E WITH MACRON"
+  },
+  {
+   "id": 166,
+   "char": "é",
+   "codepoints": [
+    "U+00E9"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER E WITH ACUTE"
+  },
+  {
+   "id": 167,
+   "char": "ě",
+   "codepoints": [
+    "U+011B"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER E WITH CARON"
+  },
+  {
+   "id": 168,
+   "char": "è",
+   "codepoints": [
+    "U+00E8"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER E WITH GRAVE"
+  },
+  {
+   "id": 169,
+   "char": "ī",
+   "codepoints": [
+    "U+012B"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER I WITH MACRON"
+  },
+  {
+   "id": 170,
+   "char": "í",
+   "codepoints": [
+    "U+00ED"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER I WITH ACUTE"
+  },
+  {
+   "id": 171,
+   "char": "ǐ",
+   "codepoints": [
+    "U+01D0"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER I WITH CARON"
+  },
+  {
+   "id": 172,
+   "char": "ì",
+   "codepoints": [
+    "U+00EC"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER I WITH GRAVE"
+  },
+  {
+   "id": 173,
+   "char": "ō",
+   "codepoints": [
+    "U+014D"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER O WITH MACRON"
+  },
+  {
+   "id": 174,
+   "char": "ó",
+   "codepoints": [
+    "U+00F3"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER O WITH ACUTE"
+  },
+  {
+   "id": 175,
+   "char": "ǒ",
+   "codepoints": [
+    "U+01D2"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER O WITH CARON"
+  },
+  {
+   "id": 176,
+   "char": "ò",
+   "codepoints": [
+    "U+00F2"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER O WITH GRAVE"
+  },
+  {
+   "id": 177,
+   "char": "ū",
+   "codepoints": [
+    "U+016B"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH MACRON"
+  },
+  {
+   "id": 178,
+   "char": "ú",
+   "codepoints": [
+    "U+00FA"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH ACUTE"
+  },
+  {
+   "id": 179,
+   "char": "ǔ",
+   "codepoints": [
+    "U+01D4"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH CARON"
+  },
+  {
+   "id": 180,
+   "char": "ù",
+   "codepoints": [
+    "U+00F9"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH GRAVE"
+  },
+  {
+   "id": 181,
+   "char": "ǖ",
+   "codepoints": [
+    "U+01D6"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH DIAERESIS AND MACRON"
+  },
+  {
+   "id": 182,
+   "char": "ǘ",
+   "codepoints": [
+    "U+01D8"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH DIAERESIS AND ACUTE"
+  },
+  {
+   "id": 183,
+   "char": "ǚ",
+   "codepoints": [
+    "U+01DA"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH DIAERESIS AND CARON"
+  },
+  {
+   "id": 184,
+   "char": "ǜ",
+   "codepoints": [
+    "U+01DC"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH DIAERESIS AND GRAVE"
+  },
+  {
+   "id": 185,
+   "char": "ü",
+   "codepoints": [
+    "U+00FC"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER U WITH DIAERESIS"
+  },
+  {
+   "id": 186,
+   "char": "ê",
+   "codepoints": [
+    "U+00EA"
+   ],
+   "categories": [
+    "pinyin_tone"
+   ],
+   "name": "LATIN SMALL LETTER E WITH CIRCUMFLEX"
+  },
+  {
+   "id": 187,
+   "char": "㇀",
+   "codepoints": [
+    "U+31C0"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE T"
+  },
+  {
+   "id": 188,
+   "char": "㇁",
+   "codepoints": [
+    "U+31C1"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE WG"
+  },
+  {
+   "id": 189,
+   "char": "㇂",
+   "codepoints": [
+    "U+31C2"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE XG"
+  },
+  {
+   "id": 190,
+   "char": "㇃",
+   "codepoints": [
+    "U+31C3"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE BXG"
+  },
+  {
+   "id": 191,
+   "char": "㇄",
+   "codepoints": [
+    "U+31C4"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SW"
+  },
+  {
+   "id": 192,
+   "char": "㇅",
+   "codepoints": [
+    "U+31C5"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZZ"
+  },
+  {
+   "id": 193,
+   "char": "㇆",
+   "codepoints": [
+    "U+31C6"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZG"
+  },
+  {
+   "id": 194,
+   "char": "㇇",
+   "codepoints": [
+    "U+31C7"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HP"
+  },
+  {
+   "id": 195,
+   "char": "㇈",
+   "codepoints": [
+    "U+31C8"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZWG"
+  },
+  {
+   "id": 196,
+   "char": "㇉",
+   "codepoints": [
+    "U+31C9"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SZWG"
+  },
+  {
+   "id": 197,
+   "char": "㇊",
+   "codepoints": [
+    "U+31CA"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZT"
+  },
+  {
+   "id": 198,
+   "char": "㇋",
+   "codepoints": [
+    "U+31CB"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZZP"
+  },
+  {
+   "id": 199,
+   "char": "㇌",
+   "codepoints": [
+    "U+31CC"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HPWG"
+  },
+  {
+   "id": 200,
+   "char": "㇍",
+   "codepoints": [
+    "U+31CD"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZW"
+  },
+  {
+   "id": 201,
+   "char": "㇎",
+   "codepoints": [
+    "U+31CE"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZZZ"
+  },
+  {
+   "id": 202,
+   "char": "㇏",
+   "codepoints": [
+    "U+31CF"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE N"
+  },
+  {
+   "id": 203,
+   "char": "㇐",
+   "codepoints": [
+    "U+31D0"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE H"
+  },
+  {
+   "id": 204,
+   "char": "㇑",
+   "codepoints": [
+    "U+31D1"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE S"
+  },
+  {
+   "id": 205,
+   "char": "㇒",
+   "codepoints": [
+    "U+31D2"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE P"
+  },
+  {
+   "id": 206,
+   "char": "㇓",
+   "codepoints": [
+    "U+31D3"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SP"
+  },
+  {
+   "id": 207,
+   "char": "㇔",
+   "codepoints": [
+    "U+31D4"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE D"
+  },
+  {
+   "id": 208,
+   "char": "㇕",
+   "codepoints": [
+    "U+31D5"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZ"
+  },
+  {
+   "id": 209,
+   "char": "㇖",
+   "codepoints": [
+    "U+31D6"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HG"
+  },
+  {
+   "id": 210,
+   "char": "㇗",
+   "codepoints": [
+    "U+31D7"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SZ"
+  },
+  {
+   "id": 211,
+   "char": "㇘",
+   "codepoints": [
+    "U+31D8"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SWZ"
+  },
+  {
+   "id": 212,
+   "char": "㇙",
+   "codepoints": [
+    "U+31D9"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE ST"
+  },
+  {
+   "id": 213,
+   "char": "㇚",
+   "codepoints": [
+    "U+31DA"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SG"
+  },
+  {
+   "id": 214,
+   "char": "㇛",
+   "codepoints": [
+    "U+31DB"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE PD"
+  },
+  {
+   "id": 215,
+   "char": "㇜",
+   "codepoints": [
+    "U+31DC"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE PZ"
+  },
+  {
+   "id": 216,
+   "char": "㇝",
+   "codepoints": [
+    "U+31DD"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE TN"
+  },
+  {
+   "id": 217,
+   "char": "㇞",
+   "codepoints": [
+    "U+31DE"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SZZ"
+  },
+  {
+   "id": 218,
+   "char": "㇟",
+   "codepoints": [
+    "U+31DF"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE SWG"
+  },
+  {
+   "id": 219,
+   "char": "㇠",
+   "codepoints": [
+    "U+31E0"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HXWG"
+  },
+  {
+   "id": 220,
+   "char": "㇡",
+   "codepoints": [
+    "U+31E1"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE HZZZG"
+  },
+  {
+   "id": 221,
+   "char": "㇢",
+   "codepoints": [
+    "U+31E2"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE PG"
+  },
+  {
+   "id": 222,
+   "char": "㇣",
+   "codepoints": [
+    "U+31E3"
+   ],
+   "categories": [
+    "cjk_stroke"
+   ],
+   "name": "CJK STROKE Q"
+  },
+  {
+   "id": 223,
+   "char": "横",
+   "codepoints": [
+    "U+6A2A"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-6A2A"
+  },
+  {
+   "id": 224,
+   "char": "竖",
+   "codepoints": [
+    "U+7AD6"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-7AD6"
+  },
+  {
+   "id": 225,
+   "char": "撇",
+   "codepoints": [
+    "U+6487"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-6487"
+  },
+  {
+   "id": 226,
+   "char": "捺",
+   "codepoints": [
+    "U+637A"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-637A"
+  },
+  {
+   "id": 227,
+   "char": "点",
+   "codepoints": [
+    "U+70B9"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-70B9"
+  },
+  {
+   "id": 228,
+   "char": "提",
+   "codepoints": [
+    "U+63D0"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-63D0"
+  },
+  {
+   "id": 229,
+   "char": "折",
+   "codepoints": [
+    "U+6298"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-6298"
+  },
+  {
+   "id": 230,
+   "char": "钩",
+   "codepoints": [
+    "U+94A9"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-94A9"
+  },
+  {
+   "id": 231,
+   "char": "弯",
+   "codepoints": [
+    "U+5F2F"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-5F2F"
+  },
+  {
+   "id": 232,
+   "char": "斜",
+   "codepoints": [
+    "U+659C"
+   ],
+   "categories": [
+    "stroke_name"
+   ],
+   "name": "CJK UNIFIED IDEOGRAPH-659C"
+  }
+ ],
+ "units": {
+  "pinyin_initial": [
+   "b",
+   "p",
+   "m",
+   "f",
+   "d",
+   "t",
+   "n",
+   "l",
+   "g",
+   "k",
+   "h",
+   "j",
+   "q",
+   "x",
+   "zh",
+   "ch",
+   "sh",
+   "r",
+   "z",
+   "c",
+   "s",
+   "y",
+   "w"
+  ],
+  "pinyin_final": [
+   "a",
+   "o",
+   "e",
+   "i",
+   "u",
+   "ü",
+   "ai",
+   "ei",
+   "ui",
+   "ao",
+   "ou",
+   "iu",
+   "ie",
+   "üe",
+   "er",
+   "an",
+   "en",
+   "in",
+   "un",
+   "ün",
+   "ang",
+   "eng",
+   "ing",
+   "ong"
+  ],
+  "pinyin_whole": [
+   "zhi",
+   "chi",
+   "shi",
+   "ri",
+   "zi",
+   "ci",
+   "si",
+   "yi",
+   "wu",
+   "yu",
+   "ye",
+   "yue",
+   "yuan",
+   "yin",
+   "yun",
+   "ying"
+  ]
+ }
+}

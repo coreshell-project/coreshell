@@ -1,0 +1,2334 @@
+{
+ "version": 1,
+ "generated_from": "ab_hub.REGISTRY",
+ "core_count": 56,
+ "by_type": {
+  "genome": 20,
+  "code_lookup": 31,
+  "router": 1,
+  "compiled": 1,
+  "distilled": 1,
+  "lifecycle_code": 2
+ },
+ "note": "Tiny34K 按用户 2026-12-26 指示先不登记",
+ "cores": [
+  {
+   "id": "COPY",
+   "type": "genome",
+   "tier": "序列⑥检索基线",
+   "config": "copy_slot",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    128,
+    129
+   ],
+   "domain": "0.1网格值,长度3-7,不重复",
+   "reliable": "全长(网格实测100/100)",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7,不重复)",
+    "output": "result/snapped: 同序值列表 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "COPY",
+     "core": "genome",
+     "values": [
+      0.2,
+      0.9,
+      0.4
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "0.1网格值,长度3-7,不重复;全域强",
+    "edge": "无边缘带:全长网格实测100/100",
+    "out_of_domain": "超出「0.1网格值,长度3-7,不重复」:拒绝不猜"
+   }
+  },
+  {
+   "id": "SORT",
+   "type": "genome",
+   "tier": "序列⑥检索基线",
+   "config": "copy_slot",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    128,
+    129
+   ],
+   "domain": "0.1网格值,长度3-7,不重复",
+   "reliable": "长度<=5;长7实测21/33",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7,不重复)",
+    "output": "result/snapped: 升序值列表 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SORT",
+     "core": "genome",
+     "values": [
+      0.2,
+      0.9,
+      0.4
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "0.1网格值,长度3-7,不重复;强子范围 len<=5",
+    "edge": "长度6-7:长7实测21/33,靠验算门兜底",
+    "out_of_domain": "超出「0.1网格值,长度3-7,不重复」:拒绝不猜"
+   }
+  },
+  {
+   "id": "LOOKUP",
+   "type": "genome",
+   "tier": "序列⑥检索qsharp待复核",
+   "config": "content_qsharp",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    128,
+    129
+   ],
+   "domain": "键0.1-0.9网格,值0.1网格,2-6对",
+   "reliable": "<=2对;六对实测6/15",
+   "interface": {
+    "input": "pairs: [[key,value]...](2-6对,0.1网格), query: float(须在键中)",
+    "output": "result/snapped: query 对应 value (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "LOOKUP",
+     "core": "genome",
+     "pairs": [
+      [
+       0.1,
+       0.8
+      ],
+      [
+       0.5,
+       0.6
+      ]
+     ],
+     "query": 0.5
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "键0.1-0.9网格,值0.1网格,2-6对;强子范围 pairs<=2",
+    "edge": "3-6对:六对实测6/15,靠验算门兜底",
+    "out_of_domain": "超出「键0.1-0.9网格,值0.1网格,2-6对」:拒绝不猜"
+   }
+  },
+  {
+   "id": "MATH_SUM",
+   "type": "genome",
+   "tier": "数学②parity_cumprod",
+   "config": "parity_cumprod",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    112,
+    113
+   ],
+   "domain": "0.1网格值,长度3-7,输出=sum/7缩放",
+   "reliable": "val_long分0.95/0.90,网格exact实测39/100",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7)",
+    "output": "result: 真实和; scaled: sum/7(基因组缩放口径) (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_SUM",
+     "core": "genome",
+     "values": [
+      0.3,
+      0.4,
+      0.2
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "0.1网格值,长度3-7,输出=sum/7缩放(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=val_long分0.95/0.90,网格exact实测39/100;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「0.1网格值,长度3-7,输出=sum/7缩放」:拒绝不猜"
+   }
+  },
+  {
+   "id": "MATH_MEDIAN",
+   "type": "genome",
+   "tier": "数学②parity_cumprod",
+   "config": "parity_cumprod",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    112,
+    113
+   ],
+   "domain": "0.1网格值,长度3-7(奇数长中位明确)",
+   "reliable": "val_long分0.82/0.83,网格exact实测57/100",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7)",
+    "output": "result/snapped: 中位数 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_MEDIAN",
+     "core": "genome",
+     "values": [
+      0.3,
+      0.9,
+      0.2
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "0.1网格值,长度3-7(奇数长中位明确)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=val_long分0.82/0.83,网格exact实测57/100;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「0.1网格值,长度3-7(奇数长中位明确)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "MATH_PARITY",
+   "type": "genome",
+   "tier": "数学②parity_cumprod",
+   "config": "parity_cumprod",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    112,
+    113
+   ],
+   "domain": "比特串长度3-7;ch2累乘扫描由中枢编码(带答案信号,功劳不全归模型)",
+   "reliable": "val_long分0.46/0.80,exact实测96/100但编码带答案",
+   "interface": {
+    "input": "bits: int[](0/1,长3-7)",
+    "output": "result/snapped: 奇偶 0/1 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_PARITY",
+     "core": "genome",
+     "bits": [
+      1,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "比特串长度3-7;ch2累乘扫描由中枢编码(带答案信号,功劳不全归模型)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=val_long分0.46/0.80,exact实测96/100但编码带答案;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「比特串长度3-7;ch2累乘扫描由中枢编码(带答案信号,功劳不全归模型)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "OCCLUDE",
+   "type": "genome",
+   "tier": "世界④slot_walk",
+   "config": "slot_walk_pop32_g800",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    124,
+    125
+   ],
+   "domain": "可见位置[0,1]长3-7,遮挡1-4步,预测1-5步(val_long口径7/4/5)",
+   "reliable": "已接线但弱:新种子100题val_long口径逐位tol@0.05为0.2500、整题0/100,MAE0.1186;不如编码通道自带外推(逐位约0.73),勿采信,trust最高medium;遮挡位ch0是中枢外推填的,功劳打折",
+   "interface": {
+    "input": "positions: float[](可见位置[0,1],长3-7), occluded: int=4(1-4), predict: int=5(1-5)",
+    "output": "result/positions: 遮挡+预测段位置列表 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "OCCLUDE",
+     "core": "genome",
+     "positions": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "occluded": 2,
+     "predict": 2
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "可见位置[0,1]长3-7,遮挡1-4步,预测1-5步(val_long口径7/4/5)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=已接线但弱:新种子100题val_long口径逐位tol@0.05为0.2500、整题0/100,MAE0.1186;不如编码通道自带外推(逐位约0.73),勿采信,trust最高medium;遮挡位ch0是中枢外推填的,功劳打折;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「可见位置[0,1]长3-7,遮挡1-4步,预测1-5步(val_long口径7/4/5)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "INTERVENE",
+   "type": "genome",
+   "tier": "世界④slot_walk",
+   "config": "slot_walk_pop32_g800",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    124,
+    125
+   ],
+   "domain": "x0在[-0.5,0.5],动作序列长3-9每步[-1,1](val_long口径长9)",
+   "reliable": "已接线:新种子100题长9 tol@0.05为47/100,MAE0.0992;短序列长5约0.61/长3约0.75;双种子一致只弱分离对错,trust最高medium",
+   "interface": {
+    "input": "x0: float[-0.5,0.5], actions: float[](长3-9,每步[-1,1])",
+    "output": "result/y: 终值[0,1]口径; xf: 2y-1 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "INTERVENE",
+     "core": "genome",
+     "x0": 0.0,
+     "actions": [
+      0.5,
+      -0.5,
+      0.5
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "x0在[-0.5,0.5],动作序列长3-9每步[-1,1](val_long口径长9)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=已接线:新种子100题长9 tol@0.05为47/100,MAE0.0992;短序列长5约0.61/长3约0.75;双种子一致只弱分离对错,trust最高medium;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「x0在[-0.5,0.5],动作序列长3-9每步[-1,1](val_long口径长9)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "PLAN",
+   "type": "genome",
+   "tier": "世界④slot_walk",
+   "config": "slot_walk_pop32_g800",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    124,
+    125
+   ],
+   "domain": "start/target在[0.1,0.9],winds长3-7每步[-0.08,0.08](val_long口径长7)",
+   "reliable": "已接线:新种子100题长7逐位tol@0.05为0.6157、整题1/100,MAE0.0451;动作代回动力学仿真verified门通过91/100,trust最高medium",
+   "interface": {
+    "input": "start/target: float[0.1,0.9], winds: float[](逐步风扰,长3-9)",
+    "output": "result/actions: 逐步动作列表,终点对齐 target (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "PLAN",
+     "core": "genome",
+     "start": 0.2,
+     "target": 0.7,
+     "winds": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "start/target在[0.1,0.9],winds长3-7每步[-0.08,0.08](val_long口径长7)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=已接线:新种子100题长7逐位tol@0.05为0.6157、整题1/100,MAE0.0451;动作代回动力学仿真verified门通过91/100,trust最高medium;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「start/target在[0.1,0.9],winds长3-7每步[-0.08,0.08](val_long口径长7)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "TOOLCALL",
+   "type": "genome",
+   "tier": "技能",
+   "config": "skill_fresh",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    110,
+    111
+   ],
+   "domain": "键0.1-0.9网格不重复2-6对,值[0,1],delta[-0.3,0.3],输出clip(查表值+delta)",
+   "reliable": "弱:val_long score0.5092 tol05原测0.168;新种子100题(p6)tol05=0.25,训练口径(p2-4)100题tol05=0.39;只当粗估,trust恒low",
+   "interface": {
+    "input": "pairs: [[key,value]...], query: float, delta: float",
+    "output": "result/estimate: 查表值+delta (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "TOOLCALL",
+     "core": "genome",
+     "pairs": [
+      [
+       0.1,
+       0.8
+      ],
+      [
+       0.5,
+       0.6
+      ]
+     ],
+     "query": 0.5,
+     "delta": 0.1
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "键0.1-0.9网格不重复2-6对,值[0,1],delta[-0.3,0.3],输出clip(查表值+delta)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=弱:val_long score0.5092 tol05原测0.168;新种子100题(p6)tol05=0.25,训练口径(p2-4)100题tol05=0.39;只当粗估,trust恒low;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「键0.1-0.9网格不重复2-6对,值[0,1],delta[-0.3,0.3],输出clip(查表值+delta)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "VERIFY",
+   "type": "genome",
+   "tier": "技能",
+   "config": "skill_fresh",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    110,
+    111
+   ],
+   "domain": "3-7个[0,1]值+claim[0,1],输出0.5+(claim-mean)/2估计",
+   "reliable": "强:val_long score0.9771 tol05原测1.0;新种子100题(L7)tol05=1.00,训练口径(L3-5)100题tol05=1.00;claim误差在训练集{0,±0.2,±0.35}外未测",
+   "interface": {
+    "input": "values: float[], claim: float(声称的均值)",
+    "output": "result/estimate: 0.5+(claim-mean)/2; claim_consistent: |result-0.5|<0.05 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "VERIFY",
+     "core": "genome",
+     "values": [
+      0.2,
+      0.4,
+      0.6
+     ],
+     "claim": 0.4
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "3-7个[0,1]值+claim[0,1],输出0.5+(claim-mean)/2估计;全域强",
+    "edge": "无边缘带:新种子tol05=1.00",
+    "out_of_domain": "超出「3-7个[0,1]值+claim[0,1],输出0.5+(claim-mean)/2估计」:拒绝不猜"
+   }
+  },
+  {
+   "id": "ZH_MEASURE",
+   "type": "genome",
+   "tier": "中文量词semfeat(ab80)",
+   "config": "retr_semfeat",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    152,
+    153
+   ],
+   "domain": "9个已登记名词(纸/苹果/河/鸡蛋/桌子/鱼/毛巾/床/西瓜),上下文3-7个含查询",
+   "reliable": "val_long0.8816 exact95.7%;盐测len9 exact93.2%,shape×1.6崩exact44.7%勿外推形状值",
+   "interface": {
+    "input": "noun: str(9登记名词之一) 或 noun_class: int 0-8",
+    "output": "result/classifier: 量词; code: 量词码 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ZH_MEASURE",
+     "core": "genome",
+     "noun": "纸"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "9个已登记名词(纸/苹果/河/鸡蛋/桌子/鱼/毛巾/床/西瓜),上下文3-7个含查询;强子范围 context<=7",
+    "edge": "上下文>7:盐测len9 exact93.2%,shape扰动崩",
+    "out_of_domain": "超出「9个已登记名词(纸/苹果/河/鸡蛋/桌子/鱼/毛巾/床/西瓜),上下文3-7个含查询」:拒绝不猜"
+   }
+  },
+  {
+   "id": "EN_PAST",
+   "type": "genome",
+   "tier": "英语过去式phonfeat(ab75/76现行,ab95重跑)",
+   "config": "phonfeat",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    300,
+    301
+   ],
+   "domain": "动词码0-8不重复3-7个含查询码;语音ch3由中枢按登记表编码;只答过去式型码0/1/2,不是真实英文单词;真实单词走EN_PAST_WORD查表层(非基因组)",
+   "reliable": "原分PAST val_long ab44 0.4454/ab75 0.5147/ab76 0.5507;重跑0.4345/0.5710均值0.5028;100题exact L7=63/100,L4=70/100(随机33);trust未校准;弱",
+   "interface": {
+    "input": "verbs: int[](动词码0-8不重复,长3-7), query: int(须在verbs中);真实单词走EN_PAST_WORD",
+    "output": "code: 过去式型码0/1/2(三选一,弱)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "EN_PAST",
+     "verbs": [
+      0,
+      1,
+      2
+     ],
+     "query": 1
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "动词码0-8不重复3-7个含查询码;语音ch3由中枢按登记表编码;只答过去式型码0/1/2,不是真实英文单词;真实单词走EN_PAST_WORD查表层(非基因组)(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=原分PAST val_long ab44 0.4454/ab75 0.5147/ab76 0.5507;重跑0.4345/0.5710均值0.5028;100题exact L7=63/100,L4=70/100(随机33);trust未校准;弱;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「动词码0-8不重复3-7个含查询码;语音ch3由中枢按登记表编码;只答过去式型码0/1/2,不是真实英文单词;真实单词走EN_PAST_WORD查表层(非基因组)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "ASM_EXEC",
+   "type": "genome",
+   "tier": "汇编执行预测retr_qtemp(ab40,ab96重跑)",
+   "config": "retr_qtemp",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    302,
+    303
+   ],
+   "domain": "指令码:首条MOV+ADD/SUB共3-8条,操作数0-9;只预测终值R,不能写汇编程序,无CMP/LOOP/BRANCH",
+   "reliable": "原分EXEC val_long ab39 0.7532/ab40 0.7846;重跑0.7407/0.7650均值0.7529;100题exact 8条=7/100,5条=12/100;整数exact崩,只可粗估计勿当执行器",
+   "interface": {
+    "input": "program: [[op,k]...](首条MOV,后ADD/SUB,共3-8条,k 0-9整数)",
+    "output": "R/result: 终值; reachable: 可达区间 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ASM_EXEC",
+     "core": "genome",
+     "program": [
+      [
+       "MOV",
+       3
+      ],
+      [
+       "ADD",
+       2
+      ],
+      [
+       "SUB",
+       1
+      ]
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "指令码:首条MOV+ADD/SUB共3-8条,操作数0-9;只预测终值R,不能写汇编程序,无CMP/LOOP/BRANCH(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=原分EXEC val_long ab39 0.7532/ab40 0.7846;重跑0.7407/0.7650均值0.7529;100题exact 8条=7/100,5条=12/100;整数exact崩,只可粗估计勿当执行器;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「指令码:首条MOV+ADD/SUB共3-8条,操作数0-9;只预测终值R,不能写汇编程序,无CMP/LOOP/BRANCH」:拒绝不猜"
+   }
+  },
+  {
+   "id": "RS_MATCH",
+   "type": "genome",
+   "tier": "Rust匹配首命中matchgate_pop32(ab47现行,ab97重跑)",
+   "config": "retr_matchgate_pop32",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    304,
+    305
+   ],
+   "domain": "匹配臂码2-6臂:pats -1通配或0-5,outs 0.05-0.95,scrut 0-5,须有命中臂;只判定首命中臂输出,不能写Rust代码;ch3比较由中枢编码功劳打折",
+   "reliable": "原分MATCH val_long retr_noaux ab45 0.3163/ab47 0.4026,matchgate_pop32 0.6102;重跑0.6274/0.6245均值0.6260;100题exact 6臂=38/100,3臂=78/100;trust未校准",
+   "interface": {
+    "input": "pats: int[](-1通配或0-5), outs: float[](0.05-0.95,与pats等长2-6), scrut: int 0-5(须有命中臂)",
+    "output": "value/result: 首命中臂输出; arm: 臂序号 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "RS_MATCH",
+     "core": "genome",
+     "pats": [
+      0,
+      -1
+     ],
+     "outs": [
+      0.2,
+      0.8
+     ],
+     "scrut": 0
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "匹配臂码2-6臂:pats -1通配或0-5,outs 0.05-0.95,scrut 0-5,须有命中臂;只判定首命中臂输出,不能写Rust代码;ch3比较由中枢编码功劳打折(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=原分MATCH val_long retr_noaux ab45 0.3163/ab47 0.4026,matchgate_pop32 0.6102;重跑0.6274/0.6245均值0.6260;100题exact 6臂=38/100,3臂=78/100;trust未校准;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「匹配臂码2-6臂:pats -1通配或0-5,outs 0.05-0.95,scrut 0-5,须有命中臂;只判定首命中臂输出,不能写Rust代码;ch3比较由中枢编码功劳打折」:拒绝不猜"
+   }
+  },
+  {
+   "id": "BLOCK_JUDGE",
+   "type": "genome",
+   "tier": "判块webxtract",
+   "config": "causal_base_pop32_g200",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    46,
+    47
+   ],
+   "domain": "genre=WIKI/BOOK/PAPER必填,1-48块x8维特征[len,link,font,bold,punct,digit,depth,caps],因果逐块判{0,0.8,1}",
+   "reliable": "primary0.7351是val_long score均值非准确率;新种子100块tol0.1=0.73/吸附准确率0.77,但BOOK/PAPER靠多数类(0.97/0.95),WIKI吸附16/34=多数类16/34,判块实际增益弱,trust恒low",
+   "interface": {
+    "input": "genre: WIKI|BOOK|PAPER, blocks: float[][](1-48块x8维特征,约[0,1.2])",
+    "output": "snapped: 每块0杂/0.8标题/1正文; estimate/seeds_agree",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "BLOCK_JUDGE",
+     "genre": "WIKI",
+     "blocks": [
+      [
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5,
+       0.5
+      ],
+      [
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1,
+       0.1
+      ]
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "genre=WIKI/BOOK/PAPER必填,1-48块x8维特征[len,link,font,bold,punct,digit,depth,caps],因果逐块判{0,0.8,1}(无强子范围:全域按边缘读)",
+    "edge": "全域边缘:reliable=primary0.7351是val_long score均值非准确率;新种子100块tol0.1=0.73/吸附准确率0.77,但BOOK/PAPER靠多数类(0.97/0.95),WIKI吸附16/34=多数类16/34,判块实际增益弱,trust恒low;结果须过验算门、带 trust 标注,不当 exact 用",
+    "out_of_domain": "超出「genre=WIKI/BOOK/PAPER必填,1-48块x8维特征[len,link,font,bold,punct,digit,depth,caps],因果逐块判{0,0.8,1}」:拒绝不猜"
+   }
+  },
+  {
+   "id": "SYM_ENCODE",
+   "type": "code_lookup",
+   "tier": "基础符号·中枢映射",
+   "config": "unicode_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "233符号清单内文本",
+   "reliable": "查表exact,清单外拒绝",
+   "interface": {
+    "input": "text: str(233符号清单内)",
+    "output": "ids: 符号ID列表",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_ENCODE",
+     "text": "A"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "233符号清单内文本;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「233符号清单内文本」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_DECODE",
+   "type": "code_lookup",
+   "tier": "基础符号·中枢映射",
+   "config": "unicode_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "符号ID列表",
+   "reliable": "查表exact",
+   "interface": {
+    "input": "ids: int[](233符号清单内ID)",
+    "output": "text: 还原文本",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_DECODE",
+     "ids": [
+      0
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "符号ID列表;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「符号ID列表」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_COPY",
+   "type": "genome",
+   "tier": "基础符号档tonemap(ab90基线)",
+   "config": "tonemap",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    178,
+    179,
+    180,
+    181
+   ],
+   "domain": "233清单内文本,符号数3-7(训练len3-5/val_long len7),空格不在清单拒绝",
+   "reliable": "真基因组自回归四种子多数票;AB val_long COPY0.9541(shiftgate0.9766);新种子100题len7逐位exact0.9171整串66/100(shiftgate 0.9629/76,自回归降幅放大),len3-6整串59-71;首符号英文字母第一位仍系统性错(0/24),纯字母串逐位0/700整串0/100(模式锁定整体偏移,如hello->ifmmp),verified=查表往返把关不过回退查表;读出头加载时按训练口径岭重拟合(未存档)",
+   "interface": {
+    "input": "text: str(清单内,任意长可重复)",
+    "output": "result/text: 原文逐字 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_COPY",
+     "core": "genome",
+     "text": "aB1"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "233清单内文本,符号数3-7(训练len3-5/val_long len7),空格不在清单拒绝;强子范围 text<=5",
+    "edge": "符号数6-7:训练len3-5、val_long len7外推",
+    "out_of_domain": "超出「233清单内文本,符号数3-7(训练len3-5/val_long len7),空格不在清单拒绝」:拒绝不猜"
+   }
+  },
+  {
+   "id": "SYM_CASE",
+   "type": "genome",
+   "tier": "基础符号档tonemap(ab90基线)",
+   "config": "tonemap",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    178,
+    179,
+    180,
+    181
+   ],
+   "domain": "纯小写或纯大写字母串3-7大小写互转,混合大小写/非字母拒绝(训练分布外,实测混合整串1/100)",
+   "reliable": "真基因组自回归四种子多数票;AB val_long CASE_UP/LOW均1.000;新种子100题len7纯小写/纯大写整串均100/100;混合大小写逐位0.5129整串1/100拒绝;verified=查表swapcase把关不过回退",
+   "interface": {
+    "input": "text: str(纯小写或纯大写字母串,混合拒绝;基因组路长3-7)",
+    "output": "result/text: 大小写互转 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_CASE",
+     "core": "genome",
+     "text": "abc"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "纯小写或纯大写字母串3-7大小写互转,混合大小写/非字母拒绝(训练分布外,实测混合整串1/100);强子范围 text<=5",
+    "edge": "串长6-7:训练len3-5外推;混合大小写直接域外拒绝",
+    "out_of_domain": "超出「纯小写或纯大写字母串3-7大小写互转,混合大小写/非字母拒绝(训练分布外,实测混合整串1/100)」:拒绝不猜"
+   }
+  },
+  {
+   "id": "SYM_TONE_STRIP",
+   "type": "genome",
+   "tier": "基础符号档tonemap(ab90基线)",
+   "config": "tonemap",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    178,
+    179,
+    180,
+    181
+   ],
+   "domain": "带调拼音字母串3-7去声调(训练源全是声调符号),非声调符号/空格拒绝请分段",
+   "reliable": "真基因组自回归四种子多数票(指针分布过声调映射矩阵+tone_g门+复制持续关);AB val_long TONE0.9805(shiftgate0.623查表);新种子100题len7逐位0.9729整串82/100,len3-6整串87-97;verified=查表去声调把关不过回退",
+   "interface": {
+    "input": "text: str(拼音带调字母;基因组路只收带调字母串长3-7)",
+    "output": "result/text: 去声调文本 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_TONE_STRIP",
+     "core": "genome",
+     "text": "āáǎà"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "带调拼音字母串3-7去声调(训练源全是声调符号),非声调符号/空格拒绝请分段;强子范围 text<=5",
+    "edge": "串长6-7:训练len3-5外推",
+    "out_of_domain": "超出「带调拼音字母串3-7去声调(训练源全是声调符号),非声调符号/空格拒绝请分段」:拒绝不猜"
+   }
+  },
+  {
+   "id": "SYM_CATEGORY",
+   "type": "code_lookup",
+   "tier": "基础符号·中枢映射",
+   "config": "unicode_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "单个符号查类别",
+   "reliable": "查表exact,非AB认得",
+   "interface": {
+    "input": "text: str(单个符号)",
+    "output": "category: 符号类别",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_CATEGORY",
+     "text": "A"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "单个符号查类别;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「单个符号查类别」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "EN_PAST_WORD",
+   "type": "code_lookup",
+   "tier": "英文过去式·中枢词表查表",
+   "config": "lexicon_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "真实英文动词原形(小写);不规则动词查登记词表,规则动词按拼写规则生成",
+   "reliable": "词表内exact;词表外规则生成,未收录不规则动词会错,已标注",
+   "interface": {
+    "input": "word: str(英文动词原形小写)",
+    "output": "past/result: 过去式;不规则查表,规则生成标注",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "EN_PAST_WORD",
+     "word": "go"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "真实英文动词原形(小写);不规则动词查登记词表,规则动词按拼写规则生成;登记词表内 exact",
+    "edge": "词表外按拼写规则生成,trust=low,未收录不规则形会错",
+    "out_of_domain": "非英文动词原形/非法 form:拒绝"
+   }
+  },
+  {
+   "id": "ROUTE_GRID",
+   "type": "code_lookup",
+   "tier": "网格问路·中枢代码寻路",
+   "config": "bfs_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "网格地图:字符串行数组,#墙 .空 S起点 G终点;或width/height/start/goal/obstacles",
+   "reliable": "BFS最短路exact;真实地名问路不在域内,需地图工具",
+   "interface": {
+    "input": "grid: str[](#墙 .空 S起点 G终点) 或 width/height/start/goal/obstacles",
+    "output": "path: BFS最短路坐标列表; length",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ROUTE_GRID",
+     "grid": [
+      "S.G"
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "网格地图:字符串行数组,#墙 .空 S起点 G终点;或width/height/start/goal/obstacles;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「网格地图:字符串行数组,#墙 .空 S起点 G终点;或width/height/start/goal/obstacles」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "CALC",
+   "type": "code_lookup",
+   "tier": "算术计算·中枢代码",
+   "config": "ast_eval",
+   "weights": null,
+   "seeds": [],
+   "domain": "算术表达式:+-*/%**括号,sqrt/abs/min/max/round,pi/e",
+   "reliable": "确定性计算exact;文字应用题不在域内",
+   "interface": {
+    "input": "expr: str(+-*/%**括号,sqrt/abs/min/max/round,pi/e)",
+    "output": "result: 数值",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "CALC",
+     "expr": "1+2*3"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "算术表达式:+-*/%**括号,sqrt/abs/min/max/round,pi/e;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「算术表达式:+-*/%**括号,sqrt/abs/min/max/round,pi/e」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "CONVERT",
+   "type": "code_lookup",
+   "tier": "单位换算·中枢查表",
+   "config": "unit_map",
+   "weights": null,
+   "seeds": [],
+   "domain": "长度km/m/cm/mm/mi/ft/in,重量kg/g/lb/oz,温度C/F/K",
+   "reliable": "查表exact;货币汇率不在域内(需实时数据)",
+   "interface": {
+    "input": "value: float, from: str, to: str(长度/重量/温度单位)",
+    "output": "result: 换算值",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "CONVERT",
+     "value": 1,
+     "from": "km",
+     "to": "m"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "长度km/m/cm/mm/mi/ft/in,重量kg/g/lb/oz,温度C/F/K;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「长度km/m/cm/mm/mi/ft/in,重量kg/g/lb/oz,温度C/F/K」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "ASK",
+   "type": "router",
+   "tier": "自然语言总入口·路由器",
+   "config": "router",
+   "weights": null,
+   "seeds": [],
+   "domain": "自然语言问题一句;分类分发:基因组/代码查表/检索账本/工具层;开放问题不在域内,不代答",
+   "reliable": "确定性类直接答;实时类给工具层路由判定由Claude执行并标注;开放类不在域内拒绝,不代答",
+   "interface": {
+    "input": "q: str(自然语言问题一句)",
+    "output": "路由判定: 确定性类直答/实时类给工具层/开放类拒绝不代答",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ASK",
+     "q": "1+1等于几"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "路由器",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "确定性类问题,中枢分类后由对应核直答并标注来源",
+    "edge": "实时/外部数据类:只给工具层路由判定,不在核内作答",
+    "out_of_domain": "开放问题:不在域内,拒绝不代答"
+   }
+  },
+  {
+   "id": "DATE",
+   "type": "code_lookup",
+   "tier": "日期计算·中枢代码",
+   "config": "datetime",
+   "weights": null,
+   "seeds": [],
+   "domain": "date=YYYY-MM-DD查星期;加days=N算日期;date2算间隔天数",
+   "reliable": "确定性exact;农历不在域内",
+   "interface": {
+    "input": "date: YYYY-MM-DD, days: int(可选), date2: YYYY-MM-DD(可选)",
+    "output": "weekday; plus_days; 间隔天数",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "DATE",
+     "date": "2026-12-26",
+     "days": 1
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "date=YYYY-MM-DD查星期;加days=N算日期;date2算间隔天数;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「date=YYYY-MM-DD查星期;加days=N算日期;date2算间隔天数」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "STATS",
+   "type": "code_lookup",
+   "tier": "真实数字统计·中枢代码",
+   "config": "statistics",
+   "weights": null,
+   "seeds": [],
+   "domain": "values真实数字列表,答sum/mean/median/min/max",
+   "reliable": "代码exact;与MATH_SUM/MEDIAN基因组编码口径分开标注",
+   "interface": {
+    "input": "values: float[](真实数字)",
+    "output": "sum/mean/median/min/max",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "STATS",
+     "values": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "values真实数字列表,答sum/mean/median/min/max;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「values真实数字列表,答sum/mean/median/min/max」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "EN_FORM",
+   "type": "code_lookup",
+   "tier": "英文词形·中枢词表查表",
+   "config": "lexicon",
+   "weights": null,
+   "seeds": [],
+   "domain": "word+form=plural/comparative/superlative",
+   "reliable": "不规则表内exact;表外规则生成标trust低",
+   "interface": {
+    "input": "word: str, form: plural|comparative|superlative",
+    "output": "result: 词形;表外规则生成标trust低",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "EN_FORM",
+     "word": "child",
+     "form": "plural"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "word+form=plural/comparative/superlative;登记词表内 exact",
+    "edge": "词表外按拼写规则生成,trust=low,未收录不规则形会错",
+    "out_of_domain": "非英文动词原形/非法 form:拒绝"
+   }
+  },
+  {
+   "id": "BASE",
+   "type": "code_lookup",
+   "tier": "进制转换·中枢代码",
+   "config": "int_base",
+   "weights": null,
+   "seeds": [],
+   "domain": "value+from_base/to_base(2-36)",
+   "reliable": "确定性exact",
+   "interface": {
+    "input": "value: str|int, from_base: int=10, to_base: int=2(2-36)",
+    "output": "result: 目标进制字符串",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "BASE",
+     "value": "255",
+     "from_base": 10,
+     "to_base": 16
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "确定性代码/查表,非基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "value+from_base/to_base(2-36);确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「value+from_base/to_base(2-36)」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_NEXT",
+   "type": "genome",
+   "tier": "基础符号档tonemap(ab90基线)",
+   "config": "tonemap",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    178,
+    179,
+    180,
+    181
+   ],
+   "domain": "小写字母串3-7下一位,z->a",
+   "reliable": "真基因组自回归四种子多数票;AB val_long NEXT0.9605;新种子100题len7逐位0.8586整串78/100(shiftgate 0.8471/73);z回绕位仍易错(xyz->yzA);verified=查表下一位把关不过回退",
+   "interface": {
+    "input": "text: str(清单内符号串;基因组路长3-7)",
+    "output": "result/text: 每符号后继 (基因组近似,双种子+验算门,trust见reliable)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_NEXT",
+     "core": "genome",
+     "text": "abc"
+    }
+   },
+   "verifier": "中枢验算门(性质检查,不过回退,不代答)",
+   "credit": "基因组",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "evolved",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "小写字母串3-7下一位,z->a;强子范围 text<=5",
+    "edge": "串长6-7:len7逐位0.8586、整串78/100",
+    "out_of_domain": "超出「小写字母串3-7下一位,z->a」:拒绝不猜"
+   }
+  },
+  {
+   "id": "COPY_CODE",
+   "type": "code_lookup",
+   "tier": "COPY 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 COPY 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7,不重复)",
+    "output": "result/snapped: 同序值列表 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "COPY_CODE",
+     "values": [
+      0.2,
+      0.9,
+      0.4
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "COPY",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 COPY 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 COPY 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SORT_CODE",
+   "type": "code_lookup",
+   "tier": "SORT 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 SORT 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7,不重复)",
+    "output": "result/snapped: 升序值列表 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SORT_CODE",
+     "values": [
+      0.2,
+      0.9,
+      0.4
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "SORT",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 SORT 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 SORT 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "LOOKUP_CODE",
+   "type": "code_lookup",
+   "tier": "LOOKUP 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 LOOKUP 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "pairs: [[key,value]...](2-6对,0.1网格), query: float(须在键中)",
+    "output": "result/snapped: query 对应 value (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "LOOKUP_CODE",
+     "pairs": [
+      [
+       0.1,
+       0.8
+      ],
+      [
+       0.5,
+       0.6
+      ]
+     ],
+     "query": 0.5
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "LOOKUP",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 LOOKUP 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 LOOKUP 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "MATH_SUM_CODE",
+   "type": "code_lookup",
+   "tier": "MATH_SUM 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 MATH_SUM 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7)",
+    "output": "result: 真实和; scaled: sum/7(基因组缩放口径) (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_SUM_CODE",
+     "values": [
+      0.3,
+      0.4,
+      0.2
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "MATH_SUM",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 MATH_SUM 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 MATH_SUM 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "MATH_MEDIAN_CODE",
+   "type": "code_lookup",
+   "tier": "MATH_MEDIAN 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 MATH_MEDIAN 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "values: float[](0.1网格,长3-7)",
+    "output": "result/snapped: 中位数 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_MEDIAN_CODE",
+     "values": [
+      0.3,
+      0.9,
+      0.2
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "MATH_MEDIAN",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 MATH_MEDIAN 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 MATH_MEDIAN 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "MATH_PARITY_CODE",
+   "type": "code_lookup",
+   "tier": "MATH_PARITY 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 MATH_PARITY 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "bits: int[](0/1,长3-7)",
+    "output": "result/snapped: 奇偶 0/1 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "MATH_PARITY_CODE",
+     "bits": [
+      1,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "MATH_PARITY",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 MATH_PARITY 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 MATH_PARITY 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "TOOLCALL_CODE",
+   "type": "code_lookup",
+   "tier": "TOOLCALL 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 TOOLCALL 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "pairs: [[key,value]...], query: float, delta: float",
+    "output": "result/estimate: 查表值+delta (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "TOOLCALL_CODE",
+     "pairs": [
+      [
+       0.1,
+       0.8
+      ],
+      [
+       0.5,
+       0.6
+      ]
+     ],
+     "query": 0.5,
+     "delta": 0.1
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "TOOLCALL",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 TOOLCALL 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 TOOLCALL 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "VERIFY_CODE",
+   "type": "code_lookup",
+   "tier": "VERIFY 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 VERIFY 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "values: float[], claim: float(声称的均值)",
+    "output": "result/estimate: 0.5+(claim-mean)/2; claim_consistent: |result-0.5|<0.05 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "VERIFY_CODE",
+     "values": [
+      0.2,
+      0.4,
+      0.6
+     ],
+     "claim": 0.4
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "VERIFY",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 VERIFY 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 VERIFY 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "ASM_EXEC_CODE",
+   "type": "code_lookup",
+   "tier": "ASM_EXEC 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 ASM_EXEC 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "program: [[op,k]...](首条MOV,后ADD/SUB,共3-8条,k 0-9整数)",
+    "output": "R/result: 终值; reachable: 可达区间 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ASM_EXEC_CODE",
+     "program": [
+      [
+       "MOV",
+       3
+      ],
+      [
+       "ADD",
+       2
+      ],
+      [
+       "SUB",
+       1
+      ]
+     ]
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "ASM_EXEC",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 ASM_EXEC 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 ASM_EXEC 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "RS_MATCH_CODE",
+   "type": "code_lookup",
+   "tier": "RS_MATCH 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 RS_MATCH 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "pats: int[](-1通配或0-5), outs: float[](0.05-0.95,与pats等长2-6), scrut: int 0-5(须有命中臂)",
+    "output": "value/result: 首命中臂输出; arm: 臂序号 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "RS_MATCH_CODE",
+     "pats": [
+      0,
+      -1
+     ],
+     "outs": [
+      0.2,
+      0.8
+     ],
+     "scrut": 0
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "RS_MATCH",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 RS_MATCH 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 RS_MATCH 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_COPY_CODE",
+   "type": "code_lookup",
+   "tier": "SYM_COPY 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 SYM_COPY 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "text: str(清单内,任意长可重复)",
+    "output": "result/text: 原文逐字 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_COPY_CODE",
+     "text": "aB1"
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "SYM_COPY",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 SYM_COPY 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 SYM_COPY 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_CASE_CODE",
+   "type": "code_lookup",
+   "tier": "SYM_CASE 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 SYM_CASE 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "text: str(纯小写或纯大写字母串,混合拒绝;基因组路长3-7)",
+    "output": "result/text: 大小写互转 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_CASE_CODE",
+     "text": "abc"
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "SYM_CASE",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 SYM_CASE 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 SYM_CASE 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_TONE_STRIP_CODE",
+   "type": "code_lookup",
+   "tier": "SYM_TONE_STRIP 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 SYM_TONE_STRIP 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "text: str(拼音带调字母;基因组路只收带调字母串长3-7)",
+    "output": "result/text: 去声调文本 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_TONE_STRIP_CODE",
+     "text": "āáǎà"
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "SYM_TONE_STRIP",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 SYM_TONE_STRIP 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 SYM_TONE_STRIP 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "SYM_NEXT_CODE",
+   "type": "code_lookup",
+   "tier": "SYM_NEXT 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 SYM_NEXT 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "text: str(清单内符号串;基因组路长3-7)",
+    "output": "result/text: 每符号后继 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "SYM_NEXT_CODE",
+     "text": "abc"
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "SYM_NEXT",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 SYM_NEXT 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 SYM_NEXT 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "ZH_MEASURE_CODE",
+   "type": "code_lookup",
+   "tier": "ZH_MEASURE 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "与 ZH_MEASURE 基因组核同域",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "noun: str(9登记名词之一) 或 noun_class: int 0-8",
+    "output": "result/classifier: 量词; code: 量词码 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "ZH_MEASURE_CODE",
+     "noun": "纸"
+    }
+   },
+   "verifier": "随机对照自测 2000 轮 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "ZH_MEASURE",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "与 ZH_MEASURE 基因组核同域;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「与 ZH_MEASURE 基因组核同域」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "OCCLUDE_CODE",
+   "type": "code_lookup",
+   "tier": "OCCLUDE 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "可见位置[0,1]长>=3,遮挡>=0步,预测>=1步;等速|v|<=0.14镜面反射,非等速轨迹拒绝",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "positions: float[](可见位置[0,1],长3-7), occluded: int=4(1-4), predict: int=5(1-5)",
+    "output": "result/positions: 遮挡+预测段位置列表 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "OCCLUDE_CODE",
+     "positions": [
+      0.1,
+      0.2,
+      0.3
+     ],
+     "occluded": 2,
+     "predict": 2
+    }
+   },
+   "verifier": "对 loop_ab67 make_world 生成器 4400 题随机对照，最大误差<2e-15 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "OCCLUDE",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "可见位置[0,1]长>=3,遮挡>=0步,预测>=1步;等速|v|<=0.14镜面反射,非等速轨迹拒绝;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「可见位置[0,1]长>=3,遮挡>=0步,预测>=1步;等速|v|<=0.14镜面反射,非等速轨迹拒绝」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "INTERVENE_CODE",
+   "type": "code_lookup",
+   "tier": "INTERVENE 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "x0[-0.5,0.5],动作长>=1每步[-1,1];xf=tanh(1.6x+0.8a+0.5xa)迭代",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "x0: float[-0.5,0.5], actions: float[](长3-9,每步[-1,1])",
+    "output": "result/y: 终值[0,1]口径; xf: 2y-1 (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "INTERVENE_CODE",
+     "x0": 0.0,
+     "actions": [
+      0.5,
+      -0.5,
+      0.5
+     ]
+    }
+   },
+   "verifier": "对 loop_ab67 make_world 生成器 4400 题随机对照，最大误差<2e-15 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "INTERVENE",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "x0[-0.5,0.5],动作长>=1每步[-1,1];xf=tanh(1.6x+0.8a+0.5xa)迭代;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「x0[-0.5,0.5],动作长>=1每步[-1,1];xf=tanh(1.6x+0.8a+0.5xa)迭代」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "PLAN_CODE",
+   "type": "code_lookup",
+   "tier": "PLAN 代码核（可精确化，域内100%）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "start/target[0.1,0.9],winds长>=1每步[-0.08,0.08];线性参考轨迹反解,|a|>=0.95拒绝",
+   "reliable": "确定性精确，域内100%，域外抛错明说",
+   "interface": {
+    "input": "start/target: float[0.1,0.9], winds: float[](逐步风扰,长3-9)",
+    "output": "result/actions: 逐步动作列表,终点对齐 target (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "PLAN_CODE",
+     "start": 0.2,
+     "target": 0.7,
+     "winds": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "verifier": "对 loop_ab67 make_world 生成器 4400 题随机对照，最大误差<2e-15 + 域外拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": "PLAN",
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "start/target[0.1,0.9],winds长>=1每步[-0.08,0.08];线性参考轨迹反解,|a|>=0.95拒绝;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「start/target[0.1,0.9],winds长>=1每步[-0.08,0.08];线性参考轨迹反解,|a|>=0.95拒绝」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "QUOTE_CODE",
+   "type": "code_lookup",
+   "tier": "引用核（CPLM①，整段搬运原文不转述）",
+   "config": "cores/code_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "source+anchor逐字切段(context可扩边)或start/end_anchor切span;source_file限loop-ab内;锚点不存在/多义未给occurrence拒绝",
+   "reliable": "逐字搬运exact,带偏移/行号验算,拒绝编造",
+   "interface": {
+    "input": "source: str+anchor: str(可带context扩边,多义给occurrence) 或 start_anchor+end_anchor;或 source_file: loop-ab内相对路径",
+    "output": "quote: 逐字原文段; start/end偏移; line_start/line_end; occurrences (代码核exact,域外抛错拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "QUOTE_CODE",
+     "source": "甲乙丙丁",
+     "anchor": "乙丙"
+    }
+   },
+   "verifier": "2000轮随机原文锚点对照逐字一致 + 缺失/多义/路径越界拒绝检查",
+   "credit": "代码核，非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/code_cores.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "read",
+   "domain_dose": {
+    "in_domain": "source+anchor逐字切段(context可扩边)或start/end_anchor切span;source_file限loop-ab内;锚点不存在/多义未给occurrence拒绝;确定性 exact",
+    "edge": "无边缘带:域内 exact,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「source+anchor逐字切段(context可扩边)或start/end_anchor切span;source_file限loop-ab内;锚点不存在/多义未给occurrence拒绝」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "BINADD",
+   "type": "compiled",
+   "tier": "二进制加法进位编译核（手写权重，未经训练/进化）",
+   "config": "cores/compiled_cores.py",
+   "weights": null,
+   "seeds": [],
+   "domain": "a_bits/b_bits比特列表LSB在前,元素0/1,长度>=1任意长,不等长高位补0",
+   "reliable": "域内exact:一步转移8种穷举、随机2000例大整数对账、4096位进位链、扰动裕量0.375内不变;域外拒绝不猜",
+   "interface": {
+    "input": "a_bits: int[](0/1,LSB在前,长>=1), b_bits: int[](同口径,不等长补0)",
+    "output": "result/sum_bits: 同长和比特LSB在前; carry_out: 末进位0/1 (编译核exact,域外拒绝)",
+    "state": "单次调用,核内carry逐步吸附{0,1},无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "BINADD",
+     "a_bits": [
+      1,
+      0,
+      1
+     ],
+     "b_bits": [
+      1,
+      1
+     ]
+    }
+   },
+   "verifier": "check_compiled_core.py 12/12(一步转移穷举+长程+裕量+域外拒绝);中枢调用带大整数验算门",
+   "credit": "编译核，非基因组，非代码核",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/compiled_cores.py"
+   ],
+   "provenance": "compiled",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "a_bits/b_bits比特列表LSB在前,元素0/1,长度>=1任意长,不等长高位补0;编译核手写权重域内 exact(一步转移穷举+长程不漂移已验)",
+    "edge": "无边缘带:任意长同口径,域外直接拒绝,不降级猜测",
+    "out_of_domain": "超出「a_bits/b_bits比特列表LSB在前,元素0/1,长度>=1任意长,不等长高位补0」:抛错明说,不猜"
+   }
+  },
+  {
+   "id": "DISTILL_SIN",
+   "type": "distilled",
+   "tier": "合成正弦规则分类蒸馏核（学生MLP h=8，只学教师软输出，未见硬标签）",
+   "config": "cores/distilled_cores.py",
+   "weights": "not-included: trained weights are not part of the open edition",
+   "seeds": [
+    20261226
+   ],
+   "domain": "x/y数值各在[-2,2]（二维点[-2,2]^2）",
+   "reliable": "近似核不承诺exact:域内留出4000点与教师一致率0.9905、学生acc0.9852对教师0.9892、分布外一致率0.9663只报数不放行;教师是合成规则大MLP(h=64,257参数)不是大模型,学生33参数7.8x压缩;verified=None无独立验算门,不进exact/calc profile;低置信弃权,域外拒绝不猜",
+   "interface": {
+    "input": "x: number([-2,2]), y: number([-2,2])",
+    "output": "label/result: 类别0/1,低置信弃权为null; prob: 类别1概率; abstained: 是否弃权 (蒸馏核近似,verified=null,域外拒绝)",
+    "state": "单次调用,无跨调用状态",
+    "halt": "单次返回;低置信弃权label=null是正常返回;域外/字段缺失 ok=false 拒绝,不猜",
+    "example_task": {
+     "op": "DISTILL_SIN",
+     "x": 1.5,
+     "y": -1.5
+    }
+   },
+   "verifier": "check_distilled_core.py 13/13(域内一致率+分布外掉幅+弃权带+域外拒绝);调用无独立验算门,verified=None",
+   "credit": "蒸馏核，非基因组，非代码核，非编译核",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/distilled_cores.py",
+    "not-included: trained weights are not part of the open edition"
+   ],
+   "provenance": "distilled",
+   "role": "approximate",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "x/y数值各在[-2,2]（二维点[-2,2]^2）;近似核:域内与教师一致率0.9905(留出4000点),给标签时仍不当 exact 用,verified=None",
+    "edge": "低置信弃权带 |p-0.5|<0.1:返回 label=None 不猜,调度层不许拿概率硬定标签",
+    "out_of_domain": "超出「x/y数值各在[-2,2]（二维点[-2,2]^2）」:抛错明说,不猜(分布外一致率0.9663 只作实测报数,不放行)"
+   }
+  },
+  {
+   "id": "ANAGRAM",
+   "type": "code_lookup",
+   "tier": "英文拼词·词表全量搜索查表核",
+   "config": "cores/anagram_core.py:anagram",
+   "weights": "cores/anagram_words.txt.gz",
+   "seeds": [],
+   "domain": "words单词列表或letters字母串合并成字母池(a-z,1-64字母);输出词表内能拼的最长词与并列词,每字母用量不超过池量",
+   "reliable": "对登记词表exact:370079词全量搜+逐字母验算;词表dwyl/english-words(Unlicense)广而杂含生僻词,词表外词不承诺;查无词弃权result=None;非字母/空池/超64字母拒绝不猜;无基因组对照",
+   "interface": {
+    "input": "words: str[](单词列表,合并字母池) 或 letters: str(字母串); top_n: int(可选,默认10,并列词返回上限)",
+    "output": "result: 最长词(查无为null弃权); words: 并列最长词列表; length/ties_total; leftover: 剩余字母; wordlist_size/wordlist_source (查表核exact,域外拒绝)",
+    "state": "单次调用,词表懒加载缓存,无跨调用状态",
+    "halt": "单次返回;域外/字段缺失 ok=false 拒绝,不猜;查无词 result=null 弃权明说",
+    "example_task": {
+     "op": "ANAGRAM",
+     "words": [
+      "operation",
+      "permitted",
+      "oppress"
+     ]
+    }
+   },
+   "verifier": "check_anagram_core.py(三词池最长17+小池已知答案+查无弃权+域外拒绝+随机池暴力对照);中枢调用逐字母验算门",
+   "credit": "查表核，非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/anagram_core.py",
+    "cores/anagram_words.txt.gz",
+    "cores/anagram_words.LICENSE.txt"
+   ],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "words单词列表或letters字母串合并成字母池(a-z,1-64字母);对登记词表(370079词)全量搜 exact,最长性只对该词表成立",
+    "edge": "词表广而杂含生僻词:最长词可能是生僻词;词表外真词搜不到,不等于英语不存在,结果带词表来源读",
+    "out_of_domain": "非字母/空池/超64字母/top_n非法:拒绝不猜;查无词弃权 result=null"
+   }
+  },
+  {
+   "id": "SUDOKU",
+   "type": "lifecycle_code",
+   "tier": "生命周期登记核·数独求解",
+   "config": "cores/lifecycle_store/versions/SUDOKU/v1.json",
+   "weights": null,
+   "seeds": [],
+   "domain": "puzzle: 81 字符字符串或 9x9 列表,0/点为空,1-9 为给定;约束传播(MRV 候选集)+回溯,计数至 2 判唯一",
+   "reliable": "域内 exact: 解满足行/列/宫约束且与给定一致;unique 由计数至 2 判定;无解/矛盾/非法拒绝不编造;沙箱 2 秒超时内",
+   "interface": {
+    "input": "{puzzle: 81字符(0/.空) | 9x9列表}",
+    "output": "{solution: 81字符, unique: bool, solutions_found: 1|2};无解/非法抛拒绝",
+    "state": "无状态,每次沙箱子进程隔离执行",
+    "halt": "找到 2 解即停(判多解);搜尽无解拒绝",
+    "example_task": {
+     "op": "SUDOKU",
+     "puzzle": "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+    }
+   },
+   "verifier": "cores/lifecycle.py verify 门(用例/拒绝/盐测/沙箱)",
+   "credit": "生命周期登记核/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/lifecycle.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "合法 9x9 数独题(唯一/多解均答,多解标 unique=false)",
+    "edge": "空盘/极少给定(多解,计数至 2 即停);难题靠 MRV 在沙箱时限内",
+    "out_of_domain": "无解、给定矛盾、长度/字符非法一律拒绝;非 9x9 变体数独不在域内"
+   },
+   "lifecycle": true
+  },
+  {
+   "id": "TILE_VERIFY",
+   "type": "lifecycle_code",
+   "tier": "瓷砖铺设验算",
+   "config": "cores/lifecycle_store/versions/TILE_VERIFY/v1.json",
+   "weights": null,
+   "seeds": [],
+   "domain": "n 1..64, tiles 矩形坐标 [r1,c1,r2,c2] 1起含端点;验每行每列恰一空格",
+   "reliable": "域内 exact 逐格计数;非法坐标拒绝;重叠/不满足明说 valid=false",
+   "interface": {
+    "input": "n:int, tiles:[[r1,c1,r2,c2],...]",
+    "output": "tiles/covered/uncovered/overlaps/empty_per_row/empty_per_col/empty_cols/valid",
+    "state": "无状态",
+    "halt": "单次返回,非法拒绝",
+    "example_task": {
+     "op": "TILE_VERIFY",
+     "n": 2,
+     "tiles": [
+      [
+       1,
+       2,
+       1,
+       2
+      ],
+      [
+       2,
+       1,
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "verifier": "cores/lifecycle.py verify 门(用例/拒绝/盐测/沙箱)",
+   "credit": "生命周期登记核/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/lifecycle.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "合法矩形坐标列表",
+    "edge": "重叠或空格分布不满足 valid=false",
+    "out_of_domain": "越界/非整数/空列表拒绝"
+   },
+   "lifecycle": true
+  }
+ ],
+ "interface_filled": "2026-12-26 接口补齐:51核具体字段+example_task,check_registry.py逐个真调用验证",
+ "domain_dose_filled": true
+}

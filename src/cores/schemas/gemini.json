@@ -1,0 +1,983 @@
+{
+ "functionDeclarations": [
+  {
+   "name": "coreshell_anagram",
+   "description": "CoreShell core ANAGRAM [lookup] domain: words单词列表或letters字母串合并成字母池(a-z,1-64字母);输出词表内能拼的最长词与并列词,每字母用量不超过池量; input: words: str[](单词列表,合并字母池) 或 letters: str(字母串); top_n: int(可选,默认10,并列词返回上限); output: result: 最长词(查无为null弃权); words: 并列最长词列表; length/ties_total; leftover: 剩余字母; wordlist_size/wordlist_source (查表核exact,域外拒绝); reliability: 对登记词表exact:370079词全量搜+逐字母验算;词表dwyl/english-words(Unlicense)广而杂含生僻词,词表外词不承诺;查无词弃权result=None;非字母/空池/超64字母拒绝不猜;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "words": {
+      "type": "ARRAY",
+      "items": {
+       "type": "STRING"
+      }
+     },
+     "letters": {
+      "type": "STRING"
+     },
+     "top_n": {
+      "type": "INTEGER"
+     }
+    },
+    "required": [
+     "words"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_ask",
+   "description": "CoreShell core ASK [code] domain: 自然语言问题一句;分类分发:基因组/代码查表/检索账本/工具层;开放问题不在域内,不代答; input: q: str(自然语言问题一句); output: 路由判定: 确定性类直答/实时类给工具层/开放类拒绝不代答; reliability: 确定性类直接答;实时类给工具层路由判定由Claude执行并标注;开放类不在域内拒绝,不代答. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "q": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "q"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_asm_exec",
+   "description": "CoreShell core ASM_EXEC [evolved] domain: 指令码:首条MOV+ADD/SUB共3-8条,操作数0-9;只预测终值R,不能写汇编程序,无CMP/LOOP/BRANCH; input: program: [[op,k]...](首条MOV,后ADD/SUB,共3-8条,k 0-9整数); output: R/result: 终值; reachable: 可达区间 (基因组近似,双种子+验算门,trust见reliable); reliability: 原分EXEC val_long ab39 0.7532/ab40 0.7846;重跑0.7407/0.7650均值0.7529;100题exact 8条=7/100,5条=12/100;整数exact崩,只可粗估计勿当执行器. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "program": {
+      "type": "ARRAY",
+      "description": "[[op,k],...] first MOV then ADD/SUB, k integer",
+      "items": {
+       "type": "ARRAY",
+       "items": {
+        "type": "STRING"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "program"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_base",
+   "description": "CoreShell core BASE [code] domain: value+from_base/to_base(2-36); input: value: str|int, from_base: int=10, to_base: int=2(2-36); output: result: 目标进制字符串; reliability: 确定性exact. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "value": {
+      "type": "STRING"
+     },
+     "from_base": {
+      "type": "INTEGER"
+     },
+     "to_base": {
+      "type": "INTEGER"
+     }
+    },
+    "required": [
+     "value"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_binadd",
+   "description": "CoreShell core BINADD [compiled] domain: a_bits/b_bits比特列表LSB在前,元素0/1,长度>=1任意长,不等长高位补0; input: a_bits: int[](0/1,LSB在前,长>=1), b_bits: int[](同口径,不等长补0); output: result/sum_bits: 同长和比特LSB在前; carry_out: 末进位0/1 (编译核exact,域外拒绝); reliability: 域内exact:一步转移8种穷举、随机2000例大整数对账、4096位进位链、扰动裕量0.375内不变;域外拒绝不猜. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "a_bits": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     },
+     "b_bits": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     }
+    },
+    "required": [
+     "a_bits",
+     "b_bits"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_block_judge",
+   "description": "CoreShell core BLOCK_JUDGE [evolved] domain: genre=WIKI/BOOK/PAPER必填,1-48块x8维特征[len,link,font,bold,punct,digit,depth,caps],因果逐块判{0,0.8,1}; input: genre: WIKI|BOOK|PAPER, blocks: float[][](1-48块x8维特征,约[0,1.2]); output: snapped: 每块0杂/0.8标题/1正文; estimate/seeds_agree; reliability: primary0.7351是val_long score均值非准确率;新种子100块tol0.1=0.73/吸附准确率0.77,但BOOK/PAPER靠多数类(0.97/0.95),WIKI吸附16/34=多数类16/34,判块实际增益弱,trust恒low. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "genre": {
+      "type": "STRING",
+      "enum": [
+       "WIKI",
+       "BOOK",
+       "PAPER"
+      ]
+     },
+     "blocks": {
+      "type": "ARRAY",
+      "description": "1-48 blocks x 8 features",
+      "items": {
+       "type": "ARRAY",
+       "items": {
+        "type": "NUMBER"
+       }
+      }
+     }
+    },
+    "required": [
+     "genre",
+     "blocks"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_calc",
+   "description": "CoreShell core CALC [code] domain: 算术表达式:+-*/%**括号,sqrt/abs/min/max/round,pi/e; input: expr: str(+-*/%**括号,sqrt/abs/min/max/round,pi/e); output: result: 数值; reliability: 确定性计算exact;文字应用题不在域内. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "expr": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "expr"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_convert",
+   "description": "CoreShell core CONVERT [code] domain: 长度km/m/cm/mm/mi/ft/in,重量kg/g/lb/oz,温度C/F/K; input: value: float, from: str, to: str(长度/重量/温度单位); output: result: 换算值; reliability: 查表exact;货币汇率不在域内(需实时数据). Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "value": {
+      "type": "INTEGER"
+     },
+     "from": {
+      "type": "STRING",
+      "enum": [
+       "km",
+       "m",
+       "cm",
+       "mm",
+       "mi",
+       "ft",
+       "in",
+       "kg",
+       "g",
+       "lb",
+       "oz",
+       "C",
+       "F",
+       "K"
+      ]
+     },
+     "to": {
+      "type": "STRING",
+      "enum": [
+       "km",
+       "m",
+       "cm",
+       "mm",
+       "mi",
+       "ft",
+       "in",
+       "kg",
+       "g",
+       "lb",
+       "oz",
+       "C",
+       "F",
+       "K"
+      ]
+     }
+    },
+    "required": [
+     "value",
+     "from",
+     "to"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_copy",
+   "description": "CoreShell core COPY [evolved] domain: 0.1网格值,长度3-7,不重复; input: values: float[](0.1网格,长3-7,不重复); output: result/snapped: 同序值列表 (基因组近似,双种子+验算门,trust见reliable); reliability: 全长(网格实测100/100). Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "values"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_date",
+   "description": "CoreShell core DATE [code] domain: date=YYYY-MM-DD查星期;加days=N算日期;date2算间隔天数; input: date: YYYY-MM-DD, days: int(可选), date2: YYYY-MM-DD(可选); output: weekday; plus_days; 间隔天数; reliability: 确定性exact;农历不在域内. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "date": {
+      "type": "STRING"
+     },
+     "days": {
+      "type": "INTEGER"
+     },
+     "date2": {}
+    },
+    "required": [
+     "date"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_distill_sin",
+   "description": "CoreShell core DISTILL_SIN [distilled] domain: x/y数值各在[-2,2]（二维点[-2,2]^2）; input: x: number([-2,2]), y: number([-2,2]); output: label/result: 类别0/1,低置信弃权为null; prob: 类别1概率; abstained: 是否弃权 (蒸馏核近似,verified=null,域外拒绝); reliability: 近似核不承诺exact:域内留出4000点与教师一致率0.9905、学生acc0.9852对教师0.9892、分布外一致率0.9663只报数不放行;教师是合成规则大MLP(h=64,257参数)不是大模型,学生33参数7.8x压缩;verified=None无独立验算门,不进exact/calc profile;低置信弃权,域外拒绝不猜. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "x": {
+      "type": "NUMBER"
+     },
+     "y": {
+      "type": "NUMBER"
+     }
+    },
+    "required": [
+     "x",
+     "y"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_en_form",
+   "description": "CoreShell core EN_FORM [lookup] domain: word+form=plural/comparative/superlative; input: word: str, form: plural|comparative|superlative; output: result: 词形;表外规则生成标trust低; reliability: 不规则表内exact;表外规则生成标trust低. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "word": {
+      "type": "STRING"
+     },
+     "form": {
+      "type": "STRING",
+      "enum": [
+       "plural",
+       "comparative",
+       "superlative"
+      ]
+     }
+    },
+    "required": [
+     "word",
+     "form"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_en_past",
+   "description": "CoreShell core EN_PAST [evolved] domain: 动词码0-8不重复3-7个含查询码;语音ch3由中枢按登记表编码;只答过去式型码0/1/2,不是真实英文单词;真实单词走EN_PAST_WORD查表层(非基因组); input: verbs: int[](动词码0-8不重复,长3-7), query: int(须在verbs中);真实单词走EN_PAST_WORD; output: code: 过去式型码0/1/2(三选一,弱); reliability: 原分PAST val_long ab44 0.4454/ab75 0.5147/ab76 0.5507;重跑0.4345/0.5710均值0.5028;100题exact L7=63/100,L4=70/100(随机33);trust未校准;弱. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "verbs": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     },
+     "query": {
+      "type": "INTEGER"
+     }
+    },
+    "required": [
+     "verbs",
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_en_past_word",
+   "description": "CoreShell core EN_PAST_WORD [lookup] domain: 真实英文动词原形(小写);不规则动词查登记词表,规则动词按拼写规则生成; input: word: str(英文动词原形小写); output: past/result: 过去式;不规则查表,规则生成标注; reliability: 词表内exact;词表外规则生成,未收录不规则动词会错,已标注. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "word": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "word"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_intervene",
+   "description": "CoreShell core INTERVENE [evolved] domain: x0在[-0.5,0.5],动作序列长3-9每步[-1,1](val_long口径长9); input: x0: float[-0.5,0.5], actions: float[](长3-9,每步[-1,1]); output: result/y: 终值[0,1]口径; xf: 2y-1 (基因组近似,双种子+验算门,trust见reliable); reliability: 已接线:新种子100题长9 tol@0.05为47/100,MAE0.0992;短序列长5约0.61/长3约0.75;双种子一致只弱分离对错,trust最高medium. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "x0": {
+      "type": "NUMBER"
+     },
+     "actions": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "x0",
+     "actions"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_lookup",
+   "description": "CoreShell core LOOKUP [evolved] domain: 键0.1-0.9网格,值0.1网格,2-6对; input: pairs: [[key,value]...](2-6对,0.1网格), query: float(须在键中); output: result/snapped: query 对应 value (基因组近似,双种子+验算门,trust见reliable); reliability: <=2对;六对实测6/15. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "pairs": {
+      "type": "ARRAY",
+      "description": "[[key,value],...]",
+      "items": {
+       "type": "ARRAY",
+       "items": {
+        "type": "NUMBER"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "query": {
+      "type": "NUMBER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "pairs",
+     "query"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_math_median",
+   "description": "CoreShell core MATH_MEDIAN [evolved] domain: 0.1网格值,长度3-7(奇数长中位明确); input: values: float[](0.1网格,长3-7); output: result/snapped: 中位数 (基因组近似,双种子+验算门,trust见reliable); reliability: val_long分0.82/0.83,网格exact实测57/100. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "values"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_math_parity",
+   "description": "CoreShell core MATH_PARITY [evolved] domain: 比特串长度3-7;ch2累乘扫描由中枢编码(带答案信号,功劳不全归模型); input: bits: int[](0/1,长3-7); output: result/snapped: 奇偶 0/1 (基因组近似,双种子+验算门,trust见reliable); reliability: val_long分0.46/0.80,exact实测96/100但编码带答案. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "bits": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "bits"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_math_sum",
+   "description": "CoreShell core MATH_SUM [evolved] domain: 0.1网格值,长度3-7,输出=sum/7缩放; input: values: float[](0.1网格,长3-7); output: result: 真实和; scaled: sum/7(基因组缩放口径) (基因组近似,双种子+验算门,trust见reliable); reliability: val_long分0.95/0.90,网格exact实测39/100. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "values"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_occlude",
+   "description": "CoreShell core OCCLUDE [evolved] domain: 可见位置[0,1]长3-7,遮挡1-4步,预测1-5步(val_long口径7/4/5); input: positions: float[](可见位置[0,1],长3-7), occluded: int=4(1-4), predict: int=5(1-5); output: result/positions: 遮挡+预测段位置列表 (基因组近似,双种子+验算门,trust见reliable); reliability: 已接线但弱:新种子100题val_long口径逐位tol@0.05为0.2500、整题0/100,MAE0.1186;不如编码通道自带外推(逐位约0.73),勿采信,trust最高medium;遮挡位ch0是中枢外推填的,功劳打折. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "positions": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "occluded": {
+      "type": "INTEGER"
+     },
+     "predict": {
+      "type": "INTEGER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "positions"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_plan",
+   "description": "CoreShell core PLAN [evolved] domain: start/target在[0.1,0.9],winds长3-7每步[-0.08,0.08](val_long口径长7); input: start/target: float[0.1,0.9], winds: float[](逐步风扰,长3-9); output: result/actions: 逐步动作列表,终点对齐 target (基因组近似,双种子+验算门,trust见reliable); reliability: 已接线:新种子100题长7逐位tol@0.05为0.6157、整题1/100,MAE0.0451;动作代回动力学仿真verified门通过91/100,trust最高medium. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "start": {
+      "type": "NUMBER"
+     },
+     "target": {
+      "type": "NUMBER"
+     },
+     "winds": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "target",
+     "winds"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_quote",
+   "description": "CoreShell core QUOTE [code] domain: source+anchor逐字切段(context可扩边)或start/end_anchor切span;source_file限loop-ab内;锚点不存在/多义未给occurrence拒绝; input: source: str+anchor: str(可带context扩边,多义给occurrence) 或 start_anchor+end_anchor;或 source_file: loop-ab内相对路径; output: quote: 逐字原文段; start/end偏移; line_start/line_end; occurrences (代码核exact,域外抛错拒绝); reliability: 逐字搬运exact,带偏移/行号验算,拒绝编造. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "source": {
+      "type": "STRING"
+     },
+     "anchor": {
+      "type": "STRING"
+     },
+     "context": {
+      "type": "INTEGER"
+     },
+     "occurrence": {
+      "type": "INTEGER"
+     },
+     "start_anchor": {
+      "type": "STRING"
+     },
+     "end_anchor": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "source",
+     "anchor"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_route_grid",
+   "description": "CoreShell core ROUTE_GRID [code] domain: 网格地图:字符串行数组,#墙 .空 S起点 G终点;或width/height/start/goal/obstacles; input: grid: str[](#墙 .空 S起点 G终点) 或 width/height/start/goal/obstacles; output: path: BFS最短路坐标列表; length; reliability: BFS最短路exact;真实地名问路不在域内,需地图工具. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "grid": {
+      "type": "ARRAY",
+      "description": "rows of # wall . empty S start G goal",
+      "items": {
+       "type": "STRING"
+      }
+     },
+     "width": {
+      "type": "INTEGER"
+     },
+     "height": {
+      "type": "INTEGER"
+     },
+     "start": {},
+     "goal": {},
+     "obstacles": {}
+    },
+    "required": [
+     "grid"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_rs_match",
+   "description": "CoreShell core RS_MATCH [evolved] domain: 匹配臂码2-6臂:pats -1通配或0-5,outs 0.05-0.95,scrut 0-5,须有命中臂;只判定首命中臂输出,不能写Rust代码;ch3比较由中枢编码功劳打折; input: pats: int[](-1通配或0-5), outs: float[](0.05-0.95,与pats等长2-6), scrut: int 0-5(须有命中臂); output: value/result: 首命中臂输出; arm: 臂序号 (基因组近似,双种子+验算门,trust见reliable); reliability: 原分MATCH val_long retr_noaux ab45 0.3163/ab47 0.4026,matchgate_pop32 0.6102;重跑0.6274/0.6245均值0.6260;100题exact 6臂=38/100,3臂=78/100;trust未校准. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "pats": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     },
+     "outs": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "scrut": {
+      "type": "INTEGER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "pats",
+     "outs",
+     "scrut"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sort",
+   "description": "CoreShell core SORT [evolved] domain: 0.1网格值,长度3-7,不重复; input: values: float[](0.1网格,长3-7,不重复); output: result/snapped: 升序值列表 (基因组近似,双种子+验算门,trust见reliable); reliability: 长度<=5;长7实测21/33. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "values"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_stats",
+   "description": "CoreShell core STATS [code] domain: values真实数字列表,答sum/mean/median/min/max; input: values: float[](真实数字); output: sum/mean/median/min/max; reliability: 代码exact;与MATH_SUM/MEDIAN基因组编码口径分开标注. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     }
+    },
+    "required": [
+     "values"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sudoku",
+   "description": "CoreShell core SUDOKU [code] domain: puzzle: 81 字符字符串或 9x9 列表,0/点为空,1-9 为给定;约束传播(MRV 候选集)+回溯,计数至 2 判唯一; input: {puzzle: 81字符(0/.空) | 9x9列表}; output: {solution: 81字符, unique: bool, solutions_found: 1|2};无解/非法抛拒绝; reliability: 域内 exact: 解满足行/列/宫约束且与给定一致;unique 由计数至 2 判定;无解/矛盾/非法拒绝不编造;沙箱 2 秒超时内. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "puzzle": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "puzzle"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_case",
+   "description": "CoreShell core SYM_CASE [evolved] domain: 纯小写或纯大写字母串3-7大小写互转,混合大小写/非字母拒绝(训练分布外,实测混合整串1/100); input: text: str(纯小写或纯大写字母串,混合拒绝;基因组路长3-7); output: result/text: 大小写互转 (基因组近似,双种子+验算门,trust见reliable); reliability: 真基因组自回归四种子多数票;AB val_long CASE_UP/LOW均1.000;新种子100题len7纯小写/纯大写整串均100/100;混合大小写逐位0.5129整串1/100拒绝;verified=查表swapcase把关不过回退. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_category",
+   "description": "CoreShell core SYM_CATEGORY [lookup] domain: 单个符号查类别; input: text: str(单个符号); output: category: 符号类别; reliability: 查表exact,非AB认得. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_copy",
+   "description": "CoreShell core SYM_COPY [evolved] domain: 233清单内文本,符号数3-7(训练len3-5/val_long len7),空格不在清单拒绝; input: text: str(清单内,任意长可重复); output: result/text: 原文逐字 (基因组近似,双种子+验算门,trust见reliable); reliability: 真基因组自回归四种子多数票;AB val_long COPY0.9541(shiftgate0.9766);新种子100题len7逐位exact0.9171整串66/100(shiftgate 0.9629/76,自回归降幅放大),len3-6整串59-71;首符号英文字母第一位仍系统性错(0/24),纯字母串逐位0/700整串0/100(模式锁定整体偏移,如hello->ifmmp),verified=查表往返把关不过回退查表;读出头加载时按训练口径岭重拟合(未存档). Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_decode",
+   "description": "CoreShell core SYM_DECODE [lookup] domain: 符号ID列表; input: ids: int[](233符号清单内ID); output: text: 还原文本; reliability: 查表exact. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "ids": {
+      "type": "ARRAY",
+      "items": {
+       "type": "INTEGER"
+      }
+     }
+    },
+    "required": [
+     "ids"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_encode",
+   "description": "CoreShell core SYM_ENCODE [lookup] domain: 233符号清单内文本; input: text: str(233符号清单内); output: ids: 符号ID列表; reliability: 查表exact,清单外拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_next",
+   "description": "CoreShell core SYM_NEXT [evolved] domain: 小写字母串3-7下一位,z->a; input: text: str(清单内符号串;基因组路长3-7); output: result/text: 每符号后继 (基因组近似,双种子+验算门,trust见reliable); reliability: 真基因组自回归四种子多数票;AB val_long NEXT0.9605;新种子100题len7逐位0.8586整串78/100(shiftgate 0.8471/73);z回绕位仍易错(xyz->yzA);verified=查表下一位把关不过回退. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_sym_tone_strip",
+   "description": "CoreShell core SYM_TONE_STRIP [evolved] domain: 带调拼音字母串3-7去声调(训练源全是声调符号),非声调符号/空格拒绝请分段; input: text: str(拼音带调字母;基因组路只收带调字母串长3-7); output: result/text: 去声调文本 (基因组近似,双种子+验算门,trust见reliable); reliability: 真基因组自回归四种子多数票(指针分布过声调映射矩阵+tone_g门+复制持续关);AB val_long TONE0.9805(shiftgate0.623查表);新种子100题len7逐位0.9729整串82/100,len3-6整串87-97;verified=查表去声调把关不过回退. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "text": {
+      "type": "STRING"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "text"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_tile_verify",
+   "description": "CoreShell core TILE_VERIFY [code] domain: n 1..64, tiles 矩形坐标 [r1,c1,r2,c2] 1起含端点;验每行每列恰一空格; input: n:int, tiles:[[r1,c1,r2,c2],...]; output: tiles/covered/uncovered/overlaps/empty_per_row/empty_per_col/empty_cols/valid; reliability: 域内 exact 逐格计数;非法坐标拒绝;重叠/不满足明说 valid=false. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "n": {
+      "type": "INTEGER"
+     },
+     "tiles": {
+      "type": "ARRAY",
+      "items": {
+       "type": "ARRAY",
+       "items": {
+        "type": "INTEGER"
+       }
+      }
+     }
+    },
+    "required": [
+     "n",
+     "tiles"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_toolcall",
+   "description": "CoreShell core TOOLCALL [evolved] domain: 键0.1-0.9网格不重复2-6对,值[0,1],delta[-0.3,0.3],输出clip(查表值+delta); input: pairs: [[key,value]...], query: float, delta: float; output: result/estimate: 查表值+delta (基因组近似,双种子+验算门,trust见reliable); reliability: 弱:val_long score0.5092 tol05原测0.168;新种子100题(p6)tol05=0.25,训练口径(p2-4)100题tol05=0.39;只当粗估,trust恒low. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "pairs": {
+      "type": "ARRAY",
+      "description": "[[key,value],...]",
+      "items": {
+       "type": "ARRAY",
+       "items": {
+        "type": "NUMBER"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "query": {
+      "type": "NUMBER"
+     },
+     "delta": {
+      "type": "NUMBER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "pairs",
+     "query",
+     "delta"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_verify",
+   "description": "CoreShell core VERIFY [evolved] domain: 3-7个[0,1]值+claim[0,1],输出0.5+(claim-mean)/2估计; input: values: float[], claim: float(声称的均值); output: result/estimate: 0.5+(claim-mean)/2; claim_consistent: |result-0.5|<0.05 (基因组近似,双种子+验算门,trust见reliable); reliability: 强:val_long score0.9771 tol05原测1.0;新种子100题(L7)tol05=1.00,训练口径(L3-5)100题tol05=1.00;claim误差在训练集{0,±0.2,±0.35}外未测. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "values": {
+      "type": "ARRAY",
+      "items": {
+       "type": "NUMBER"
+      }
+     },
+     "claim": {
+      "type": "NUMBER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "values",
+     "claim"
+    ]
+   }
+  },
+  {
+   "name": "coreshell_zh_measure",
+   "description": "CoreShell core ZH_MEASURE [evolved] domain: 9个已登记名词(纸/苹果/河/鸡蛋/桌子/鱼/毛巾/床/西瓜),上下文3-7个含查询; input: noun: str(9登记名词之一) 或 noun_class: int 0-8; output: result/classifier: 量词; code: 量词码 (基因组近似,双种子+验算门,trust见reliable); reliability: val_long0.8816 exact95.7%;盐测len9 exact93.2%,shape×1.6崩exact44.7%勿外推形状值. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "OBJECT",
+    "properties": {
+     "noun": {
+      "type": "STRING",
+      "enum": [
+       "纸",
+       "苹果",
+       "河",
+       "鸡蛋",
+       "桌子",
+       "鱼",
+       "毛巾",
+       "床",
+       "西瓜"
+      ]
+     },
+     "noun_class": {
+      "type": "INTEGER"
+     },
+     "core": {
+      "type": "STRING",
+      "enum": [
+       "code",
+       "genome"
+      ],
+      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
+     }
+    },
+    "required": [
+     "noun"
+    ]
+   }
+  }
+ ]
+}
