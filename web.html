@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreShell Web UI — connect to your local shell</title>
+<meta name="description" content="CoreShell Web UI: connect this page to a CoreShell HTTP/WebSocket binding running on your own machine, ask, call cores, see verified results.">
+<link rel="canonical" href="https://coreshell-project.github.io/coreshell/web.html">
+<meta property="og:title" content="CoreShell Web UI">
+<meta property="og:description" content="Connect to your local CoreShell service: ASK routing, core calls, WebSocket hello, verified results.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coreshell-project.github.io/coreshell/web.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--bg:#fcf9f2;--ink:#1e1e1e;--red:#a63a2b;--grey:#726c63;--line:#e5e0d2;--card:#fffdf7;--ok:#266660}
+@media (prefers-color-scheme:dark){:root{--bg:#171512;--ink:#ece7da;--red:#e0785f;--grey:#a39a89;--line:#332e26;--card:#1f1c17;--ok:#5fb8ad}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Noto Serif SC","Songti SC",serif;line-height:1.75;text-autospace:normal}
+main{max-width:760px;margin:0 auto;padding:48px 24px 80px}
+p{max-width:40ic}
+h1{font-size:38px;margin:8px 0 4px;font-weight:900;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:21px;margin:36px 0 10px;text-wrap:balance}
+.sub{color:var(--grey);margin:0 0 20px;text-wrap:pretty}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tag{color:var(--red);font-family:sans-serif;font-size:13px;letter-spacing:.18em}
+.topright{display:flex;gap:8px;align-items:center}
+#lang,#about{white-space:nowrap;flex:none;font-family:system-ui,sans-serif;font-size:14px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 16px;color:var(--ink);cursor:pointer;text-decoration:none}
+#lang:hover,#about:hover{border-color:var(--red);color:var(--red)}
+.note{border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:12px 16px;background:var(--card);font-size:15px}
+label{font-family:sans-serif;font-size:13px;color:var(--grey);display:block;margin:14px 0 4px}
+input,select,textarea{width:100%;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:ui-monospace,Menlo,monospace}
+textarea{min-height:76px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.act{font-family:sans-serif;font-size:15px;background:var(--red);color:#fff;border:none;border-radius:8px;padding:9px 20px;cursor:pointer}
+button.ghost{font-family:sans-serif;font-size:15px;background:none;color:var(--red);border:1px solid var(--red);border-radius:8px;padding:9px 20px;cursor:pointer}
+#status{font-family:sans-serif;font-size:14px;margin-top:10px}
+#status .on{color:var(--ok)} #status .off{color:var(--red)}
+.out{font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;min-height:110px;margin-top:12px}
+.meta{font-family:sans-serif;font-size:14px;margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+.meta b{color:var(--grey);font-weight:400}
+code{font-size:.92em}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;overflow-x:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace}
+@media(max-width:640px){h1{font-size:30px}main{padding-top:72px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="tag">CORESHELL</span><span class="topright"><a id="about" href="https://x.com/_chinaflow" target="_blank" rel="noopener">𝕏 About</a><button id="lang">中文</button></span></div>
+<h1 data-i18n="h1">Web UI</h1>
+<p class="sub" data-i18n="sub">This page connects to a CoreShell service running on your own machine. Nothing is sent anywhere else.</p>
+<div class="note" data-i18n="note">Start the binding first: clone the repo, then run the HTTP/WebSocket binding from src/. This is an https page talking to http://127.0.0.1 — Chrome treats localhost as a secure context, so it works; other browsers may ask you to allow local-network access, and a non-localhost http endpoint will be blocked as mixed content.</div>
+<pre>git clone https://github.com/coreshell-project/coreshell.git
+cd coreshell/src
+python3 cores/http_ws_binding.py --caller operator</pre>
+
+<h2 data-i18n="conn_h">Connection</h2>
+<label data-i18n="endpoint_l">Endpoint</label>
+<input id="endpoint" value="http://127.0.0.1:8765" spellcheck="false">
+<label data-i18n="token_l">Token (only if the binding was started with --token)</label>
+<input id="token" type="password" autocomplete="off" spellcheck="false">
+<div class="row"><button class="act" id="btn-health" data-i18n="health_b">Check health</button>
+<button class="ghost" id="btn-ws" data-i18n="ws_b">Connect WebSocket</button></div>
+<div id="status"></div>
+
+<h2 data-i18n="ask_h">Ask</h2>
+<p class="sub" data-i18n="ask_sub">Natural language in, routed to a core. Out-of-domain questions are refused, not guessed.</p>
+<input id="ask-q" data-i18n-ph="ask_ph" placeholder="3+4*5">
+<div class="row"><button class="act" id="btn-ask" data-i18n="ask_b">Ask</button></div>
+
+<h2 data-i18n="call_h">Call a core</h2>
+<label data-i18n="tool_l">Tool (loaded from your service via describe)</label>
+<select id="tool"><option value="CALC">CALC</option></select>
+<label data-i18n="args_l">Arguments (JSON, flat fields)</label>
+<textarea id="args" spellcheck="false">{"expr": "3+4*5"}</textarea>
+<div class="row"><button class="act" id="btn-call" data-i18n="call_b">Call</button>
+<button class="ghost" id="btn-tools" data-i18n="tools_b">Load tools</button></div>
+
+<h2 data-i18n="res_h">Result</h2>
+<div class="meta" id="meta"></div>
+<div class="out" id="out"></div>
+</main>
+<script>
+const T={
+en:{h1:"Web UI",sub:"This page connects to a CoreShell service running on your own machine. Nothing is sent anywhere else.",
+note:"Start the binding first: clone the repo, then run the HTTP/WebSocket binding from src/. This is an https page talking to http://127.0.0.1 — Chrome treats localhost as a secure context, so it works; other browsers may ask you to allow local-network access, and a non-localhost http endpoint will be blocked as mixed content.",
+conn_h:"Connection",endpoint_l:"Endpoint",token_l:"Token (only if the binding was started with --token)",health_b:"Check health",ws_b:"Connect WebSocket",
+ask_h:"Ask",ask_sub:"Natural language in, routed to a core. Out-of-domain questions are refused, not guessed.",ask_ph:"3+4*5",ask_b:"Ask",
+call_h:"Call a core",tool_l:"Tool (loaded from your service via describe)",args_l:"Arguments (JSON, flat fields)",call_b:"Call",tools_b:"Load tools",res_h:"Result",
+connecting:"connecting…",online:"online",offline:"cannot reach the service — is the binding running? Mixed-content or local-network permission may also block it.",
+tools_n:"tools",refused:"refused",badjson:"arguments are not valid JSON"},
+zh:{h1:"Web 界面",sub:"这个页面连你自己机器上跑的核壳服务，数据不去别处。",
+note:"先起绑定：克隆仓库，在 src/ 里跑 HTTP/WebSocket 绑定。这是 https 页面连 http://127.0.0.1，Chrome 把 localhost 当安全上下文，能连；其他浏览器可能要你允许本地网络访问，非 localhost 的 http 端点会被混合内容拦下。",
+conn_h:"连接",endpoint_l:"端点地址",token_l:"Token（绑定带 --token 启动时才填）",health_b:"查 health",ws_b:"连 WebSocket",
+ask_h:"提问 ASK",ask_sub:"自然语言进来，路由到核。域外问题拒绝，不猜。",ask_ph:"3加4乘5",ask_b:"问",
+call_h:"调一颗核",tool_l:"工具（经 describe 从你的服务加载）",args_l:"参数（JSON，平铺字段）",call_b:"调用",tools_b:"加载工具",res_h:"结果",
+connecting:"连接中…",online:"已连上",offline:"连不上服务——绑定起了吗？也可能是混合内容或本地网络权限拦的。",
+tools_n:"个工具",refused:"已拒绝",badjson:"参数不是合法 JSON"}};
+let lang=new URLSearchParams(location.search).get("lang")==="zh"?"zh":"en";
+const $=id=>document.getElementById(id);
+function applyLang(){
+  document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+  document.querySelectorAll("[data-i18n]").forEach(e=>{const k=e.dataset.i18n;if(T[lang][k])e.textContent=T[lang][k]});
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>{e.placeholder=T[lang][e.dataset.i18nPh]||""});
+  $("lang").textContent=lang==="zh"?"English":"中文";
+}
+$("lang").onclick=()=>{lang=lang==="zh"?"en":"zh";applyLang()};
+applyLang();
+const base=()=>$("endpoint").value.replace(/\/+$/,"");
+const headers=()=>{const h={"Content-Type":"application/json"};const t=$("token").value.trim();if(t)h["Authorization"]="Bearer "+t;return h};
+function show(obj){
+  const meta=$("meta");meta.innerHTML="";
+  const m=(obj&&obj.meta)||{};const r=(obj&&obj.result)||{};
+  const pick=(k,v)=>{if(v!==undefined&&v!==null){const s=document.createElement("span");s.innerHTML="<b>"+k+"</b> ";s.append(document.createTextNode(typeof v==="object"?JSON.stringify(v):String(v)));meta.append(s)}};
+  pick("ok",obj&&obj.ok);pick("verified",m.verified!==undefined?m.verified:r.verified);
+  pick("source",m.source||r.source);pick("provenance",m.provenance||r.provenance);
+  pick("domain_zone",m.domain_zone||r.domain_zone);pick("route",m.route||r.route);
+  $("out").textContent=JSON.stringify(obj,null,2);
+}
+function showErr(e){$("meta").innerHTML="";$("out").textContent=T[lang].offline+"\n"+e}
+async function post(env){
+  const r=await fetch(base()+"/coreshell",{method:"POST",headers:headers(),body:JSON.stringify(env)});
+  return r.json();
+}
+$("btn-health").onclick=async()=>{
+  $("status").textContent=T[lang].connecting;
+  try{const r=await fetch(base()+"/health",{headers:headers()});const j=await r.json();
+    $("status").innerHTML='<span class="on">● '+T[lang].online+"</span> "+j.protocol+" · caller "+j.caller+" · "+(j.bindings||[]).join("+");
+    show(j);
+  }catch(e){$("status").innerHTML='<span class="off">● '+T[lang].offline+"</span>";showErr(e)}
+};
+$("btn-ask").onclick=async()=>{
+  try{show(await post({v:1,id:"ask",type:"call",payload:{op:"ASK",q:$("ask-q").value}}))}catch(e){showErr(e)}
+};
+$("btn-tools").onclick=async()=>{
+  try{const j=await post({v:1,id:"describe",type:"describe",payload:{}});
+    const tools=(j.result&&j.result.tools)||[];
+    const sel=$("tool");sel.innerHTML="";
+    tools.forEach(t=>{const o=document.createElement("option");o.value=t.op;o.textContent=t.op+" — "+t.name;sel.append(o)});
+    $("status").innerHTML='<span class="on">● '+tools.length+" "+T[lang].tools_n+"</span>";
+    show({ok:j.ok,tools:tools.length});
+  }catch(e){showErr(e)}
+};
+$("btn-call").onclick=async()=>{
+  let args;try{args=JSON.parse($("args").value||"{}")}catch(e){$("out").textContent=T[lang].badjson;return}
+  try{show(await post({v:1,id:"call",type:"call",payload:Object.assign({op:$("tool").value},args)}))}catch(e){showErr(e)}
+};
+$("btn-ws").onclick=()=>{
+  const url=base().replace(/^http/,"ws")+"/ws";
+  $("status").textContent=T[lang].connecting+" "+url;
+  let ws;try{ws=new WebSocket(url)}catch(e){showErr(e);return}
+  ws.onopen=()=>ws.send(JSON.stringify({v:1,id:"hello",type:"hello",payload:{}}));
+  ws.onmessage=ev=>{
+    const j=JSON.parse(ev.data);show(j);
+    const n=j.result&&j.result.tools;
+    $("status").innerHTML='<span class="on">● WS '+T[lang].online+(n?" · "+n+" "+T[lang].tools_n:"")+"</span>";
+  };
+  ws.onerror=()=>{$("status").innerHTML='<span class="off">● '+T[lang].offline+"</span>"};
+};
+</script>
+</body>
+</html>
