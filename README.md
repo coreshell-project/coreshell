@@ -27,7 +27,7 @@ Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft. Chinese version: [PROTOCO
 
 Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) and the genome wiring **are** included, so genome comparison calls run locally; default routing still uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
 
-Run it (Python 3, numpy required; sandboxed Python lifecycle cores use bubblewrap `bwrap` on Linux and `sandbox-exec` Seatbelt on macOS — without either that form is declared unsupported; the Seatbelt profile follows macOS documentation and is not yet verified on a real Mac):
+Run it (Python 3, numpy required; sandboxed Python lifecycle cores use bubblewrap `bwrap` on Linux; on macOS `sandbox-exec` Seatbelt is tried first and, when the system refuses it (verified on a real Mac, macOS 26.5: sandbox_apply Operation not permitted, rc=71), falls back to a restricted subprocess (import allowlist, audit hook blocking file writes/sockets/subprocess, temp cwd, cleared env, rlimits, 2s timeout) — weaker isolation than bwrap/Seatbelt, side-effect grading unchanged):
 
     cd src
     python3 ab_hub.py '{"op":"CALC","expr":"3+4*5"}'

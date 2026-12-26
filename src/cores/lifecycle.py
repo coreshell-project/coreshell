@@ -20,9 +20,15 @@
          沙箱子进程:Linux 用 bwrap(--unshare-all 无网络、只读
          /usr 与 /lib、/tmp tmpfs、home 不可见),macOS 用
          sandbox-exec Seatbelt profile(deny default、无网络、只读
-         系统目录、只写临时目录、home 不可见;profile 按 macOS
-         文档写,未在真 Mac 实测),加 rlimit、超时、输出上限、
-         import 白名单。两者都无时 python 形态明说不支持。
+         系统目录、只写临时目录、home 不可见)。真 Mac 实测
+         (macOS 26.5,2026-12-26)sandbox-exec 返回 sandbox_apply
+         Operation not permitted rc=71,系统层不允许,故 macOS
+         自动回退受限子进程:独立子进程、import 白名单、audit
+         hook 拦 open 写/socket/subprocess/os.system、cwd 临时
+         目录、环境清空、rlimit、2 秒超时。受限子进程隔离弱于
+         bwrap/Seatbelt,如实标注;side_effect 分级照旧,
+         physical/irreversible 仍 owner 批准。加 rlimit、超时、
+         输出上限、import 白名单。
   其它形态(任意二进制/联网服务/常驻进程)不支持,明说。
 
 登记:registry.json 写当前版条目,旧版存 lifecycle_store/versions/
@@ -252,6 +258,16 @@ def guarded_import(name, *a, **k):
         raise ImportError(f"import {name} 不在白名单")
     return _real_import(name, *a, **k)
 payload = json.loads(sys.stdin.read())
+import os as _os
+def _audit(event, args):
+    if event == "open":
+        path, mode, flags = args[0], args[1], args[2]
+        write = (mode and any(c in mode for c in "wax+")) or (flags & (_os.O_WRONLY | _os.O_RDWR | _os.O_CREAT | _os.O_TRUNC | _os.O_APPEND))
+        if write and str(path) != "/dev/null":
+            raise PermissionError("audit: open 写被拦")
+    elif event.startswith(("socket.", "subprocess.", "os.system", "os.exec", "os.spawn", "os.fork", "ctypes.")):
+        raise PermissionError(f"audit: {event} 被拦")
+sys.addaudithook(_audit)
 g = {"__builtins__": {"__import__": guarded_import, "abs": abs, "min": min,
      "max": max, "round": round, "len": len, "range": range, "sorted": sorted,
      "sum": sum, "str": str, "int": int, "float": float, "list": list,
@@ -272,9 +288,10 @@ except Exception as e:
 
 
 def sandbox_backend():
-    """Linux=bwrap,macOS=sandbox-exec(Seatbelt),都无=None。"""
-    if platform.system() == "Darwin" and shutil.which("sandbox-exec"):
-        return "seatbelt"
+    """Linux=bwrap;macOS=sandbox-exec 可用优先 seatbelt,rc71 自动
+    回退 restricted(受限子进程,隔离弱于 bwrap/Seatbelt)。"""
+    if platform.system() == "Darwin":
+        return "seatbelt" if shutil.which("sandbox-exec") else "restricted"
     if shutil.which("bwrap"):
         return "bwrap"
     return None
@@ -303,13 +320,21 @@ def _seatbelt_profile(tmpdir):
 """
 
 
+def _exec_sandbox(cmd, code, task, env=None, cwd=None):
+    try:
+        return subprocess.run(
+            cmd, input=json.dumps({"code": code, "task": task}),
+            capture_output=True, text=True, timeout=CALL_TIMEOUT_S,
+            env=env, cwd=cwd)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"沙箱执行超时 >{CALL_TIMEOUT_S}s,已杀")
+
+
 def _run_python(code, task):
     backend = sandbox_backend()
     if backend is None:
-        raise RuntimeError("本机无 bwrap/sandbox-exec 沙箱,python 形态不支持,拒绝执行")
+        raise RuntimeError("本机无 bwrap 沙箱,python 形态不支持,拒绝执行")
     tmpdir = None
-    env = None
-    cwd = None
     if backend == "bwrap":
         cmd = ["bwrap", "--unshare-all", "--die-with-parent",
                "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
@@ -317,20 +342,22 @@ def _run_python(code, task):
                "--tmpfs", "/tmp", "--dev", "/dev", "--chdir", "/tmp",
                "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
                sys.executable, "-I", "-c", _RUNNER]
+        p = _exec_sandbox(cmd, code, task)
     else:
         tmpdir = tempfile.mkdtemp(prefix="coreshell-sandbox-")
-        cwd = tmpdir
         env = {"PATH": "/usr/bin:/bin", "HOME": tmpdir, "TMPDIR": tmpdir,
                "LANG": "en_US.UTF-8"}
-        cmd = ["sandbox-exec", "-p", _seatbelt_profile(tmpdir),
-               sys.executable, "-I", "-c", _RUNNER]
-    try:
-        p = subprocess.run(
-            cmd, input=json.dumps({"code": code, "task": task}),
-            capture_output=True, text=True, timeout=CALL_TIMEOUT_S,
-            env=env, cwd=cwd)
-    except subprocess.TimeoutExpired:
-        raise RuntimeError(f"沙箱执行超时 >{CALL_TIMEOUT_S}s,已杀")
+        if backend == "seatbelt":
+            cmd = ["sandbox-exec", "-p", _seatbelt_profile(tmpdir),
+                   sys.executable, "-I", "-c", _RUNNER]
+            p = _exec_sandbox(cmd, code, task, env=env, cwd=tmpdir)
+            if p.returncode == 71 or "sandbox_apply" in p.stderr:
+                # 真 Mac 实测系统层拒绝,回退受限子进程(隔离更弱)
+                p = _exec_sandbox([sys.executable, "-I", "-c", _RUNNER],
+                                  code, task, env=env, cwd=tmpdir)
+        else:  # restricted
+            p = _exec_sandbox([sys.executable, "-I", "-c", _RUNNER],
+                              code, task, env=env, cwd=tmpdir)
     if tmpdir:
         shutil.rmtree(tmpdir, ignore_errors=True)
     if len(p.stdout.encode()) > MAX_OUTPUT_BYTES:
@@ -345,7 +372,6 @@ def _run_python(code, task):
             raise RuntimeError("实现崩溃: " + r.get("error", ""))
         raise ValueError(r.get("error", "域外拒绝"))
     return r["result"]
-
 
 def run_impl(impl, task):
     """执行实现,返回 result;域外抛 ValueError,崩溃/隔离抛 RuntimeError。"""
@@ -410,7 +436,7 @@ def verify(proposal_id, caller=None):
     impl = m["impl"]
     if impl["kind"] == "python":
         chk("sandbox_available", sandbox_backend() is not None,
-            "无 bwrap/sandbox-exec,python 形态不支持"
+            "无沙箱后端,python 形态不支持"
             if sandbox_backend() is None else sandbox_backend())
         banned = [t for t in ("socket", "subprocess", "os.", "sys.",
                               "open(", "__import__", "eval(", "exec(")

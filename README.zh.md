@@ -23,7 +23,7 @@
 
 框架代码已在 [`src/`](src/) 开源：壳、路由器、验算门、事件流、profile、权限、生命周期、原生协议、MCP server/导入、HTTP/WebSocket 绑定、任务图、code mode、schema 导出、brief、trust 后验、domain dose、coreness，外加代码/查表/编译核与生命周期登记的 SUDOKU、TILE_VERIFY 核。训练权重（进化基因组、蒸馏学生）与基因组接线**已包含**，基因组对照调用本地可跑，默认路由仍走代码核。ANAGRAM 词表是第三方公共领域数据（dwyl/english-words，Unlicense，见 `src/cores/anagram_words.LICENSE.txt`）。
 
-运行（Python 3，需 numpy；沙箱 Python 生命周期核 Linux 用 bubblewrap `bwrap`、macOS 用 `sandbox-exec` Seatbelt，两者都无则该形态明说不支持；Seatbelt profile 按 macOS 文档写，未在真 Mac 实测）：
+运行（Python 3，需 numpy；沙箱 Python 生命周期核 Linux 用 bubblewrap `bwrap`；macOS 先试 `sandbox-exec` Seatbelt，系统拒绝时自动回退受限子进程（真 Mac 实测 macOS 26.5 sandbox_apply Operation not permitted rc=71；import 白名单、audit hook 拦写文件/联网/子进程、临时 cwd、环境清空、rlimit、2 秒超时），隔离弱于 bwrap/Seatbelt，副作用分级照旧）：
 
     cd src
     python3 ab_hub.py '{"op":"CALC","expr":"3+4*5"}'
