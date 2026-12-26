@@ -269,6 +269,16 @@
     <button class="chip" id="retry-matilda" type="button" style="margin-top:10px"></button>
   </div>
 
+  <h2 data-i18n="cw_h"></h2>
+  <p data-i18n="cw_p"></p>
+  <div class="grid">
+    <div class="card"><b data-i18n="cw1t"></b><span data-i18n="cw1d"></span></div>
+    <div class="card"><b data-i18n="cw2t"></b><span data-i18n="cw2d"></span></div>
+    <div class="card"><b data-i18n="cw3t"></b><span data-i18n="cw3d"></span></div>
+    <div class="card"><b data-i18n="cw4t"></b><span data-i18n="cw4d"></span></div>
+  </div>
+  <p data-i18n="cw_life"></p>
+
   <h2 data-i18n="cores_h"></h2>
   <p data-i18n="cores_p"></p>
   <table>
@@ -342,10 +352,16 @@ en:{
  adv_judge:"judge", adv_judge_d:"acceptance",
  adv_gen:"generative", adv_gen_d:"artifacts",
  adv_robot:"a normal robot model = perception + planning + control (example grouping)", adv_gate:"internal verifier gate · event log · envelope",
- demo_h:"Live demos", demo_p:"Three hard examples, replayed in the browser: they simulate routing, verification, refusal and the ledger, and do not connect to the 56-core library. The real cores ran these in the reference implementation; costs are illustrative units.",
+ demo_h:"Live demos", demo_p:"Three hard examples, replayed in the browser: they simulate routing, verification, refusal and the ledger, and do not connect to the 56-core library. The numbers below are the actual reference-implementation runs, replayed as-is.",
  d1t:"1 · Anagram: longest word from three words", d1d:"Use as many letters of operation, permitted and oppress as possible. The ANAGRAM lookup core searches all 370,079 registered words; the verifier checks no letter is overspent.",
  d2t:"2 · Sudoku: a core grown on demand", d2d:"No sudoku core existed. The model proposed one, the verifier gate registered it as core 55, and it solves with a uniqueness check. Unsolvable puzzles are refused, never invented.",
  d3t:"3 · Matilda tiles: proof task, honest coreness", d3d:"16x16 grid, every row and column exactly one uncovered cell, fewest rectangular tiles. Construction and arithmetic go to cores; the lower-bound proof stays with the model. Coreness is not 1, and the ledger says so.", retry:"Retry", replay:"Replay", flow_legend:"flow lines — red: exact cores · gold: model's own output · teal: robot example branch · purple: core lifecycle (propose → verify → register → retire)",
+ cw_h:"What can become a core", cw_p:"The test is verification, not difficulty. If the input and output are clear, the result can be checked automatically, and the domain boundary is sharp, it can be cored. If not, the model does it by hand and the ledger says so.",
+ cw1t:"Whole task cored", cw1d:"Clear in, clear out, auto-verifiable. Anagram full scan, sudoku solving, arithmetic and statistics, dates, bases, units, binary addition, verbatim quote checking, assembly execution, grid shortest path. Exact in-domain, or reliability reported.",
+ cw2t:"Partly cored", cw2d:"The idea stays with the model, the checking goes to cores. Matilda tiles: construction check and counting arithmetic cored, lower-bound proof by model — coreness 2/7 \u2248 0.29, of 7 subtasks 2 finished by cores through the gate. Same shape: tests verify code the model wrote; quote and number cores audit an article.",
+ cw3t:"Not cored", cw3d:"Open writing, translation, explanation, aesthetic judgment, generation with no verification standard, live information itself, the proof idea itself. The model does these by hand, credit labeled apart. A tool fetching live data is not a core.",
+ cw4t:"Tool vs core", cw4d:"Registered in the library and behind the verifier gate: a core. An external tool is logged separately as a tool node, never dressed up as a core, and unverified external results stay labeled unverified.",
+ cw_life:"Missing capability grows a core: propose \u2192 verify \u2192 register. The model proposes, the verifier gate registers, retirement is the user's call. Side effects are graded — none/read register automatically after verification; reversible writes need owner approval or named grants; irreversible writes and physical actions always need explicit owner approval. The library stands at 56 cores, 38 tools.",
  cores_h:"Six kinds of cores",
  cores_p:"A core is an interface role, not a provenance. Anything registered, with a clear interface and output behind a verifier gate, can be a core.",
  th1:"Provenance", th2:"How it is made", th3:"Guarantee",
@@ -402,10 +418,16 @@ zh:{
  adv_judge:"裁判核", adv_judge_d:"验收打分",
  adv_gen:"生成核", adv_gen_d:"产出工件",
  adv_robot:"正常机器人模型 = 感知 + 规划 + 控制（示例组合）", adv_gate:"内部验算门 · 事件流 · 安全包络",
- demo_h:"在线演示", demo_p:"三个复杂例子，浏览器里回放：模拟路由、验算、拒绝和账本规则，不连真实的 56 核库。真实核在参考实现里跑过这些题，成本是示意单位。",
+ demo_h:"在线演示", demo_p:"三个复杂例子，浏览器里回放：模拟路由、验算、拒绝和账本规则，不连真实的 56 核库。下面数字是参考实现实际跑的轨迹，原样回放。",
  d1t:"1 · 拼词：三个词拼最长单词", d1d:"用 operation、permitted、oppress 尽可能多的字母组一个英语单词。ANAGRAM 查表核全量搜 370,079 词，验算门逐字母查不超支。",
  d2t:"2 · 数独：缺核就长一个核", d2d:"原来没有数独核。模型提议、验算门登记成第 55 核，求解带唯一性检查。无解题拒绝，不编造。",
  d3t:"3 · Matilda 瓷砖：证明题，核化率如实不满", d3d:"16x16 网格，每行每列恰好一个空格，矩形瓷砖最少几块。构造和算术走核，下界证明走模型，核化率不满，账本明说。", retry:"重试", replay:"重播", flow_legend:"流量线 — 红：精确核 · 金：模型亲手输出 · 青：机器人示例分支 · 紫：核生命周期（提议→验算→登记→停用）",
+ cw_h:"哪些能核化", cw_p:"判据是能不能验证，不是难不难。输入输出清楚、结果能自动验、域边界明确，就能核化。不能的模型亲手做，账本明说。",
+ cw1t:"整题能核化", cw1d:"进出清楚、能自动验。拼词全量搜、数独求解、算术统计、日期进制单位、二进制加法、引用逐字核对、汇编执行、网格最短路。域内 exact，或报可靠性。",
+ cw2t:"部分核化", cw2d:"想法走模型，验算走核。Matilda 瓷砖：构造验算加计数算术走核，下界证明走模型——核化率 2/7 \u2248 0.29，7 个子任务核完成过门 2 个。同理：模型写代码、测试验算；文章的引用与数字核对派核。",
+ cw3t:"不能核化", cw3d:"开放写作、翻译、解释、审美判断、没有验证标准的生成、实时信息本身、证明想法本身。模型亲手做，功劳分开标。工具取实时数据，不冒充核。",
+ cw4t:"工具与核", cw4d:"登记进核库、过验算门，才算核。外部工具单记 tool_nodes，不冒充核；没验算包装的外部结果标 unverified，不升级。",
+ cw_life:"缺能力就长核：propose \u2192 verify \u2192 register。模型提议，验算门登记，停用权在用户。副作用分级：none/read 验过自动登记，reversible_write 须 owner 批准或 grants 点名，irreversible_write 与 physical 必须 owner 显式批准。核库现 56 核、38 工具。",
  cores_h:"六类核",
  cores_p:"「核」是接口角色，不是来源。登记进核库、接口明确、输出过验算门，什么来源都能当核。",
  th1:"来源", th2:"产线", th3:"保证层",
@@ -446,49 +468,49 @@ en:[
   ["user","User client","Use as many letters of operation, permitted and oppress as possible to form one English word. Show the trace."],
   ["model","Scheduling model","Letter pool is exact counting, word search is a table scan. I decompose; I do not guess a word and hope."],
   ["core","ANAGRAM core","Pool counted: 25 letters (a1 d1 e4 i2 m1 n1 o3 p4 r3 s2 t3). Full scan of 370,079 registered words, longest first."],
-  ["core","ANAGRAM core","Longest hit: disproportionates — 17 letters, unique at that length. Leftover: eeempprt."],
+  ["core","ANAGRAM core","Longest hit: disproportionates — 17 letters, unique at that length. Leftover: eeempprt. Actual run 1.568s, source=lookup_core, verified=true."],
   ["gate","Verifier gate","Per-letter audit: used <= pool for all 10 letters, remainders e3 m1 p2 r1 t1, none negative. Pass."],
   ["model","Scheduling model","Relay with the ledger. Longest is proven against the registered wordlist, not asserted."]],
-  final:"disproportionates (17 letters, unique longest) · leftover eeempprt\nLedger: core 1 + verifier 1 + scheduling 8 = 10 · coreness 1.0 for the executable part"},
+  final:"disproportionates (17 letters, unique longest) · leftover eeempprt\nActual trace: ANAGRAM 1.568s · source=lookup_core · verified=true · wordlist 370,079 · coreness 1.0 for the executable part"},
  {id:"sudoku",steps:[
   ["user","User client","Solve this sudoku. (81 cells, 0 = empty)"],
   ["model","Scheduling model","No sudoku core registered yet. I propose one: constraint propagation + backtracking, count to 2 for uniqueness."],
   ["gate","Verifier gate","Proposal checked: known unique puzzle, multi-solution flagged, unsolvable rejected, salt tests. Registered as core 55, version 1."],
-  ["core","SUDOKU core","Solving in the sandbox: MRV candidate sets, propagation, backtrack. Unique solution found."],
+  ["core","SUDOKU core","Solving in the sandbox: MRV candidate sets, propagation, backtrack. Unique solution found. Actual run 0.261s, source=lifecycle_core, core_version=1, verified=true."],
   ["gate","Verifier gate","Givens preserved; all 27 row/column/box units are permutations of 1-9. Pass."],
-  ["core","SUDOKU core","Unsolvable variant fed back: refused — no completion exists, nothing invented."]],
-  final:"Unique solution, verified cell by cell. Unsolvable input refused.\nLedger: propose 1 + verify 1 + core 1 + scheduling 8 = 11 · coreness 1.0 after registration"},
+  ["core","SUDOKU core","Unsolvable variant fed back, refused in 0.205s, verbatim: domain_reject — no completion exists under the constraints, abstaining, nothing invented."]],
+  final:"Unique solution, verified cell by cell. Unsolvable input refused.\nActual trace: SUDOKU 0.261s · unique=true · source=lifecycle_core v1 · verified=true · refusal 0.205s · coreness 1.0 after registration"},
  {id:"matilda",steps:[
   ["user","User client","16x16 grid, rectangular tiles on grid lines, each cell covered at most once, every row and column exactly one uncovered cell. Fewest tiles?"],
   ["model","Scheduling model","Proof task. Upper bound is a construction, lower bound is an argument. I split: construction check and arithmetic to cores, proof idea stays with me."],
-  ["core","TILE_VERIFY core","21-tile construction checked cell by cell: 240 covered, 0 overlaps, exactly one empty cell in every row and column."],
+  ["core","TILE_VERIFY core","21-tile construction checked cell by cell: 240 covered, 16 uncovered, 0 overlaps, exactly one empty cell in every row and column. Actual run 0.231s, valid=true, verified=true."],
   ["core","CALC core","Counting steps in the lower bound recomputed one by one. Arithmetic passes; the chain/marking idea is the model's."],
   ["gate","Verifier gate","Construction valid. Lower bound 21 rests on the model's proof, labeled as such — no core proved it."]],
-  final:"Answer: 21 tiles. Construction verified by core; lower-bound proof by model.\nLedger: cores 2 + model proof 1 · coreness 0.67 — honestly below 1"}],
+  final:"Answer: 21 tiles. Construction verified by core; lower-bound proof by model.\nActual trace: TILE_VERIFY 0.231s verified=true · CALC counting verified · coreness 2/7 \u2248 0.29 (2 of 7 subtasks finished by cores through the gate) — honestly below 1"}],
 zh:[
  {id:"anagram",steps:[
   ["user","用户端","用 operation、permitted、oppress 尽可能多的字母组成一个英语单词，展示推理轨迹。"],
   ["model","调度大模型","数字母是精确计数，搜词是查表扫描。我拆题，不猜一个词碰运气。"],
   ["core","ANAGRAM 核","字母池数清：25 个（a1 d1 e4 i2 m1 n1 o3 p4 r3 s2 t3）。370,079 词全量搜，按长度降序。"],
-  ["core","ANAGRAM 核","最长命中：disproportionates，17 字母，该长度唯一。剩余 eeempprt。"],
+  ["core","ANAGRAM 核","最长命中：disproportionates，17 字母，该长度唯一。剩余 eeempprt。实际跑 1.568 秒，source=lookup_core，verified=true。"],
   ["gate","验算门","逐字母审计：10 个字母用量都不超池量，余量 e3 m1 p2 r1 t1，无负数。放行。"],
   ["model","调度大模型","带账本转述。最长是对登记词表证明的，不是断言的。"]],
-  final:"disproportionates（17 字母，唯一最长）· 剩余 eeempprt\n账本：核 1 + 验算 1 + 调度 8 = 10 · 可执行部分核化率 1.0"},
+  final:"disproportionates（17 字母，唯一最长）· 剩余 eeempprt\n实际轨迹：ANAGRAM 1.568 秒 · source=lookup_core · verified=true · 词表 370,079 · 可执行部分核化率 1.0"},
  {id:"sudoku",steps:[
   ["user","用户端","解这道数独。（81 格，0 为空）"],
   ["model","调度大模型","核库还没有数独核。我提议一个：约束传播加回溯，计数到 2 判唯一。"],
   ["gate","验算门","提议过检：已知唯一解、多解标注、无解拒绝、盐测。登记为第 55 核 v1。"],
-  ["core","SUDOKU 核","沙箱里求解：MRV 候选集、传播、回溯。唯一解找到。"],
+  ["core","SUDOKU 核","沙箱里求解：MRV 候选集、传播、回溯。唯一解找到。实际跑 0.261 秒，source=lifecycle_core，core_version=1，verified=true。"],
   ["gate","验算门","给定数字全保留，27 个行列宫单元各为 1-9 全排列。放行。"],
-  ["core","SUDOKU 核","喂回无解变体：拒绝——不存在完整填法，不编造。"]],
-  final:"唯一解，逐格验过。无解输入拒绝。\n账本：提议 1 + 验算 1 + 核 1 + 调度 8 = 11 · 登记后核化率 1.0"},
+  ["core","SUDOKU 核","喂回无解变体，0.205 秒拒绝，原文：「域外拒绝: 无解: 约束下不存在完整填法,弃权不编造」error_kind=domain_reject。"]],
+  final:"唯一解，逐格验过。无解输入拒绝。\n实际轨迹：SUDOKU 0.261 秒 · unique=true · source=lifecycle_core v1 · verified=true · 拒绝 0.205 秒 · 登记后核化率 1.0"},
  {id:"matilda",steps:[
   ["user","用户端","16x16 网格，矩形瓷砖边在网格线上，每格至多盖一次，每行每列恰好一个空格。最少几块？"],
   ["model","调度大模型","证明题。上界是构造，下界是论证。我拆开：构造验算和算术派核，证明思路留给我。"],
-  ["core","TILE_VERIFY 核","21 块构造逐格验：盖 240 格、重叠 0、每行每列恰好一个空格。"],
+  ["core","TILE_VERIFY 核","21 块构造逐格验：盖 240 格、空格 16、重叠 0、每行每列恰好一个空格。实际跑 0.231 秒，valid=true，verified=true。"],
   ["core","CALC 核","下界里的计数步骤逐条复算。算术过，链和标记的想法是模型的。"],
   ["gate","验算门","构造有效。下界 21 靠模型证明，如实标注——没有核证明它。"]],
-  final:"答案：21 块。构造由核验算，下界证明由模型。\n账本：核 2 + 模型证明 1 · 核化率 0.67，如实不满"}]};
+  final:"答案：21 块。构造由核验算，下界证明由模型。\n实际轨迹：TILE_VERIFY 0.231 秒 verified=true · CALC 计数 verified · 核化率 2/7 \u2248 0.29（7 个子任务核完成过门 2 个），如实不满"}]};
 function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 const POOL=[["a",1],["d",1],["e",4],["i",2],["m",1],["n",1],["o",3],["p",4],["r",3],["s",2],["t",3]];
 const SUD_P="100007090030020008009600500005300900010080002600004000300000010040000007007000300";
