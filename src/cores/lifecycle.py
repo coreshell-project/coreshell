@@ -17,10 +17,12 @@
   expr   受限算术表达式(AST 白名单,只认数字字段与 +-*/%** 括号
          与 abs/min/max/round/sqrt)——无代码执行。
   python 提议方 Python 代码,永不在壳进程内 exec:每次调用/验算都进
-         bwrap 沙箱子进程(--unshare-all 无网络、只读 /usr 与 /lib、
-         /tmp tmpfs、home 不可见),加 rlimit(CPU/内存/文件大小)、
-         超时、输出上限、import 白名单(math/re/json/statistics)。
-         本机无 bwrap 时 python 形态明说不支持、拒绝登记,不假装隔离。
+         沙箱子进程:Linux 用 bwrap(--unshare-all 无网络、只读
+         /usr 与 /lib、/tmp tmpfs、home 不可见),macOS 用
+         sandbox-exec Seatbelt profile(deny default、无网络、只读
+         系统目录、只写临时目录、home 不可见;profile 按 macOS
+         文档写,未在真 Mac 实测),加 rlimit、超时、输出上限、
+         import 白名单。两者都无时 python 形态明说不支持。
   其它形态(任意二进制/联网服务/常驻进程)不支持,明说。
 
 登记:registry.json 写当前版条目,旧版存 lifecycle_store/versions/
@@ -44,6 +46,8 @@ import os
 import re
 import shutil
 import subprocess
+import platform
+import tempfile
 import sys
 import time
 
@@ -267,21 +271,68 @@ except Exception as e:
 '''
 
 
+def sandbox_backend():
+    """Linux=bwrap,macOS=sandbox-exec(Seatbelt),都无=None。"""
+    if platform.system() == "Darwin" and shutil.which("sandbox-exec"):
+        return "seatbelt"
+    if shutil.which("bwrap"):
+        return "bwrap"
+    return None
+
+
+def _seatbelt_profile(tmpdir):
+    """macOS Seatbelt(SBPL)profile:deny default、无网络、只读系统
+    目录、只写临时目录、home 不可见。按 macOS sandbox-exec 文档
+    语法写,未在真 Mac 实测。"""
+    exe = os.path.realpath(sys.executable)
+    home = os.path.expanduser("~")
+    return f"""(version 1)
+(deny default)
+(allow process-exec (literal "{exe}"))
+(allow process-fork)
+(allow sysctl-read)
+(allow mach-lookup)
+(allow file-read* (subpath "/usr") (subpath "/System")
+       (subpath "/Library") (subpath "/private/etc")
+       (subpath "/dev") (literal "{exe}"))
+(allow file-write* (subpath "{tmpdir}") (subpath "/private/tmp")
+       (subpath "/tmp") (literal "/dev/null"))
+(deny network*)
+(deny file-read* (subpath "{home}"))
+(allow file-read* (literal "{exe}"))
+"""
+
+
 def _run_python(code, task):
-    if not shutil.which("bwrap"):
-        raise RuntimeError("本机无 bwrap 沙箱,python 形态不支持,拒绝执行")
-    cmd = ["bwrap", "--unshare-all", "--die-with-parent",
-           "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
-           "--ro-bind", "/lib64", "/lib64", "--ro-bind", "/bin", "/bin",
-           "--tmpfs", "/tmp", "--dev", "/dev", "--chdir", "/tmp",
-           "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
-           sys.executable, "-I", "-c", _RUNNER]
+    backend = sandbox_backend()
+    if backend is None:
+        raise RuntimeError("本机无 bwrap/sandbox-exec 沙箱,python 形态不支持,拒绝执行")
+    tmpdir = None
+    env = None
+    cwd = None
+    if backend == "bwrap":
+        cmd = ["bwrap", "--unshare-all", "--die-with-parent",
+               "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib",
+               "--ro-bind", "/lib64", "/lib64", "--ro-bind", "/bin", "/bin",
+               "--tmpfs", "/tmp", "--dev", "/dev", "--chdir", "/tmp",
+               "--clearenv", "--setenv", "PATH", "/usr/bin:/bin",
+               sys.executable, "-I", "-c", _RUNNER]
+    else:
+        tmpdir = tempfile.mkdtemp(prefix="coreshell-sandbox-")
+        cwd = tmpdir
+        env = {"PATH": "/usr/bin:/bin", "HOME": tmpdir, "TMPDIR": tmpdir,
+               "LANG": "en_US.UTF-8"}
+        cmd = ["sandbox-exec", "-p", _seatbelt_profile(tmpdir),
+               sys.executable, "-I", "-c", _RUNNER]
     try:
         p = subprocess.run(
             cmd, input=json.dumps({"code": code, "task": task}),
-            capture_output=True, text=True, timeout=CALL_TIMEOUT_S)
+            capture_output=True, text=True, timeout=CALL_TIMEOUT_S,
+            env=env, cwd=cwd)
     except subprocess.TimeoutExpired:
         raise RuntimeError(f"沙箱执行超时 >{CALL_TIMEOUT_S}s,已杀")
+    if tmpdir:
+        shutil.rmtree(tmpdir, ignore_errors=True)
     if len(p.stdout.encode()) > MAX_OUTPUT_BYTES:
         raise RuntimeError("沙箱输出超上限,拒绝")
     lines = [ln for ln in p.stdout.strip().splitlines() if ln.strip()]
@@ -358,8 +409,9 @@ def verify(proposal_id, caller=None):
         f"{op} 与已登记静态核撞名" if op in static_ids else "")
     impl = m["impl"]
     if impl["kind"] == "python":
-        chk("sandbox_available", bool(shutil.which("bwrap")),
-            "无 bwrap,python 形态不支持" if not shutil.which("bwrap") else "")
+        chk("sandbox_available", sandbox_backend() is not None,
+            "无 bwrap/sandbox-exec,python 形态不支持"
+            if sandbox_backend() is None else sandbox_backend())
         banned = [t for t in ("socket", "subprocess", "os.", "sys.",
                               "open(", "__import__", "eval(", "exec(")
                   if t in impl["code"]]
