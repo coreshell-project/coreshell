@@ -176,7 +176,7 @@ REGISTRY = {
     "THEOREM": dict(tier="定理公式·查表代码核(Mathlib目录对照)",
                     config="cores/theorem_core.py:theorem",
                     weights=None, seeds=(),
-                    domain="theorem=定理名(25条:勾股/余弦/正弦/海伦/求根/等差等比/二项式/排列/贝祖/中国剩余/费马小/欧拉函数/均值不等式/三角不等式/距离/圆球圆锥圆柱/贝叶斯/复利/换底/柯西/勾股三元组)或list查目录;参数按定理",
+                    domain="theorem=定理名(61条:数学25/物理8/化学6/经济金融6/统计6/计算机6/生物4)或list查目录;参数按定理",
                     reliable="前提校验不满足拒绝不硬套;结论独立复算验算门;定理目录对照Mathlib(Apache-2.0),实现自写不复制源码;库外定理拒绝;无基因组对照",
                     wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",

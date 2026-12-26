@@ -2413,12 +2413,12 @@
   {
    "id": "THEOREM",
    "type": "code_lookup",
-   "tier": "定理公式·查表代码核(Mathlib目录对照)",
+   "tier": "定理公式·查表代码核(数学25+物理8+化学6+经济金融6+统计6+计算机6+生物4=61条)",
    "config": "cores/theorem_core.py:theorem",
    "weights": null,
    "seeds": [],
-   "domain": "theorem=定理名(25条)或list查目录;参数按定理(勾股a/b,中国剩余remainders/moduli等)",
-   "reliable": "前提校验不满足拒绝;结论复算验算门;目录对照Mathlib(Apache-2.0)实现自写;库外拒绝",
+   "domain": "theorem=定理名(61条:数学25/物理8/化学6/经济金融6/统计6/计算机6/生物4)或list查目录;参数按定理",
+   "reliable": "前提校验不满足拒绝;结论复算验算门;数学目录对照Mathlib(Apache-2.0),其他领域古典公式事实,实现自写;库外拒绝",
    "interface": {
     "input": "theorem: 定理名或list; 其余参数按定理",
     "output": "result/formula/premises_checked/verified/theorem_source",
@@ -2431,11 +2431,11 @@
      "b": 4
     }
    },
-   "verifier": "cores/check_theorem_core.py 27/27(15正例+11前提拒绝+目录);中枢逐例验算",
+   "verifier": "cores/check_theorem_core.py 50/50;中枢逐例验算",
    "credit": "查表代码核(定理库)/非基因组",
    "default_route": true,
    "genome_counterpart": null,
-   "version": 1,
+   "version": 2,
    "enabled": true,
    "dependencies": [
     "cores/theorem_core.py"
@@ -2444,7 +2444,7 @@
    "role": "exact",
    "side_effect": "none",
    "domain_dose": {
-    "in_domain": "25条登记定理,前提满足",
+    "in_domain": "61条登记定理/公式(7领域),前提满足",
     "edge": "判别式<0弃权无实根",
     "out_of_domain": "库外定理/前提不满足拒绝不硬套"
    }
