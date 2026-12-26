@@ -106,6 +106,7 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 - **登记权在壳的验算门**：verify 自动跑 manifest 完整性、撞名检查、域内用例、域外拒绝、盐测（扰动输入不许原样吐期望值）、副作用行为一致、性能上限，报告结构化落盘，失败明说哪条不过。verify 没全过不登记，模型不能绕过验算门直接改核库。exact 核须证明性用例，近似核只报可靠性数字、不承诺满分。
 - **停用权在用户**（owner）：deprecate 只停用不抹除，schema 不再导出，调用明确拒绝并指明已停用版本，旧版本与历史事件保留。
 - **改核升版本**：同一 op 新实现登记为新版本，旧版本保留可 rollback；trust 后验按 (op, route, version) 隔离，旧版证据不冒充新版。事件流记 lifecycle 事件（propose/verify/register/deprecate/rollback，带 caller、版本、提议哈希）。
+- **任务级版本钉住**：任务图与 code mode 开始时快照所涉核版本（version_snapshot，生命周期核记 version/enabled/safety_epoch，静态核记 registry version/enabled），整条任务钉住快照版，中途 register 新版不影响在跑任务，新任务才用新版；单次调用解析当前版。安全例外：deprecate 与 rollback 是 owner 的止损动作，立即生效（递增 safety_epoch），钉住任务后续调用按当前状态走——停用明确拒绝不许借钉版绕过，回滚用回滚版并标 safety_override。任务结果、节点工件与事件流带 version_snapshot、实际 core_version 与 pinned 标记；checkpoint 带快照，续跑不换版。快照只由壳生成，调用方自带快照/pin 拒绝，防伪造旧版调用。
 - **副作用分级登记**：none/read 的核 verify 过后可自动登记；reversible_write 须 owner 批准或 grants 点名；irreversible_write/physical 必须 owner 显式批准，不自动。
 - **实现形态与安全边界**：声明式查表（table）与受限算术表达式（expr）无代码执行；Python 实现永不在壳进程内执行，每次验算与调用都进沙箱子进程（无网络、文件系统只读、临时目录、资源与超时上限、import 白名单），无沙箱环境明说不支持。任意二进制、联网服务、常驻进程形态不支持，不假装。外部 MCP 面不暴露生命周期，只读声明加调用核；增删改走原生协议（core_propose/core_verify/core_register/core_deprecate/core_rollback/core_list_versions）或 CLI，过同一权限门。
 
