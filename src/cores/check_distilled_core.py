@@ -16,9 +16,6 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "distilled_weights.json")):
-    print("SKIP distilled check: trained weights not in open edition; run train_distilled_core.py to regenerate")
-    sys.exit(0)
 import distilled_cores as dc
 from train_distilled_core import rule
 

@@ -21,7 +21,7 @@
 
 ## 参考实现
 
-框架代码已在 [`src/`](src/) 开源：壳、路由器、验算门、事件流、profile、权限、生命周期、原生协议、MCP server/导入、HTTP/WebSocket 绑定、任务图、code mode、schema 导出、brief、trust 后验、domain dose、coreness，外加代码/查表/编译核与生命周期登记的 SUDOKU、TILE_VERIFY 核。训练权重（进化基因组、蒸馏学生）**不包含**；这些核照常登记，开源版里干净拒绝，默认路由走代码核。ANAGRAM 词表是第三方公共领域数据（dwyl/english-words，Unlicense，见 `src/cores/anagram_words.LICENSE.txt`）。
+框架代码已在 [`src/`](src/) 开源：壳、路由器、验算门、事件流、profile、权限、生命周期、原生协议、MCP server/导入、HTTP/WebSocket 绑定、任务图、code mode、schema 导出、brief、trust 后验、domain dose、coreness，外加代码/查表/编译核与生命周期登记的 SUDOKU、TILE_VERIFY 核。训练权重（进化基因组、蒸馏学生）与基因组接线**已包含**，基因组对照调用本地可跑，默认路由仍走代码核。ANAGRAM 词表是第三方公共领域数据（dwyl/english-words，Unlicense，见 `src/cores/anagram_words.LICENSE.txt`）。
 
 运行（Python 3，需 numpy；bubblewrap `bwrap` 可选，沙箱 Python 生命周期核用，没有则该形态明说不支持）：
 

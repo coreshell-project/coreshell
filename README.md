@@ -25,7 +25,7 @@ Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft. Chinese version: [PROTOCO
 
 ## Reference implementation
 
-Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) are **not** included; those cores are registered but refuse cleanly in the open edition, and default routing uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
+Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) and the genome wiring **are** included, so genome comparison calls run locally; default routing still uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
 
 Run it (Python 3, numpy required; bubblewrap `bwrap` optional for sandboxed Python lifecycle cores — without it that form is declared unsupported):
 

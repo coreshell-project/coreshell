@@ -13,9 +13,6 @@ for c in d["cores"]:
         bad.append((c["id"], "占位接口")); continue
     r = ab_hub.call(dict(i["example_task"]))
     if not r.get("ok"):
-        # open edition: evolved weights not included, clean refusal is expected
-        if c.get("provenance") in ("evolved","distilled") and "未包含在开源版" in str(r.get("error", "")):
-            print("SKIP trained (weights not in open edition)", c["id"]); continue
         bad.append((c["id"], r.get("error", r)))
 print(f"{len(d['cores'])-len(bad)}/{len(d['cores'])} 接口 example 真调用 ok")
 for b in bad: print("BAD", b)

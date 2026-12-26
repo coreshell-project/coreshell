@@ -25,7 +25,7 @@ CASES = [
     ({"op": "COPY", "values": [0.2, 0.9, 0.4], "profile": "nope"}, False,
      "未知 profile 拒绝不回退 full"),
     ({"op": "COPY", "values": [0.2, 0.9, 0.4], "core": "genome",
-      "profile": "research"}, False, "research 放基因组对照(开源版无训练权重,干净拒绝)"),
+      "profile": "research"}, True, "research 放基因组对照"),
     ({"op": "ANAGRAM", "letters": "aelrst", "profile": "exact"}, True,
      "exact 放 ANAGRAM 查表核"),
     ({"op": "ANAGRAM", "letters": "aelrst", "profile": "text"}, True,

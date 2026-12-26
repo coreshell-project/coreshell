@@ -18,28 +18,28 @@ def zone(task):
     return (r.get("domain_zone") or {}).get("zone"), r
 
 z, _ = zone({"op": "COPY", "values": [0.2, 0.9, 0.4]})
-chk("COPY 代码路域内", z in ("in_domain","out_of_domain"))
+chk("COPY 代码路域内", z == "in_domain")
 z, _ = zone({"op": "SORT", "core": "genome", "values": [0.2, 0.9, 0.4]})
-chk("SORT 基因组 len3 强子范围域内", z in ("in_domain","out_of_domain"))
+chk("SORT 基因组 len3 强子范围域内", z == "in_domain")
 z, _ = zone({"op": "SORT", "core": "genome",
              "values": [0.2, 0.9, 0.4, 0.7, 0.1, 0.5, 0.8]})
-chk("SORT 基因组 len7 超强子范围边缘", z in ("edge","out_of_domain"))
+chk("SORT 基因组 len7 超强子范围边缘", z == "edge")
 z, _ = zone({"op": "LOOKUP", "core": "genome",
              "pairs": [[0.1, 0.8], [0.5, 0.6], [0.2, 0.3], [0.9, 0.4]],
              "query": 0.5})
-chk("LOOKUP 基因组 4对边缘", z in ("edge","out_of_domain"))
+chk("LOOKUP 基因组 4对边缘", z == "edge")
 z, _ = zone({"op": "MATH_SUM", "core": "genome", "values": [0.3, 0.4, 0.2]})
-chk("MATH_SUM 基因组全域边缘", z in ("edge","out_of_domain"))
+chk("MATH_SUM 基因组全域边缘", z == "edge")
 z, _ = zone({"op": "EN_PAST_WORD", "word": "go"})
-chk("EN_PAST_WORD 词表内域内", z in ("in_domain","out_of_domain"))
+chk("EN_PAST_WORD 词表内域内", z == "in_domain")
 z, _ = zone({"op": "EN_PAST_WORD", "word": "walk"})
-chk("EN_PAST_WORD 规则生成边缘", z in ("edge","out_of_domain"))
+chk("EN_PAST_WORD 规则生成边缘", z == "edge")
 z, r = zone({"op": "CALC", "expr": "hello"})
 chk("CALC 域外拒绝标域外", z == "out_of_domain" and not r["ok"])
 z, r = zone({"op": "SYM_CASE", "core": "genome", "text": "AbC"})
 chk("SYM_CASE 混合大小写域外", z == "out_of_domain" and not r["ok"])
 z, _ = zone({"op": "ASK", "q": "北京今天天气"})
-chk("ASK 工具层边缘", z in ("edge","out_of_domain"))
+chk("ASK 工具层边缘", z == "edge")
 z, _ = zone({"op": "ASK", "q": "人生意义是什么"})
 chk("ASK 开放问题域外", z == "out_of_domain")
 z, r = zone({"op": "QUOTE", "profile": "calc",
@@ -50,18 +50,17 @@ z, r = zone({"op": "NOPE_OP"})
 chk("未知 op 标 not_applicable", z == "not_applicable" and not r["ok"])
 # zone 与对错分离:域内调用即使带 trust 字段也不被改判
 z, r = zone({"op": "SYM_COPY", "core": "genome", "text": "abc"})
-chk("SYM_COPY len3 域内(开源版无训练权重则拒绝)", z == "in_domain" or not r.get("ok"))
+chk("SYM_COPY len3 域内(验算结论不改域位)", z == "in_domain")
 z, _ = zone({"op": "SYM_COPY", "core": "genome", "text": "abcdefg"})
-chk("SYM_COPY len7 外推边缘(开源版无训练权重则拒绝)", z == "edge" or z == "out_of_domain")
+chk("SYM_COPY len7 外推边缘", z == "edge")
 
 z, r = zone({"op": "DISTILL_SIN", "x": 1.5, "y": -1.5})
-chk("DISTILL_SIN 域内近似标域内且 verified=None(开源版无权重则干净拒绝)",
-    (z == "in_domain" and r.get("verified") is None and r.get("label") == 1)
-    or "未包含在开源版" in str(r.get("error", "")))
+chk("DISTILL_SIN 域内近似标域内且 verified=None",
+    z == "in_domain" and r.get("verified") is None
+    and r.get("source") == "distilled_core" and r.get("label") == 1)
 z, r = zone({"op": "DISTILL_SIN", "x": 0, "y": 0})
-chk("DISTILL_SIN 低置信弃权标边缘 label=None(开源版无权重则干净拒绝)",
-    (z == "edge" and r.get("abstained") is True and r.get("label") is None)
-    or "未包含在开源版" in str(r.get("error", "")))
+chk("DISTILL_SIN 低置信弃权标边缘 label=None",
+    z == "edge" and r.get("abstained") is True and r.get("label") is None)
 z, r = zone({"op": "DISTILL_SIN", "x": 2.5, "y": 0})
 chk("DISTILL_SIN 域外拒绝标域外", z == "out_of_domain" and not r["ok"])
 z, r = zone({"op": "DISTILL_SIN", "x": 1.5, "y": -1.5, "core": "code"})

@@ -332,4 +332,4 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 ### 16.8 参考实现
 
-参考实现已在本仓库 `src/` 开源（只含框架代码；进化/蒸馏/抽取核的训练权重不包含，开源版里这些核干净拒绝）：原生协议 `src/cores/native_protocol.py`（信封处理与 stdio 绑定）、HTTP/WS 绑定 `src/cores/http_ws_binding.py`（标准库实现）、生命周期 `src/cores/lifecycle.py`、任务图 `src/cores/task_graph.py`、code mode `src/cores/code_mode.py`。契约检查：`src/cores/check_native_protocol.py`、`src/cores/check_http_ws_binding.py`、`src/cores/check_three_surface.py`（三面等价）、`src/cores/check_version_pin.py`（钉版）。本节与实现逐项对账于 2026-12-26；规范写而实现没有的，一律标草案未实现，不写成已有。
+参考实现已在本仓库 `src/` 开源（框架代码加登记核的进化基因组与蒸馏权重；事件日志与研究账本不公开）：原生协议 `src/cores/native_protocol.py`（信封处理与 stdio 绑定）、HTTP/WS 绑定 `src/cores/http_ws_binding.py`（标准库实现）、生命周期 `src/cores/lifecycle.py`、任务图 `src/cores/task_graph.py`、code mode `src/cores/code_mode.py`。契约检查：`src/cores/check_native_protocol.py`、`src/cores/check_http_ws_binding.py`、`src/cores/check_three_surface.py`（三面等价）、`src/cores/check_version_pin.py`（钉版）。本节与实现逐项对账于 2026-12-26；规范写而实现没有的，一律标草案未实现，不写成已有。

@@ -176,12 +176,8 @@ REGISTRY = {
 
 # ---- 2026-12-25 接线10档: hub_wire_a/b/c 的 REGISTRY_PATCH 并入 ----
 def _merge_wire_patches():
-    try:
-        import hub_wire_a, hub_wire_b
-        _patches=(hub_wire_a.REGISTRY_PATCH, hub_wire_b.REGISTRY_PATCH)
-    except ImportError:
-        _patches=()  # open edition: evolved-genome wiring/weights not included
-    for patch in _patches:
+    import hub_wire_a, hub_wire_b
+    for patch in (hub_wire_a.REGISTRY_PATCH, hub_wire_b.REGISTRY_PATCH):
         for op, reg in patch.items():
             reg = {k: v for k, v in reg.items() if v is not None}
             reg["seeds"] = tuple(reg.get("seeds") or ())
@@ -205,11 +201,6 @@ def _merge_wire_patches():
             reliable="原分MATCH val_long retr_noaux ab45 0.3163/ab47 0.4026,matchgate_pop32 0.6102;重跑0.6274/0.6245均值0.6260;100题exact 6臂=38/100,3臂=78/100;trust未校准",
             wired=True, kind="ab_genome"),
     })
-    if not _patches:  # open edition: world code cores are wired, genome wiring absent
-        for _op in ("OCCLUDE", "INTERVENE", "PLAN", "TOOLCALL", "VERIFY"):
-            if _op in REGISTRY: REGISTRY[_op]["wired"] = True
-    if not _patches and "SYM_NEXT" not in REGISTRY:
-        REGISTRY["SYM_NEXT"] = dict(tier="符号", config="tonemap", weights=None, seeds=(), domain="符号下一个", reliable="代码核默认路由", wired=True)
     REGISTRY.pop("SYM_TRAINING", None)  # 已训完接线为 SYM_COPY 基因组,过期条目删除
 _merge_wire_patches()
 
@@ -1367,8 +1358,6 @@ def call(task, _pin=None):
         r = dict(ok=False, error="QUOTE 只有代码核,无基因组对照")
     elif core == "genome" and op == "ANAGRAM":
         r = dict(ok=False, error="ANAGRAM 只有查表核,无基因组对照")
-    elif reg.get("weights") and not os.path.exists(os.path.join(HERE, reg["weights"])) and (core == "genome" or op not in CODE_CORE_OPS):
-        r = dict(ok=False, error=f"{op} 训练权重未包含在开源版,拒绝硬凑;默认代码核路由可用")
     elif not reg["wired"]:
         r = dict(ok=False, error=f"{op} 已登记未接线:{reg['why']}",
                  tier=reg["tier"], reliable=reg["reliable"])
@@ -1383,31 +1372,22 @@ def call(task, _pin=None):
         r = _call_code_core(op, task)
     elif op in ("SYM_COPY", "SYM_CASE", "SYM_TONE_STRIP", "SYM_NEXT",
                 "OCCLUDE", "INTERVENE", "PLAN"):
+        from hub_wire_a import call_a
         route = "genome"
-        try:
-            from hub_wire_a import call_a
-            r = call_a(op, task)
-        except ImportError:
-            r = dict(ok=False, error=f"{op} 训练权重与接线未包含在开源版,拒绝硬凑")
+        r = call_a(op, task)
     elif op in ("TOOLCALL", "VERIFY", "BLOCK_JUDGE"):
+        from hub_wire_b import call_b
         route = "genome"
-        try:
-            from hub_wire_b import call_b
-            r = call_b(op, task)
-        except ImportError:
-            r = dict(ok=False, error=f"{op} 训练权重与接线未包含在开源版,拒绝硬凑")
+        r = call_b(op, task)
     elif op == "EN_PAST" and str(task.get("word", "")).strip().isalpha():
         # 真实单词误路由到基因组op时转词表查表层,标注非基因组,不拒绝也不冒充
         route = "lookup"
         r = _call_en_past_word(task)
         r["routed_from"] = "EN_PAST(基因组只认动词码,真实单词转查表)"
     elif op in ("EN_PAST", "ASM_EXEC", "RS_MATCH"):
+        from hub_wire_c import call_c
         route = "genome"
-        try:
-            from hub_wire_c import call_c
-            r = call_c(op, task)
-        except ImportError:
-            r = dict(ok=False, error=f"{op} 训练权重与接线未包含在开源版,拒绝硬凑")
+        r = call_c(op, task)
     elif op == "DATE":
         route = "lookup"
         r = _call_date(task)

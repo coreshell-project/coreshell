@@ -17,7 +17,7 @@
    "type": "genome",
    "tier": "序列⑥检索基线",
    "config": "copy_slot",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights70_winner.npz",
    "seeds": [
     128,
     129
@@ -44,7 +44,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights70_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -60,7 +60,7 @@
    "type": "genome",
    "tier": "序列⑥检索基线",
    "config": "copy_slot",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights70_winner.npz",
    "seeds": [
     128,
     129
@@ -87,7 +87,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights70_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -103,7 +103,7 @@
    "type": "genome",
    "tier": "序列⑥检索qsharp待复核",
    "config": "content_qsharp",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights70_winner.npz",
    "seeds": [
     128,
     129
@@ -136,7 +136,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights70_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -152,7 +152,7 @@
    "type": "genome",
    "tier": "数学②parity_cumprod",
    "config": "parity_cumprod",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights62_winner.npz",
    "seeds": [
     112,
     113
@@ -179,7 +179,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights62_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -195,7 +195,7 @@
    "type": "genome",
    "tier": "数学②parity_cumprod",
    "config": "parity_cumprod",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights62_winner.npz",
    "seeds": [
     112,
     113
@@ -222,7 +222,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights62_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -238,7 +238,7 @@
    "type": "genome",
    "tier": "数学②parity_cumprod",
    "config": "parity_cumprod",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights62_winner.npz",
    "seeds": [
     112,
     113
@@ -266,7 +266,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights62_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -282,7 +282,7 @@
    "type": "genome",
    "tier": "世界④slot_walk",
    "config": "slot_walk_pop32_g800",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights68_winner.npz",
    "seeds": [
     124,
     125
@@ -311,7 +311,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights68_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -327,7 +327,7 @@
    "type": "genome",
    "tier": "世界④slot_walk",
    "config": "slot_walk_pop32_g800",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights68_winner.npz",
    "seeds": [
     124,
     125
@@ -355,7 +355,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights68_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -371,7 +371,7 @@
    "type": "genome",
    "tier": "世界④slot_walk",
    "config": "slot_walk_pop32_g800",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights68_winner.npz",
    "seeds": [
     124,
     125
@@ -400,7 +400,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights68_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -416,7 +416,7 @@
    "type": "genome",
    "tier": "技能",
    "config": "skill_fresh",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights61_winner.npz",
    "seeds": [
     110,
     111
@@ -450,7 +450,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights61_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -466,7 +466,7 @@
    "type": "genome",
    "tier": "技能",
    "config": "skill_fresh",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights61_winner.npz",
    "seeds": [
     110,
     111
@@ -494,7 +494,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights61_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -510,7 +510,7 @@
    "type": "genome",
    "tier": "中文量词semfeat(ab80)",
    "config": "retr_semfeat",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights81_winner.npz",
    "seeds": [
     152,
     153
@@ -533,7 +533,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights81_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -549,7 +549,7 @@
    "type": "genome",
    "tier": "英语过去式phonfeat(ab75/76现行,ab95重跑)",
    "config": "phonfeat",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights95_winner.npz",
    "seeds": [
     300,
     301
@@ -576,7 +576,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights95_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -592,7 +592,7 @@
    "type": "genome",
    "tier": "汇编执行预测retr_qtemp(ab40,ab96重跑)",
    "config": "retr_qtemp",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights96_winner.npz",
    "seeds": [
     302,
     303
@@ -628,7 +628,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights96_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -644,7 +644,7 @@
    "type": "genome",
    "tier": "Rust匹配首命中matchgate_pop32(ab47现行,ab97重跑)",
    "config": "retr_matchgate_pop32",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights97_winner.npz",
    "seeds": [
     304,
     305
@@ -675,7 +675,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights97_winner.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -691,7 +691,7 @@
    "type": "genome",
    "tier": "判块webxtract",
    "config": "causal_base_pop32_g200",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "weights28_best.npz",
    "seeds": [
     46,
     47
@@ -735,7 +735,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "weights28_best.npz"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -819,7 +819,7 @@
    "type": "genome",
    "tier": "基础符号档tonemap(ab90基线)",
    "config": "tonemap",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "genomes91_tonemap{178,179,180,181}.jsonl",
    "seeds": [
     178,
     179,
@@ -844,7 +844,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "genomes91_tonemap{178,179,180,181}.jsonl"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -860,7 +860,7 @@
    "type": "genome",
    "tier": "基础符号档tonemap(ab90基线)",
    "config": "tonemap",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "genomes91_tonemap{178,179,180,181}.jsonl",
    "seeds": [
     178,
     179,
@@ -885,7 +885,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "genomes91_tonemap{178,179,180,181}.jsonl"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -901,7 +901,7 @@
    "type": "genome",
    "tier": "基础符号档tonemap(ab90基线)",
    "config": "tonemap",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "genomes91_tonemap{178,179,180,181}.jsonl",
    "seeds": [
     178,
     179,
@@ -926,7 +926,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "genomes91_tonemap{178,179,180,181}.jsonl"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -1284,7 +1284,7 @@
    "type": "genome",
    "tier": "基础符号档tonemap(ab90基线)",
    "config": "tonemap",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "genomes91_tonemap{178,179,180,181}.jsonl",
    "seeds": [
     178,
     179,
@@ -1309,7 +1309,7 @@
    "version": 1,
    "enabled": true,
    "dependencies": [
-    "not-included: trained weights are not part of the open edition"
+    "genomes91_tonemap{178,179,180,181}.jsonl"
    ],
    "provenance": "evolved",
    "role": "exact",
@@ -2159,7 +2159,7 @@
    "type": "distilled",
    "tier": "合成正弦规则分类蒸馏核（学生MLP h=8，只学教师软输出，未见硬标签）",
    "config": "cores/distilled_cores.py",
-   "weights": "not-included: trained weights are not part of the open edition",
+   "weights": "cores/distilled_weights.json",
    "seeds": [
     20261226
    ],
@@ -2184,7 +2184,7 @@
    "enabled": true,
    "dependencies": [
     "cores/distilled_cores.py",
-    "not-included: trained weights are not part of the open edition"
+    "cores/distilled_weights.json"
    ],
    "provenance": "distilled",
    "role": "approximate",
