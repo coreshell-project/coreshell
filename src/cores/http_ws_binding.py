@@ -74,7 +74,10 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
 
     def _authed(self):
         token = self.server.coreshell_token
@@ -148,7 +151,20 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send_json(400, _envelope_error(
                 "protocol_bad_request", "Content-Length 不是整数"))
         if n > MAX_BODY:
+            # 先把已声明的 body 读完(封顶 8MB,防超大声明拖住连接)
+            # 再回 413:直接关连接会让还在发送的客户端吃 BrokenPipe,
+            # 响应也读不到。超封顶的剩余部分放弃,回完即关。
             self.close_connection = True
+            remaining = min(n, 8 * MAX_BODY)
+            try:
+                self.connection.settimeout(2)
+                while remaining > 0:
+                    chunk = self.rfile.read(min(65536, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except (ConnectionError, BrokenPipeError, OSError):
+                pass
             return self._send_json(413, _envelope_error(
                 "protocol_bad_request", f"body 超 {MAX_BODY} 字节上限"))
         raw = self.rfile.read(n)

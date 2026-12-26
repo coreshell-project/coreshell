@@ -248,7 +248,10 @@ def _run_table(impl, task):
 _RUNNER = r'''
 import json, sys, resource
 resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
-resource.setrlimit(resource.RLIMIT_AS, (256*1024*1024, 256*1024*1024))
+try:
+    resource.setrlimit(resource.RLIMIT_AS, (256*1024*1024, 256*1024*1024))
+except (ValueError, OSError):
+    pass  # macOS 拒绝 RLIMIT_AS(真机 macOS 26.5 实测):回退模式无地址空间上限,其余 rlimit/audit 照旧
 resource.setrlimit(resource.RLIMIT_FSIZE, (1024*1024, 1024*1024))
 resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
 ALLOWED = {"math", "re", "json", "statistics", "collections", "itertools"}
