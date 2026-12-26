@@ -30,7 +30,7 @@
 
 ## 2. 核登记格式
 
-每个核一条登记，字段如下。参考实现 registry.json 现有 55 核按此格式登记。
+每个核一条登记，字段如下。参考实现 registry.json 现有 56 核按此格式登记。
 
 - `id`：核名，全库唯一，如 COPY、CALC、QUOTE。
 - `provenance`：来源，六类之一（code / lookup / compiled / trained / evolved / distilled）。
@@ -119,13 +119,13 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 参考实现随协议演进，现状如实标注，不把计划写成已完成：
 
-- 核库 55 核：进化核 20、代码/查表核 32、编译核 1（BINADD 二进制加法进位，手写权重、source=compiled_core、core=code/genome 拒绝、exact/calc 放行）、蒸馏核 1（DISTILL_SIN 合成正弦规则分类，学生 MLP 只学教师软输出，近似核 verified=None、低置信弃权、不进 exact/calc）、路由器 1。接口逐核登记，校验 55/55。
+- 核库 56 核：进化核 20、代码/查表核 33、编译核 1（BINADD 二进制加法进位，手写权重、source=compiled_core、core=code/genome 拒绝、exact/calc 放行）、蒸馏核 1（DISTILL_SIN 合成正弦规则分类，学生 MLP 只学教师软输出，近似核 verified=None、低置信弃权、不进 exact/calc）、路由器 1。接口逐核登记，校验 56/56。
 - 事件流 schema v1 已落地，coreness 可算；历史日志无 route 标注，不补造。
 - 壳六件齐：registry 装卸版本依赖字段、路由器、验算门、事件日志、五档 profile 核组合、副作用分级权限边界。code mode 编排已落地：一段程序最多 32 步多核调用，后步引用前步结果，profile 与权限只从程序层向下传播。
 - 可靠性后验已落地：每 (op, route, version) 一条 Beta 后验（版本隔离，旧版证据不冒充新版），事件流验算结果记成功/失败，域外/profile/权限拒绝不记失败；证据不足（n<8）不给路由建议，保证层代码/查表核不被经验后验降级。每核登记适用域剂量三档（域内/边缘/域外），每次调用结果与事件流带 domain_zone；改核/改路由前有只读 brief 入口汇总登记、事件分布、后验与账本条目。自检：trust 13/13、适用域剂量 16/16、brief 14/14，旧自检全回归不破。
-- 多模型接入第一件已落地：registry 自动生成 generic/OpenAI/Anthropic/Gemini 四种 function calling 工具声明（55 登记去重 37 工具，profile 过滤同口径），换调度模型只换声明格式，核库不动。适配层契约测试双跑已落地：cores/adapter_stdio.py 最小 stdio 适配（JSON Lines，task/program 两类请求，只转发不路由不验算，caller 原样转发不背书，畸形行回 adapter_bad_request 不崩），check_adapter_contract.py 同一套 18 例（代码核/基因组/查表/ASK 答拒/未知 op/profile 放拒/权限 viewer 拒 owner 放/code mode 链式与传播与步内提权）在原生壳与适配层子进程各跑一遍逐项一致（只剔 trust_belief 事件计数），加畸形行 2 例共 20/20。口径如实：验的是自有 stdio 适配面，dsh/Claude Code 等真实宿主尚未接入，接入时复用同一套契约用例对宿主适配层再双跑。
-- MCP server 适配已落地（协议第 15 节向外一侧）：stdio JSON-RPC，initialize/ping/tools/list/tools/call，声明与 schema 同源生成 37 工具，调用进中枢，验算门、拒绝语义、功劳标注随调用走；身份只由启动参数定，arguments 提权与未声明参数偷渡在协议层拦截。验通的是自有 stdio 面，真实 MCP 客户端未实连。向内一侧已落地（cores/mcp_import.py）：外部 MCP server 的 tools/list 声明登记为工具层核（op=MCP_<server>_<tool>，与 registry 撞名拒），副作用等级须导入映射或 server annotations 声明、无声明拒导入，调用前过权限门、参数按 inputSchema 校验、身份参数声明拒登记；返回过验算包装才 verified=true，没给包装 verified=None 标 unverified_external，任务图 kind="tool" 节点 coreness 单记 tool_nodes 不冒充核。自检 check_mcp_import.py 23/23（回环自家 mcp_server，真实第三方 server 未实连）。
-- 编译核首实例已登记接线：二进制加法进位核，权重手写未经训练，一步转移穷举与 4096 位进位链验证，调用带大整数验算门，功劳标编译核。核库现 55 核（代码 26、进化 20、查表 7、编译 1、蒸馏 1），工具声明 37 个；查表核新增 ANAGRAM 英文拼词全量搜索（dwyl/english-words 词表 370079 词，Unlicense，对登记词表 exact，词表外不承诺）。蒸馏核首实例已登记接线（DISTILL_SIN，教师是合成规则大 MLP 不是大模型，真大模型教师等真实宿主/适配器选定后同管线换软输出）；训练核仍无实例。
+- 多模型接入第一件已落地：registry 自动生成 generic/OpenAI/Anthropic/Gemini 四种 function calling 工具声明（56 登记去重 38 工具，profile 过滤同口径），换调度模型只换声明格式，核库不动。适配层契约测试双跑已落地：cores/adapter_stdio.py 最小 stdio 适配（JSON Lines，task/program 两类请求，只转发不路由不验算，caller 原样转发不背书，畸形行回 adapter_bad_request 不崩），check_adapter_contract.py 同一套 18 例（代码核/基因组/查表/ASK 答拒/未知 op/profile 放拒/权限 viewer 拒 owner 放/code mode 链式与传播与步内提权）在原生壳与适配层子进程各跑一遍逐项一致（只剔 trust_belief 事件计数），加畸形行 2 例共 20/20。口径如实：验的是自有 stdio 适配面，dsh/Claude Code 等真实宿主尚未接入，接入时复用同一套契约用例对宿主适配层再双跑。
+- MCP server 适配已落地（协议第 15 节向外一侧）：stdio JSON-RPC，initialize/ping/tools/list/tools/call，声明与 schema 同源生成 38 工具，调用进中枢，验算门、拒绝语义、功劳标注随调用走；身份只由启动参数定，arguments 提权与未声明参数偷渡在协议层拦截。验通的是自有 stdio 面，真实 MCP 客户端未实连。向内一侧已落地（cores/mcp_import.py）：外部 MCP server 的 tools/list 声明登记为工具层核（op=MCP_<server>_<tool>，与 registry 撞名拒），副作用等级须导入映射或 server annotations 声明、无声明拒导入，调用前过权限门、参数按 inputSchema 校验、身份参数声明拒登记；返回过验算包装才 verified=true，没给包装 verified=None 标 unverified_external，任务图 kind="tool" 节点 coreness 单记 tool_nodes 不冒充核。自检 check_mcp_import.py 23/23（回环自家 mcp_server，真实第三方 server 未实连）。
+- 编译核首实例已登记接线：二进制加法进位核，权重手写未经训练，一步转移穷举与 4096 位进位链验证，调用带大整数验算门，功劳标编译核。核库现 56 核（代码 27、进化 20、查表 7、编译 1、蒸馏 1），工具声明 38 个；查表核新增 ANAGRAM 英文拼词全量搜索（dwyl/english-words 词表 370079 词，Unlicense，对登记词表 exact，词表外不承诺）。蒸馏核首实例已登记接线（DISTILL_SIN，教师是合成规则大 MLP 不是大模型，真大模型教师等真实宿主/适配器选定后同管线换软输出）；训练核仍无实例。
 
 - 核生命周期接口已落地（第 9 节，2026-12-26）：cores/lifecycle.py 四步 propose/verify/register/deprecate 加 rollback/list-versions，CLI 与原生协议 core_* 消息同口径，MCP 不暴露。实现形态 table/expr 声明式与 python 沙箱子进程（bwrap 无网络/只读文件系统/资源超时上限/import 白名单，无 bwrap 明说不支持）；viewer 提议、payload 自报提权、撞名、写死答案、写文件/联网/死循环实现、physical 无 owner 批准均实测被拦。自检 check_lifecycle.py 48/48（隔离临时 registry/store，全回归不破。trust 后验已按 (op, route, version) 隔离。首个经生命周期接口登记进生产核库的核是 SUDOKU（2026-12-26，operator 提议、verify 用例/拒绝/盐测全过、none 副作用自动登记 v1，MRV 约束传播加回溯，唯一性计数至 2，无解拒绝；核库 54→55 核、工具 36→37）。
 
