@@ -23,17 +23,18 @@ A core is an interface role, not a provenance. Anything registered in the librar
 | Trained core `trained` | Small model trained by gradient descent | Approximate; reliability reported |
 | Evolved core `evolved` | Weights searched by mutation, grafting, selection (genome cores) | Approximate; reliability reported |
 | Distilled core `distilled` | Trained to copy a large model's behavior | Approximate; agreement rate reported |
+| Carved core `carved` | Circuit pruned out of a large model; neurons selected by example traces, zero training | Approximate; reliability and verifier interception reported |
 
 The term "core model" is banned; it does not say whether it means the core or the model.
 
-Guarantees come in three tiers and must not be conflated. Code, lookup, and compiled cores promise perfection inside their registered domain. Trained, evolved, and distilled cores report reliability numbers and verifier interception rates only; they never promise perfection. The system-level guarantee is not "always right" but "wrong out loud": failed verification is refused, out-of-domain is refused, weak cores carry a trust label.
+Guarantees come in three tiers and must not be conflated. Code, lookup, and compiled cores promise perfection inside their registered domain. Trained, evolved, distilled, and carved cores report reliability numbers and verifier interception rates only; they never promise perfection. A carved core's known failure mode is out-of-domain looping without abstention (the backbone still reaches for circuits that were pruned away); it must sit behind the verifier gate with out-of-domain refusal, weak ones labeled trust low and left unwired until out-of-domain behavior passes. The system-level guarantee is not "always right" but "wrong out loud": failed verification is refused, out-of-domain is refused, weak cores carry a trust label.
 
 ## 2. Registry format
 
 One registry entry per core. The reference implementation's registry.json registers 56 cores in this format.
 
 - `id`: core name, unique across the library, e.g. COPY, CALC, QUOTE.
-- `provenance`: one of the six classes (code / lookup / compiled / trained / evolved / distilled).
+- `provenance`: one of the seven classes (code / lookup / compiled / trained / evolved / distilled / carved).
 - `domain`: applicable domain, with input range and constraints stated. Out-of-domain input must be refused.
 - `interface`: `input`, `output`, `state`, `halt`, plus a runnable `example_task`. `state` states whether state persists across calls; `halt` states return and refusal conditions.
 - `verifier`: verification method — property check, verbatim comparison, randomized differential test, or salt test — named explicitly.
@@ -79,7 +80,7 @@ The event stream is the sole data source for audit and metrics. Calls without ev
 
 ## 7. Metrics
 
-Coreness: the share of executable subtasks completed by cores and passed by the verifier, reported in three tiers. The exact tier is successful code/lookup routing; the approximate tier is successful evolved/trained/distilled routing; the rest is unfinished (refused, failed verification, unknown op). Four companion numbers are mandatory: route hit rate, verifier pass rate, fallback/refusal rate, transcription error rate. Reporting coreness without them rewards stuffing tasks into cores.
+Coreness: the share of executable subtasks completed by cores and passed by the verifier, reported in three tiers. The exact tier is successful code/lookup routing; the approximate tier is successful evolved/trained/distilled/carved routing; the rest is unfinished (refused, failed verification, unknown op). Four companion numbers are mandatory: route hit rate, verifier pass rate, fallback/refusal rate, transcription error rate. Reporting coreness without them rewards stuffing tasks into cores.
 
 Shellness: coverage of the shell's six pieces — core install/remove, router, verifier gate, event log, profile core sets, permission boundary.
 
@@ -94,6 +95,7 @@ New cores are admitted on end-to-end reliability, not single-round score gains. 
 - Compiled cores: one-step transition function verified, then long-horizon execution checked for drift.
 - Trained and evolved cores: pre-registered adoption line, fresh-seed recheck, salt tests passed. One round over the line does not count.
 - Distilled cores: agreement rate with the teacher and out-of-distribution behavior reported.
+- Carved cores: same reliability and out-of-distribution reporting as distilled cores, plus an out-of-domain behavior test — out-of-domain input must be refused or intercepted by the verifier gate, with looping/non-abstention rate measured and registered; failing that, trust low and unwired. Registration states the parent model, pruning ratio, and trace source.
 
 Insufficient evidence means no admission and no wiring. A core's trust updates as a posterior: verifier passes, interceptions, and salt-test results in the event stream continuously revise the reliability estimate; the router picks cores by posterior, and cores intercepted too often are down-weighted or disabled.
 
@@ -136,7 +138,7 @@ The protocol so far governs single exact calls. Writing code, generating video, 
 
 ### 12.1 Core roles
 
-Beyond the six provenances, cores are also classed by role, combinable with provenance labels:
+Beyond the seven provenances, cores are also classed by role, combinable with provenance labels:
 
 - Generative cores: produce artifacts such as code, imagery, sound, levels. Output is not right-or-wrong but pass-or-fail acceptance. Registration states the acceptance method, never in-domain perfection.
 - Perception cores: turn the world into structured state, e.g. block judging, scene understanding, sensor readings. Output carries confidence; low confidence refuses or escalates, never guesses.
@@ -265,7 +267,7 @@ A response envelope is a JSON object:
 | `error` | object | Only when `ok=false`: `{"kind": <error kind>, "message": <human-readable note>}` |
 | `meta` | object | Envelope-level copy of the guarantee fields, below |
 
-`meta` promotes these fields from the result body (promoted when present, never fabricated when absent): `source` (credit: code/lookup/compiled/distilled/genome/lifecycle/tool layer), `provenance` (the six provenance classes), `verified` (`true` passed the verifier gate, `false` failed it, `null` approximate core, no promise), `domain_zone` (in-domain/edge/out-of-domain label), `route` (the path actually taken), `credit` (credit label text), `core_id`. Guarantee fields sit at envelope level so a client cannot drop them by reading only the result body. `core_version`, `pinned`, `pinned_version`, `safety_override` and `version_snapshot` live in the result body and event log (16.5), not in `meta`.
+`meta` promotes these fields from the result body (promoted when present, never fabricated when absent): `source` (credit: code/lookup/compiled/distilled/carved/genome/lifecycle/tool layer), `provenance` (the seven provenance classes), `verified` (`true` passed the verifier gate, `false` failed it, `null` approximate core, no promise), `domain_zone` (in-domain/edge/out-of-domain label), `route` (the path actually taken), `credit` (credit label text), `core_id`. Guarantee fields sit at envelope level so a client cannot drop them by reading only the result body. `core_version`, `pinned`, `pinned_version`, `safety_override` and `version_snapshot` live in the result body and event log (16.5), not in `meta`.
 
 ### 16.2 Message types
 
@@ -330,4 +332,4 @@ Binding status, honestly: stdio and HTTP/WS both landed and pass contract checks
 
 ### 16.8 Reference implementation
 
-The reference implementation is open source in this repository under `src/` (framework code only; trained weights of evolved/distilled cores are not included and those cores refuse cleanly in the open edition): native protocol `src/cores/native_protocol.py` (envelope handling and stdio binding), HTTP/WS binding `src/cores/http_ws_binding.py` (standard library only), lifecycle `src/cores/lifecycle.py`, task graph `src/cores/task_graph.py`, code mode `src/cores/code_mode.py`. Contract checks: `src/cores/check_native_protocol.py`, `src/cores/check_http_ws_binding.py`, `src/cores/check_three_surface.py` (three-surface equivalence), `src/cores/check_version_pin.py` (pinning). This section was reconciled line by line against the implementation on 2026-12-26; anything specified here but not implemented would be marked draft-unimplemented, never written as existing.
+The reference implementation is open source in this repository under `src/` (framework code only; trained weights of evolved/distilled/carved cores are not included and those cores refuse cleanly in the open edition): native protocol `src/cores/native_protocol.py` (envelope handling and stdio binding), HTTP/WS binding `src/cores/http_ws_binding.py` (standard library only), lifecycle `src/cores/lifecycle.py`, task graph `src/cores/task_graph.py`, code mode `src/cores/code_mode.py`. Contract checks: `src/cores/check_native_protocol.py`, `src/cores/check_http_ws_binding.py`, `src/cores/check_three_surface.py` (three-surface equivalence), `src/cores/check_version_pin.py` (pinning). This section was reconciled line by line against the implementation on 2026-12-26; anything specified here but not implemented would be marked draft-unimplemented, never written as existing.
