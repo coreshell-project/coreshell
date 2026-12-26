@@ -23,7 +23,7 @@ profile 定义只管「哪类核能进」,不改核本身:
 
 LOOKUP_OPS = ("DATE", "STATS", "EN_FORM", "BASE", "CALC", "CONVERT",
               "ROUTE_GRID", "EN_PAST_WORD", "ASK", "ANAGRAM", "CODE_SYNTH", "THEOREM", "ALGORITHM",
-              "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR")
+              "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR", "GAOKAO", "ZH_VOCAB")
 
 PROFILES = {
     "full": "全部核(默认,不带 profile 等同此档)",
@@ -34,9 +34,9 @@ PROFILES = {
 }
 
 _TEXT_PREFIXES = ("SYM_", "EN_")
-_TEXT_OPS = ("QUOTE", "ASK", "ANAGRAM", "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR")
+_TEXT_OPS = ("QUOTE", "ASK", "ANAGRAM", "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR", "GAOKAO", "ZH_VOCAB")
 _CALC_OPS = ("CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK",
-             "BINADD", "CODE_SYNTH", "THEOREM", "ALGORITHM")
+             "BINADD", "CODE_SYNTH", "THEOREM", "ALGORITHM", "GAOKAO")
 
 
 def check(profile, op, core, code_core_ops, mapping_ops=(),

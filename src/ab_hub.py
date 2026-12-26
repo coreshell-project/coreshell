@@ -203,6 +203,24 @@ REGISTRY = {
                     domain="rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
                     reliable="量词/标点/的得地/数字读法/拼音标调/简繁对照固定规则;目录1032条全量验算;表外量词拒绝;无基因组对照",
                     wired=True, kind="hub_mapping"),
+    "OCR": dict(tier="OCR感知核·RapidOCR PP-OCRv4 mobile中英(模型约16MB,Apache-2.0)",
+                    config="cores/ocr_core.py:ocr",
+                    weights=None, seeds=(),
+                    domain="image_path本地图片路径或image_base64;min_confidence默认0.75;action=info查引擎;中英印刷体",
+                    reliable="感知近似核verified=None不冒充验过;干净渲染样图中文8行/英文8行字符准确率1.0(check_ocr_core 10/10),真实拍照手写未承诺;低置信/无文本拒绝不猜字;引擎未装拒绝并给pip install rapidocr-onnxruntime;权重不随仓分发;不进exact profile;无基因组对照",
+                    wired=True, kind="perception_core"),
+    "GAOKAO": dict(tier="高考固定题型·代码查表核(38模板/1167样题目录)",
+                    config="cores/exam_core.py:exam",
+                    weights=None, seeds=(),
+                    domain="template=数学计算(判别式/特殊角/对数/数列/向量/复数/导数积分/二项概率/椭圆/抛物线/集合/奇偶)/语文(成语/默写/字音/虚词/病句类型)/英语(搭配/关系词/被动/时态标志)/物理(单位/游标/测微器/有效数字)/化学(元素/摩尔/配平/离子共存)/生物(孟德尔/密码子/能量/碱基)/地理(时区/比例尺/太阳高度)/历史年表或list或catalog_entry",
+                    reliable="答案固定题型模板+查表,前提校验拒绝,样题目录1167条全量验算;作文阅读证明思路开放题不在域内拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
+    "ZH_VOCAB": dict(tier="中文词汇·查表核(jieba词典349045词/成语25583)",
+                    config="cores/zh_vocab_core.py:zh_vocab",
+                    weights="cores/zh_vocab.txt.gz", seeds=(),
+                    domain="rule=lookup(词频/词性/排名/成语判定)/segment(最大词频DP分词)/idiom_check/prefix/top/list;词表jieba dict.txt MIT",
+                    reliable="对登记词表exact查表;表外词拒绝不猜;分词未登录字单字切分标注;无基因组对照",
+                    wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",
                      weights=None, seeds=(140, 141),
                      domain="三臂对打:全新/移植冻结/移植同进化",
@@ -766,6 +784,32 @@ def _call_ask(task):
         r["route"] = "代码核"
         if r.get("ok"):
             r["answer"] = f"合成程序 f({','.join(['x','y','z'][:r['nvars']])}) = {r['code']}(规格例 {r['examples_checked']} 例验过)"
+        return r
+    # 高考固定题:默写下句/成语意思 -> GAOKAO 核;中文词查词频 -> ZH_VOCAB
+    m = re.search(r"默写[:：]?\s*(\S+)|(.+?)的下一句", q)
+    if m:
+        line = (m.group(1) or m.group(2)).strip("，。？? ")
+        r = _call_exam({"template": "dictation", "line": line})
+        r["route"] = "查表层"
+        if r.get("ok"): r["answer"] = f"{line}，{r['result']}"
+        return r
+    m = re.search(r"(\S{4})是什么意思|成语(\S{4})", q)
+    if m:
+        w = m.group(1) or m.group(2)
+        r = _call_exam({"template": "idiom_meaning", "word": w})
+        r["route"] = "查表层"
+        if r.get("ok"): r["answer"] = f"{w}:{r['result']}"
+        return r
+    m = re.search(r"查词[:：]?\s*(\S+)|分词[:：]?\s*(.+)", q)
+    if m:
+        if m.group(1):
+            r = _call_zh_vocab({"rule": "lookup", "word": m.group(1)})
+            if r.get("ok"):
+                d = r["result"]; r["answer"] = f"{d['word']} 词频{d['freq']} 词性{d['pos']} 排名{d['rank']}"
+        else:
+            r = _call_zh_vocab({"rule": "segment", "text": m.group(2).strip()})
+            if r.get("ok"): r["answer"] = " / ".join(r["result"]["segments"])
+        r["route"] = "查表层"
         return r
     # 勾股定理:直角边 a b 求斜边 -> THEOREM 核
     m = re.search(r"勾股|斜边", q)
@@ -1430,6 +1474,65 @@ def _call_grammar(op, task):
                 credit="代码核(固定语法规则)/非基因组", core_id=op,
                 trust="ok", reliability="ok", **r)
 
+_OCR = None
+
+def _call_ocr(task):
+    global _OCR
+    if _OCR is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "ocr_core.py")
+        spec = importlib.util.spec_from_file_location("ocr_core", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _OCR = mod
+    try:
+        r = _OCR.ocr(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="OCR", source="perception_core",
+                    error=f"OCR感知核拒绝: {e}",
+                    note="低置信/无文本/引擎缺失不猜字")
+    return dict(ok=True, op="OCR", source="perception_core",
+                credit="感知核(RapidOCR PP-OCRv4,Apache-2.0)/非基因组",
+                core_id="OCR", trust="approximate",
+                reliability="approximate",
+                note="感知近似结果verified=None,转文本后派规则核验算", **r)
+
+_EXAM = None
+def _call_exam(task):
+    global _EXAM
+    if _EXAM is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "exam_core.py")
+        spec = importlib.util.spec_from_file_location("exam_core", path)
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        _EXAM = mod
+    try:
+        r = _EXAM.exam(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="GAOKAO", source="lookup_core",
+                    error=f"高考题型核拒绝: {e}", note="开放题/表外不硬做")
+    return dict(ok=True, op="GAOKAO", source="lookup_core",
+                credit="查表代码核(高考固定题型)/非基因组", core_id="GAOKAO",
+                trust="ok", reliability="ok", **r)
+
+_ZHVOCAB = None
+def _call_zh_vocab(task):
+    global _ZHVOCAB
+    if _ZHVOCAB is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "zh_vocab_core.py")
+        spec = importlib.util.spec_from_file_location("zh_vocab_core", path)
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        _ZHVOCAB = mod
+    try:
+        r = _ZHVOCAB.zh_vocab(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="ZH_VOCAB", source="lookup_core",
+                    error=f"中文词汇核拒绝: {e}", note="词表外不猜")
+    return dict(ok=True, op="ZH_VOCAB", source="lookup_core",
+                credit="查表核(jieba MIT词典)/非基因组", core_id="ZH_VOCAB",
+                trust="ok", reliability="ok", **r)
+
 def version_snapshot(ops):
     """任务级版本快照:任务图/code mode 开始时对所涉 op 快照版本。
     生命周期核记 op->version/enabled/safety_epoch(钉版真生效);
@@ -1523,8 +1626,11 @@ def call(task, _pin=None):
         r = dict(ok=False, error="CODE_SYNTH 只有代码核(合成搜索),无基因组对照")
     elif core == "genome" and op == "THEOREM":
         r = dict(ok=False, error="THEOREM 只有查表代码核,无基因组对照")
+    elif core == "genome" and op == "OCR":
+        r = dict(ok=False, error="OCR 只有感知核(近似),无基因组对照")
     elif core == "genome" and op in ("ALGORITHM", "CODE_GRAMMAR",
-                                      "EN_GRAMMAR", "ZH_GRAMMAR"):
+                                      "EN_GRAMMAR", "ZH_GRAMMAR",
+                                      "GAOKAO", "ZH_VOCAB"):
         r = dict(ok=False, error=f"{op} 只有代码核,无基因组对照")
     elif not reg["wired"]:
         r = dict(ok=False, error=f"{op} 已登记未接线:{reg['why']}",
@@ -1598,6 +1704,15 @@ def call(task, _pin=None):
     elif op in ("CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR"):
         route = "code"
         r = _call_grammar(op, task)
+    elif op == "GAOKAO":
+        route = "lookup"
+        r = _call_exam(task)
+    elif op == "ZH_VOCAB":
+        route = "lookup"
+        r = _call_zh_vocab(task)
+    elif op == "OCR":
+        route = "perception"
+        r = _call_ocr(task)
     elif reg.get("kind") == "hub_mapping":
         route = "lookup"
         r = _call_sym_map(op, task)

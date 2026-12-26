@@ -1,0 +1,4 @@
+Chinese word frequency dictionary (word, frequency, part-of-speech)
+Source: jieba project dict.txt, https://github.com/fxsjy/jieba
+License: MIT License, Copyright (c) 2013 Sun Junyi
+349,046 entries as downloaded 2026-12-26, stored gzip-compressed unmodified.

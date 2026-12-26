@@ -42,7 +42,7 @@ MCP forwarder (recommended for resident MCP hosts): a host-launched MCP server i
     # MCP config: command python3, args [cores/mcp_forwarder.py]
     # endpoint env CORESHELL_ENDPOINT (default http://127.0.0.1:8766), token env CORESHELL_TOKEN
 
-62 registered cores, 44 tool declarations. Protocol first: implementation code does not go into the protocol text.
+65 registered cores, 47 tool declarations. Protocol first: implementation code does not go into the protocol text.
 
 ## License
 

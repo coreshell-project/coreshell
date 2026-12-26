@@ -37,7 +37,7 @@ MCP 转发器（常驻 MCP 宿主推荐）：宿主拉起的 MCP server 是常�
     # MCP 配置: command python3, args [cores/mcp_forwarder.py]
     # 端点环境变量 CORESHELL_ENDPOINT（默认 http://127.0.0.1:8766），token 环境变量 CORESHELL_TOKEN
 
-登记 62 核、44 工具声明。协议先行：实现代码不进协议文本。
+登记 65 核、47 工具声明。协议先行：实现代码不进协议文本。
 
 ## 许可证
 

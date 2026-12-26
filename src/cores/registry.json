@@ -1,7 +1,7 @@
 {
  "version": 1,
  "generated_from": "ab_hub.REGISTRY",
- "core_count": 62,
+ "core_count": 65,
  "by_type": {
   "genome": 20,
   "code_lookup": 33,
@@ -9,7 +9,8 @@
   "compiled": 1,
   "distilled": 1,
   "lifecycle_code": 2,
-  "code": 4
+  "code": 4,
+  "perception": 1
  },
  "note": "Tiny34K 按用户 2026-12-26 指示先不登记",
  "cores": [
@@ -2616,6 +2617,121 @@
     "cores/grammar_core.py"
    ],
    "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
+    "edge": "判定子集如实标(非完整编译/开放理解)",
+    "out_of_domain": "规则外/表外/参数非法拒绝不硬判"
+   }
+  },
+  {
+   "id": "OCR",
+   "type": "perception",
+   "tier": "OCR感知核·RapidOCR PP-OCRv4 mobile中英(模型约16MB,Apache-2.0)",
+   "config": "cores/ocr_core.py:ocr",
+   "weights": null,
+   "seeds": [],
+   "domain": "image_path本地图片路径或image_base64;min_confidence默认0.75;action=info查引擎;中英印刷体",
+   "reliable": "感知近似核verified=None不冒充验过;干净渲染样图中文8行/英文8行字符准确率1.0(check_ocr_core 10/10),真实拍照手写未承诺;低置信/无文本拒绝不猜字;引擎未装拒绝并给pip install rapidocr-onnxruntime;权重不随仓分发;不进exact profile;无基因组对照",
+   "interface": {
+    "input": "image_path: str 或 image_base64: str; min_confidence: number=0.75; action: info可选",
+    "output": "result: 文本(逐行); lines[{text,confidence,box}]; mean_confidence; dropped_low_confidence; verified=null(感知近似)",
+    "state": "无状态",
+    "halt": "单次返回;低置信/无文本/引擎缺失 ok=false 拒绝",
+    "example_task": {
+     "op": "OCR",
+     "image_base64": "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"
+    }
+   },
+   "verifier": "cores/check_ocr_core.py 10/10(中英样图字符准确率+噪声低置信拒绝+域外拒绝);调用无独立验算门,verified=None",
+   "credit": "感知核(RapidOCR PP-OCRv4,Apache-2.0)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/ocr_core.py",
+    "rapidocr-onnxruntime(可选外部依赖,Apache-2.0)"
+   ],
+   "provenance": "trained",
+   "role": "approximate",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "中英印刷体图片;感知近似:干净样图字符准确率1.0,verified=None",
+    "edge": "低置信行丢弃计数;拍照/手写准确率下降靠置信度门控",
+    "out_of_domain": "无文本/全部低置信/引擎未装:拒绝不猜字"
+   }
+  },
+  {
+   "id": "GAOKAO",
+   "type": "code",
+   "tier": "高考固定题型·代码查表核(38模板/1167样题目录)",
+   "config": "cores/exam_core.py:exam",
+   "weights": null,
+   "seeds": [],
+   "domain": "template=数学/语文/英语/物理/化学/生物/地理/历史固定题型或list或catalog_entry",
+   "reliable": "答案固定题型模板+查表,前提校验拒绝,样题目录1167条全量验算;开放题拒绝",
+   "interface": {
+    "input": "template/rule: 题型或规则名/list/catalog_entry; 其余参数按题型",
+    "output": "result/verified/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;表外/开放题 ok=false 拒绝",
+    "example_task": {
+     "op": "GAOKAO",
+     "template": "dictation",
+     "line": "床前明月光"
+    }
+   },
+   "verifier": "cores/check_exam_vocab.py 16/16(目录1167全量验算);中枢逐例验算",
+   "credit": "查表代码核(高考固定题型)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/exam_core.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
+    "edge": "判定子集如实标(非完整编译/开放理解)",
+    "out_of_domain": "规则外/表外/参数非法拒绝不硬判"
+   }
+  },
+  {
+   "id": "ZH_VOCAB",
+   "type": "lookup",
+   "tier": "中文词汇·查表核(jieba词典349045词/成语25583)",
+   "config": "cores/zh_vocab_core.py:zh_vocab",
+   "weights": "cores/zh_vocab.txt.gz",
+   "seeds": [],
+   "domain": "rule=lookup/segment/idiom_check/prefix/top/list;词表jieba dict.txt MIT 349045词",
+   "reliable": "对登记词表exact查表;表外拒绝;分词未登录标注",
+   "interface": {
+    "input": "template/rule: 题型或规则名/list/catalog_entry; 其余参数按题型",
+    "output": "result/verified/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;表外/开放题 ok=false 拒绝",
+    "example_task": {
+     "op": "ZH_VOCAB",
+     "rule": "lookup",
+     "word": "中国"
+    }
+   },
+   "verifier": "cores/check_exam_vocab.py 16/16;中枢逐例验算",
+   "credit": "查表核(jieba MIT词典)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/zh_vocab_core.py",
+    "cores/zh_vocab.txt.gz"
+   ],
+   "provenance": "lookup",
    "role": "exact",
    "side_effect": "none",
    "domain_dose": {

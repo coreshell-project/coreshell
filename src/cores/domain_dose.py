@@ -71,6 +71,12 @@ def dose_for(core):
             "out_of_domain": f"超出「{core['domain']}」:抛错明说,不猜"
                              "(分布外一致率0.9663 只作实测报数,不放行)",
         }
+    if typ == "perception":
+        return {
+            "in_domain": core["domain"] + ";感知近似:干净印刷体样图字符准确率1.0,verified=None",
+            "edge": "低置信行丢弃计数;拍照/手写/遮挡准确率下降,靠置信度门控",
+            "out_of_domain": "无文本/全部低置信/引擎未装:拒绝不猜字",
+        }
     if typ == "compiled":
         return {
             "in_domain": core["domain"] + ";编译核手写权重域内 exact(一步转移穷举+长程不漂移已验)",
@@ -147,6 +153,10 @@ def classify(op, task, result, route):
                     "basis": f"{op} 蒸馏核低置信弃权带,label=None 不猜"}
         return {"zone": "in_domain",
                 "basis": f"{op} 蒸馏核域内近似(一致率0.9905,非 exact,"
+                         "verified=None)"}
+    if route == "perception":
+        return {"zone": "in_domain",
+                "basis": f"{op} 感知核域内近似(置信度门控,非 exact,"
                          "verified=None)"}
     if route == "genome":
         zone, basis = _genome_zone(op, task)

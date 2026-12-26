@@ -27,11 +27,12 @@ for name, fn in FORMATS.items():
 exact = {t["op"] for t in build("exact")}
 assert "EN_PAST" not in exact and "BLOCK_JUDGE" not in exact
 assert "DISTILL_SIN" not in exact, "蒸馏近似核不进 exact"
+assert "OCR" not in exact, "OCR感知近似核不进 exact"
 assert "DISTILL_SIN" in ops
 assert {"QUOTE", "ASK", "COPY", "CALC", "BINADD", "ANAGRAM", "CODE_SYNTH"} <= exact
-assert len(tools) == 44, len(tools)
+assert len(tools) == 47, len(tools)
 calc = {t["op"] for t in build("calc")}
-assert calc == {"CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK", "BINADD", "CODE_SYNTH", "THEOREM", "ALGORITHM"}, calc
+assert calc == {"CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK", "BINADD", "CODE_SYNTH", "THEOREM", "ALGORITHM", "GAOKAO"}, calc
 text = {t["op"] for t in build("text")}
 assert "QUOTE" in text and "CALC" not in text
 assert "ANAGRAM" in text and "ANAGRAM" not in calc

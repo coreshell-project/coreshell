@@ -36,7 +36,7 @@ OPTIONAL = {"days", "date2", "occluded", "predict", "from_base", "to_base",
             "verb", "adjective", "subject", "tense", "person", "number",
             "gender", "case", "phrase", "numeral", "text", "following_type",
             "syllable", "tone", "direction", "agent", "time", "place",
-            "object", "index"}
+            "object", "index", "image_base64"}
 ENUMS = {
     "form": ["plural", "comparative", "superlative"],
     "genre": ["WIKI", "BOOK", "PAPER"],
@@ -122,13 +122,15 @@ def tool_for(op, core, has_code):
              "ROUTE_GRID": ["width", "height", "start", "goal",
                             "obstacles"],
              "ANAGRAM": ["letters", "top_n"],
-             "CODE_SYNTH": ["name", "max_size", "consts"]}.get(op, [])
+             "CODE_SYNTH": ["name", "max_size", "consts"],
+             "OCR": ["image_path", "min_confidence", "action"]}.get(op, [])
     for field in extra:
         if field not in props:
-            props[field] = {"type": "integer"} if field in (
+            props[field] = {"type": "number"} if field == "min_confidence" else {"type": "integer"} if field in (
                 "context", "occurrence", "noun_class", "width",
                 "height", "top_n", "max_size") else {"type": "string"} if field.endswith(
-                "anchor") or field in ("letters", "name") else \
+                "anchor") or field in ("letters", "name", "image_path",
+                                       "action") else \
                 {"type": "array", "items": {"type": "integer"}} if field == "consts" else {}
     if has_code:
         props["core"] = {"type": "string", "enum": ["code", "genome"],

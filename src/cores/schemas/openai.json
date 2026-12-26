@@ -578,6 +578,30 @@
  {
   "type": "function",
   "function": {
+   "name": "coreshell_gaokao",
+   "description": "CoreShell core GAOKAO [code] domain: template=数学/语文/英语/物理/化学/生物/地理/历史固定题型或list或catalog_entry; input: template/rule: 题型或规则名/list/catalog_entry; 其余参数按题型; output: result/verified/premises_checked; reliability: 答案固定题型模板+查表,前提校验拒绝,样题目录1167条全量验算;开放题拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "template": {
+      "type": "string"
+     },
+     "line": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "template",
+     "line"
+    ],
+    "additionalProperties": false
+   },
+   "strict": true
+  }
+ },
+ {
+  "type": "function",
+  "function": {
    "name": "coreshell_intervene",
    "description": "CoreShell core INTERVENE [evolved] domain: x0在[-0.5,0.5],动作序列长3-9每步[-1,1](val_long口径长9); input: x0: float[-0.5,0.5], actions: float[](长3-9,每步[-1,1]); output: result/y: 终值[0,1]口径; xf: 2y-1 (基因组近似,双种子+验算门,trust见reliable); reliability: 已接线:新种子100题长9 tol@0.05为47/100,MAE0.0992;短序列长5约0.61/长3约0.75;双种子一致只弱分离对错,trust最高medium. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
    "parameters": {
@@ -776,6 +800,33 @@
     "required": [
      "positions"
     ],
+    "additionalProperties": false
+   },
+   "strict": true
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "coreshell_ocr",
+   "description": "CoreShell core OCR [trained] domain: image_path本地图片路径或image_base64;min_confidence默认0.75;action=info查引擎;中英印刷体; input: image_path: str 或 image_base64: str; min_confidence: number=0.75; action: info可选; output: result: 文本(逐行); lines[{text,confidence,box}]; mean_confidence; dropped_low_confidence; verified=null(感知近似); reliability: 感知近似核verified=None不冒充验过;干净渲染样图中文8行/英文8行字符准确率1.0(check_ocr_core 10/10),真实拍照手写未承诺;低置信/无文本拒绝不猜字;引擎未装拒绝并给pip install rapidocr-onnxruntime;权重不随仓分发;不进exact profile;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "image_base64": {
+      "type": "string"
+     },
+     "image_path": {
+      "type": "string"
+     },
+     "min_confidence": {
+      "type": "number"
+     },
+     "action": {
+      "type": "string"
+     }
+    },
+    "required": [],
     "additionalProperties": false
    },
    "strict": true
@@ -1379,6 +1430,30 @@
     },
     "required": [
      "noun"
+    ],
+    "additionalProperties": false
+   },
+   "strict": true
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "coreshell_zh_vocab",
+   "description": "CoreShell core ZH_VOCAB [lookup] domain: rule=lookup/segment/idiom_check/prefix/top/list;词表jieba dict.txt MIT 349045词; input: template/rule: 题型或规则名/list/catalog_entry; 其余参数按题型; output: result/verified/premises_checked; reliability: 对登记词表exact查表;表外拒绝;分词未登录标注. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "rule": {
+      "type": "string"
+     },
+     "word": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule",
+     "word"
     ],
     "additionalProperties": false
    },

@@ -6,7 +6,7 @@ def rpc(req):
     p.stdin.write(json.dumps(req)+"\n"); p.stdin.flush()
     return json.loads(p.stdout.readline())
 r=rpc({"v":1,"id":1,"type":"hello"})
-assert r["ok"] and r["result"]["protocol"]=="coreshell/1" and r["result"]["tools"]==44,r
+assert r["ok"] and r["result"]["protocol"]=="coreshell/1" and r["result"]["tools"]==47,r
 r=rpc({"v":1,"id":2,"type":"call","payload":{"op":"BINADD","a_bits":[1,1,0,1],"b_bits":[0,1,1]}})
 assert r["ok"] and r["meta"].get("source")=="compiled_core",r
 r=rpc({"v":1,"id":3,"type":"call","payload":{"op":"ASK","question":"写一首诗"}})
@@ -16,7 +16,7 @@ assert not r["ok"] and r["error"]["kind"]=="protocol_privilege",r
 r=rpc({"v":2,"id":5,"type":"hello"})
 assert not r["ok"] and r["error"]["kind"]=="protocol_version",r
 r=rpc({"v":1,"id":6,"type":"describe"})
-assert r["ok"] and len(r["result"]["tools"])==44
+assert r["ok"] and len(r["result"]["tools"])==47
 r=rpc({"v":1,"id":7,"type":"task_graph","payload":{"id":"t","nodes":[
  {"id":"s","kind":"core","task":{"op":"SORT","values":[3,1,2]}}]}})
 assert r["ok"] and r["result"]["coreness"]["core_share"]==1.0,r
