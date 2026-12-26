@@ -173,6 +173,12 @@ REGISTRY = {
                     domain="examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记自动抽宏;workers CPU分片",
                     reliable="合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
                     wired=True, kind="hub_mapping"),
+    "THEOREM": dict(tier="定理公式·查表代码核(Mathlib目录对照)",
+                    config="cores/theorem_core.py:theorem",
+                    weights=None, seeds=(),
+                    domain="theorem=定理名(25条:勾股/余弦/正弦/海伦/求根/等差等比/二项式/排列/贝祖/中国剩余/费马小/欧拉函数/均值不等式/三角不等式/距离/圆球圆锥圆柱/贝叶斯/复利/换底/柯西/勾股三元组)或list查目录;参数按定理",
+                    reliable="前提校验不满足拒绝不硬套;结论独立复算验算门;定理目录对照Mathlib(Apache-2.0),实现自写不复制源码;库外定理拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",
                      weights=None, seeds=(140, 141),
                      domain="三臂对打:全新/移植冻结/移植同进化",
@@ -732,6 +738,17 @@ def _call_ask(task):
         if r.get("ok"):
             r["answer"] = f"合成程序 f({','.join(['x','y','z'][:r['nvars']])}) = {r['code']}(规格例 {r['examples_checked']} 例验过)"
         return r
+    # 勾股定理:直角边 a b 求斜边 -> THEOREM 核
+    m = re.search(r"勾股|斜边", q)
+    if m:
+        nums = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", q)]
+        if len(nums) >= 2:
+            r = _call_theorem({"theorem": "pythagoras", "a": nums[0], "b": nums[1]})
+            r["route"] = "查表层"
+            if r.get("ok"):
+                r["answer"] = f"斜边 = {r['result']}(勾股定理,前提直角边 {nums[0]}/{nums[1]})"
+            return r
+        return routed("不在域内", note="勾股须给两条直角边,如:直角边3和4斜边多少")
     # 写/生成类是开放问题,不代答;不能因为提到汇编就塞给ASM_EXEC基因组
     if re.search(r"(写|生成|编|做)(一|个|段|篇|首)?.{0,6}(程序|代码|诗|文章|故事|脚本|函数)", q):
         return routed("不在域内",
@@ -1318,6 +1335,27 @@ def _call_code_synth(task):
                 note="合成程序对规格例exact;泛化以heldout_checked未见例"
                      "实测为准,没给未见例不承诺", **r)
 
+_THEOREM = None
+
+def _call_theorem(task):
+    global _THEOREM
+    if _THEOREM is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "theorem_core.py")
+        spec = importlib.util.spec_from_file_location("theorem_core", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _THEOREM = mod
+    try:
+        r = _THEOREM.theorem(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="THEOREM", source="lookup_core",
+                    error=f"定理核拒绝: {e}", note="前提不满足/库外不硬套")
+    return dict(ok=True, op="THEOREM", source="lookup_core",
+                credit="查表代码核(定理库)/非基因组", core_id="THEOREM",
+                trust="ok", reliability="ok",
+                note="前提校验+结论复算验算门", **r)
+
 def version_snapshot(ops):
     """任务级版本快照:任务图/code mode 开始时对所涉 op 快照版本。
     生命周期核记 op->version/enabled/safety_epoch(钉版真生效);
@@ -1409,6 +1447,8 @@ def call(task, _pin=None):
         r = dict(ok=False, error="ANAGRAM 只有查表核,无基因组对照")
     elif core == "genome" and op == "CODE_SYNTH":
         r = dict(ok=False, error="CODE_SYNTH 只有代码核(合成搜索),无基因组对照")
+    elif core == "genome" and op == "THEOREM":
+        r = dict(ok=False, error="THEOREM 只有查表代码核,无基因组对照")
     elif not reg["wired"]:
         r = dict(ok=False, error=f"{op} 已登记未接线:{reg['why']}",
                  tier=reg["tier"], reliable=reg["reliable"])
@@ -1472,6 +1512,9 @@ def call(task, _pin=None):
     elif op == "CODE_SYNTH":
         route = "code"
         r = _call_code_synth(task)
+    elif op == "THEOREM":
+        route = "lookup"
+        r = _call_theorem(task)
     elif reg.get("kind") == "hub_mapping":
         route = "lookup"
         r = _call_sym_map(op, task)

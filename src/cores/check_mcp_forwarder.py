@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MCP 转发器契约检查:真起 HTTP 服务 + 转发器子进程,不 mock。
 
-口径:tools/list 子进程现读与 schema_export 同源 39 个;
+口径:tools/list 子进程现读与 schema_export 同源 40 个;
 tools/call 经 HTTP 信封转发 CALC 精确 verified;域外拒绝
 isError 原样传播;身份自带协议层 -32602;服务没起时
 -32603 明说连不上,不假装成功。
@@ -85,8 +85,8 @@ def main():
         check("ping 正常", c.rpc("ping").get("result") == {})
         tools = c.rpc("tools/list")["result"]["tools"]
         expect = schema_export.build()
-        check("tools/list 现读同源 39 个",
-              len(tools) == 39
+        check("tools/list 现读同源 40 个",
+              len(tools) == 40
               and [t["name"] for t in tools]
               == [t["name"] for t in expect],
               f"{len(tools)} vs {len(expect)}")

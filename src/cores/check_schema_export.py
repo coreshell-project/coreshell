@@ -29,9 +29,9 @@ assert "EN_PAST" not in exact and "BLOCK_JUDGE" not in exact
 assert "DISTILL_SIN" not in exact, "蒸馏近似核不进 exact"
 assert "DISTILL_SIN" in ops
 assert {"QUOTE", "ASK", "COPY", "CALC", "BINADD", "ANAGRAM", "CODE_SYNTH"} <= exact
-assert len(tools) == 39, len(tools)
+assert len(tools) == 40, len(tools)
 calc = {t["op"] for t in build("calc")}
-assert calc == {"CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK", "BINADD", "CODE_SYNTH"}, calc
+assert calc == {"CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK", "BINADD", "CODE_SYNTH", "THEOREM"}, calc
 text = {t["op"] for t in build("text")}
 assert "QUOTE" in text and "CALC" not in text
 assert "ANAGRAM" in text and "ANAGRAM" not in calc

@@ -1,10 +1,10 @@
 {
  "version": 1,
  "generated_from": "ab_hub.REGISTRY",
- "core_count": 57,
+ "core_count": 58,
  "by_type": {
   "genome": 20,
-  "code_lookup": 32,
+  "code_lookup": 33,
   "router": 1,
   "compiled": 1,
   "distilled": 1,
@@ -2408,6 +2408,45 @@
     "in_domain": "例子>=3例,1-3变量,DSL(整数算术/比较奇偶守卫if/字符串原语/列表map-filter-fold/前缀和)内可表达;规格例exact,未见例实测验泛化",
     "edge": "例子欠定时合成程序可能非目标函数;没给verify_examples不承诺泛化,结果带heldout_checked读",
     "out_of_domain": "类型不一致/例子<3/矛盾/DSL外搜不到/max_size超9/workers超8:拒绝不硬编"
+   }
+  },
+  {
+   "id": "THEOREM",
+   "type": "code_lookup",
+   "tier": "定理公式·查表代码核(Mathlib目录对照)",
+   "config": "cores/theorem_core.py:theorem",
+   "weights": null,
+   "seeds": [],
+   "domain": "theorem=定理名(25条)或list查目录;参数按定理(勾股a/b,中国剩余remainders/moduli等)",
+   "reliable": "前提校验不满足拒绝;结论复算验算门;目录对照Mathlib(Apache-2.0)实现自写;库外拒绝",
+   "interface": {
+    "input": "theorem: 定理名或list; 其余参数按定理",
+    "output": "result/formula/premises_checked/verified/theorem_source",
+    "state": "无状态",
+    "halt": "单次返回;前提不满足/库外 ok=false 拒绝",
+    "example_task": {
+     "op": "THEOREM",
+     "theorem": "pythagoras",
+     "a": 3,
+     "b": 4
+    }
+   },
+   "verifier": "cores/check_theorem_core.py 27/27(15正例+11前提拒绝+目录);中枢逐例验算",
+   "credit": "查表代码核(定理库)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/theorem_core.py"
+   ],
+   "provenance": "lookup",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "25条登记定理,前提满足",
+    "edge": "判别式<0弃权无实根",
+    "out_of_domain": "库外定理/前提不满足拒绝不硬套"
    }
   }
  ],
