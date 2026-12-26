@@ -170,7 +170,7 @@ REGISTRY = {
     "CODE_SYNTH": dict(tier="程序合成·DSL枚举搜索代码核",
                     config="cores/code_synth_core.py:code_synth",
                     weights="cores/synth_library.json", seeds=(),
-                    domain="examples整数输入输出例(>=3例,1-3变量,|输入|<=1000);verify_examples未见例验算;apply_inputs顺带求值;name库内已合成程序直取复用",
+                    domain="examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记自动抽宏;workers CPU分片",
                     reliable="合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
                     wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",

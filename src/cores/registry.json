@@ -2335,12 +2335,12 @@
    "config": "cores/code_synth_core.py:code_synth",
    "weights": "cores/synth_library.json",
    "seeds": [],
-   "domain": "examples整数输入输出例(>=3例,1-3变量,|输入|<=1000);verify_examples未见例验算;apply_inputs顺带求值;name库内已合成程序直取复用",
+   "domain": "examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记并自动抽宏;workers整数搜索CPU分片",
    "reliable": "合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
    "interface": {
-    "input": "examples: [[[输入...],输出],...](>=3例整数); verify_examples/apply_inputs/name/max_size/consts 可选",
+    "input": "examples: [[[输入...],输出],...](>=3例,整数/字符串/整数列表); verify_examples/apply_inputs/name/register_name/workers/max_size/consts 可选",
     "output": "code/result: 合成表达式; source_code; size/nvars; examples_checked/heldout_checked/heldout_passed; cegis_rounds; library_reused; outputs(apply时)",
-    "state": "单次调用;合成库 synth_library.json 只读复用,无跨调用状态",
+    "state": "合成库 synth_library.json 复用;register_name 时登记新程序并自动抽高频子树宏(_macros)落盘",
     "halt": "单次返回;域外/搜不到/验算门未过 ok=false 拒绝,不硬编",
     "example_task": {
      "op": "CODE_SYNTH",
@@ -2391,11 +2391,11 @@
      ]
     }
    },
-   "verifier": "cores/check_code_synth_core.py(合成+未见例泛化+CEGIS+库复用+域外拒绝);中枢调用逐例验算门",
+   "verifier": "cores/check_code_synth_core.py 35/35(合成+条件分支/字符串/列表/fold未见例泛化1593/1593+CEGIS+库复用+自动抽宏+并行分片+域外拒绝);中枢调用逐例验算门",
    "credit": "代码核(程序合成搜索+验算门)/非基因组",
    "default_route": true,
    "genome_counterpart": null,
-   "version": 1,
+   "version": 2,
    "enabled": true,
    "dependencies": [
     "cores/code_synth_core.py",
@@ -2405,9 +2405,9 @@
    "role": "exact",
    "side_effect": "none",
    "domain_dose": {
-    "in_domain": "整数例子>=3例,1-3变量,DSL(+ - * // % min max abs if)内可表达;规格例exact,未见例实测验泛化",
+    "in_domain": "例子>=3例,1-3变量,DSL(整数算术/比较奇偶守卫if/字符串原语/列表map-filter-fold/前缀和)内可表达;规格例exact,未见例实测验泛化",
     "edge": "例子欠定时合成程序可能非目标函数;没给verify_examples不承诺泛化,结果带heldout_checked读",
-    "out_of_domain": "非整数/例子<3/矛盾/DSL外搜不到/max_size超9:拒绝不硬编"
+    "out_of_domain": "类型不一致/例子<3/矛盾/DSL外搜不到/max_size超9/workers超8:拒绝不硬编"
    }
   }
  ],

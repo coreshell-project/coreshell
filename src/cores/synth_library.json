@@ -54,5 +54,12 @@
   "nvars": 1,
   "source": "synthesis_search+library",
   "heldout": "200/200"
- }
+ },
+ "_macros": [
+  {
+   "template": "({} // 2)",
+   "freq": 2,
+   "nodes": 5
+  }
+ ]
 }
