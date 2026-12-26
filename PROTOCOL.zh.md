@@ -23,17 +23,18 @@
 | 训练核 trained | 梯度训练的小模型 | 近似，报可靠性 |
 | 进化核 evolved | 变异、嫁接、选择搜出的权重（基因组核） | 近似，报可靠性 |
 | 蒸馏核 distilled | 抄大模型行为训练 | 近似，报一致率 |
+| 抽取核 carved | 从大模型剪枝抽取电路，轨迹选神经元，零训练 | 近似，报可靠性与验算拦截率 |
 
 禁用「核模型」一词，指代不清。
 
-保证分三层，不许混说。代码核、查表核、编译核在登记域内承诺满分。训练核、进化核、蒸馏核只报可靠性数字和验算拦截率，不承诺满分。系统级保证不是永远对，是不对就明说：验不过拒绝，域外拒绝，弱核标注 trust。
+保证分三层，不许混说。代码核、查表核、编译核在登记域内承诺满分。训练核、进化核、蒸馏核、抽取核只报可靠性数字和验算拦截率，不承诺满分。抽取核的已知失败模式是域外循环、不弃权（骨干仍伸手去够已剪掉的电路），必须配验算门与域外拒绝，弱核标 trust low，不接线直到域外行为过关。系统级保证不是永远对，是不对就明说：验不过拒绝，域外拒绝，弱核标注 trust。
 
 ## 2. 核登记格式
 
 每个核一条登记，字段如下。参考实现 registry.json 现有 56 核按此格式登记。
 
 - `id`：核名，全库唯一，如 COPY、CALC、QUOTE。
-- `provenance`：来源，六类之一（code / lookup / compiled / trained / evolved / distilled）。
+- `provenance`：来源，七类之一（code / lookup / compiled / trained / evolved / distilled / carved）。
 - `domain`：适用域，写清输入范围和约束。域外输入必须拒绝。
 - `interface`：`input`、`output`、`state`、`halt` 四项，加一个可跑的 `example_task`。state 写清有无跨调用状态；halt 写清返回和拒绝条件。
 - `verifier`：验算方式。性质检查、逐字对照、随机对照、盐测，写明哪种。
@@ -79,7 +80,7 @@
 
 ## 7. 指标
 
-coreness（核化率）：可执行子任务中由核完成且验算通过的比例，分三档报。精确核档是 code/lookup 路由成功，近似核档是 evolved/trained/distilled 路由成功，其余为未完成（拒绝、验算不过、未知 op）。配套四数：路由命中率、验算通过率、回退/拒绝率、转述错误率。只报 coreness 不报配套数，等于鼓励把任务硬塞给核。
+coreness（核化率）：可执行子任务中由核完成且验算通过的比例，分三档报。精确核档是 code/lookup 路由成功，近似核档是 evolved/trained/distilled/carved 路由成功，其余为未完成（拒绝、验算不过、未知 op）。配套四数：路由命中率、验算通过率、回退/拒绝率、转述错误率。只报 coreness 不报配套数，等于鼓励把任务硬塞给核。
 
 shellness（壳完备度）：装卸、路由、验算、日志、profile 核组合、权限边界六件的覆盖程度。
 
@@ -95,6 +96,7 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 - 编译核：验一步转移函数正确，再验长程执行不漂移。
 - 训练核、进化核：预注册采用线，新种子复核，盐测过关。单轮过线不算数。
 - 蒸馏核：报与教师一致率和分布外表现。
+- 抽取核：同蒸馏核报可靠性与分布外表现，另加域外行为测试——域外输入须拒绝或被验算门拦截，循环/不弃权率实测登记；过不了标 trust low 不接线。登记须写清母模型、剪枝比例、轨迹来源。
 
 证据不足不入库、不接线。核的 trust 随后验更新：事件流里验算通过、拦截、盐测结果持续修正可靠性估计，路由器按后验选核，长期被拦的核降权或停用。
 
@@ -136,7 +138,7 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 ### 12.1 核类型扩展
 
-六类来源之外，按角色再分三类，可与来源组合标注：
+七类来源之外，按角色再分三类，可与来源组合标注：
 
 - 生成核 generative：产出代码、画面、声音、关卡等工件。输出不是对错问题，是过不过验收。登记时写清验收方式，不写域内满分。
 - 感知核 perception：把世界变成结构化状态，如判块、画面理解、传感器读数。输出带置信，低置信拒绝或上报，不猜。
@@ -265,7 +267,7 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 | `error` | 对象 | 仅 `ok=false` 时出现：`{"kind": <错误码>, "message": <人话说明>}` |
 | `meta` | 对象 | 保证字段的信封层副本，见下 |
 
-`meta` 从结果正文提升以下字段（结果里有才提升，没有不补造）：`source`（功劳归属：代码核/查表核/编译核/蒸馏核/基因组/生命周期核/工具层）、`provenance`（来源六类）、`verified`（`true` 过验算门、`false` 验算不过、`null` 近似核不承诺）、`domain_zone`（域内/边缘/域外标注）、`route`（实际走的路）、`credit`（功劳标注文本）、`core_id`。保证字段放在信封层，客户端只读 `result` 正文也丢不掉；`core_version`、`pinned`、`pinned_version`、`safety_override`、`version_snapshot` 在结果正文与事件流里（16.5），不进 `meta`。
+`meta` 从结果正文提升以下字段（结果里有才提升，没有不补造）：`source`（功劳归属：代码核/查表核/编译核/蒸馏核/抽取核/基因组/生命周期核/工具层）、`provenance`（来源七类）、`verified`（`true` 过验算门、`false` 验算不过、`null` 近似核不承诺）、`domain_zone`（域内/边缘/域外标注）、`route`（实际走的路）、`credit`（功劳标注文本）、`core_id`。保证字段放在信封层，客户端只读 `result` 正文也丢不掉；`core_version`、`pinned`、`pinned_version`、`safety_override`、`version_snapshot` 在结果正文与事件流里（16.5），不进 `meta`。
 
 ### 16.2 消息类型
 
@@ -330,4 +332,4 @@ coreness 量结构不量成绩。对外对标时与任务成功率、成本一�
 
 ### 16.8 参考实现
 
-参考实现已在本仓库 `src/` 开源（只含框架代码；进化/蒸馏核的训练权重不包含，开源版里这些核干净拒绝）：原生协议 `src/cores/native_protocol.py`（信封处理与 stdio 绑定）、HTTP/WS 绑定 `src/cores/http_ws_binding.py`（标准库实现）、生命周期 `src/cores/lifecycle.py`、任务图 `src/cores/task_graph.py`、code mode `src/cores/code_mode.py`。契约检查：`src/cores/check_native_protocol.py`、`src/cores/check_http_ws_binding.py`、`src/cores/check_three_surface.py`（三面等价）、`src/cores/check_version_pin.py`（钉版）。本节与实现逐项对账于 2026-12-26；规范写而实现没有的，一律标草案未实现，不写成已有。
+参考实现已在本仓库 `src/` 开源（只含框架代码；进化/蒸馏/抽取核的训练权重不包含，开源版里这些核干净拒绝）：原生协议 `src/cores/native_protocol.py`（信封处理与 stdio 绑定）、HTTP/WS 绑定 `src/cores/http_ws_binding.py`（标准库实现）、生命周期 `src/cores/lifecycle.py`、任务图 `src/cores/task_graph.py`、code mode `src/cores/code_mode.py`。契约检查：`src/cores/check_native_protocol.py`、`src/cores/check_http_ws_binding.py`、`src/cores/check_three_surface.py`（三面等价）、`src/cores/check_version_pin.py`（钉版）。本节与实现逐项对账于 2026-12-26；规范写而实现没有的，一律标草案未实现，不写成已有。
