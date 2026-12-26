@@ -181,6 +181,62 @@
   }
  },
  {
+  "name": "coreshell_code_synth",
+  "description": "CoreShell core CODE_SYNTH [code] domain: examples整数输入输出例(>=3例,1-3变量,|输入|<=1000);verify_examples未见例验算;apply_inputs顺带求值;name库内已合成程序直取复用; input: examples: [[[输入...],输出],...](>=3例整数); verify_examples/apply_inputs/name/max_size/consts 可选; output: code/result: 合成表达式; source_code; size/nvars; examples_checked/heldout_checked/heldout_passed; cegis_rounds; library_reused; outputs(apply时); reliability: 合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "examples": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "verify_examples": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "apply_inputs": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     }
+    },
+    "name": {
+     "type": "string"
+    },
+    "max_size": {
+     "type": "integer"
+    },
+    "consts": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "coreshell_convert",
   "description": "CoreShell core CONVERT [code] domain: 长度km/m/cm/mm/mi/ft/in,重量kg/g/lb/oz,温度C/F/K; input: value: float, from: str, to: str(长度/重量/温度单位); output: result: 换算值; reliability: 查表exact;货币汇率不在域内(需实时数据). Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
   "input_schema": {

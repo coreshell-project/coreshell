@@ -167,6 +167,12 @@ REGISTRY = {
                     domain="words单词列表或letters字母串合并成字母池(a-z,1-64字母);输出词表内能拼的最长词与并列词,每字母用量不超过池量",
                     reliable="对登记词表exact:370079词全量搜+逐字母验算;词表dwyl/english-words(Unlicense)广而杂含生僻词,词表外词不承诺;查无词弃权result=None;非字母/空池/超64字母拒绝不猜;无基因组对照",
                     wired=True, kind="hub_mapping"),
+    "CODE_SYNTH": dict(tier="程序合成·DSL枚举搜索代码核",
+                    config="cores/code_synth_core.py:code_synth",
+                    weights="cores/synth_library.json", seeds=(),
+                    domain="examples整数输入输出例(>=3例,1-3变量,|输入|<=1000);verify_examples未见例验算;apply_inputs顺带求值;name库内已合成程序直取复用",
+                    reliable="合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
+                    wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",
                      weights=None, seeds=(140, 141),
                      domain="三臂对打:全新/移植冻结/移植同进化",
@@ -705,6 +711,27 @@ def _call_ask(task):
         return dict(ok=False, error="q须为一句自然语言问题")
     def routed(route, **kw):
         return dict(ok=True, op="ASK", q=q, route=route, **kw)
+    # 程序合成:给了输入输出例子合成整数表达式 -> CODE_SYNTH 代码核
+    if re.search(r"程序合成|合成程序|code synth|根据例子.*(程序|函数|表达式)", q, re.I):
+        pairs2 = [(int(a), int(b), int(c)) for a, b, c in
+                  re.findall(r"\(\s*(-?\d+)\s*[,，]\s*(-?\d+)\s*\)\s*(?:->|→|=)\s*(-?\d+)", q)]
+        rest = re.sub(r"\(\s*-?\d+\s*[,，]\s*-?\d+\s*\)\s*(?:->|→|=)\s*-?\d+", "", q)
+        pairs1 = [(int(a), int(b)) for a, b in
+                  re.findall(r"(-?\d+)\s*(?:->|→)\s*(-?\d+)", rest)]
+        if pairs2:
+            examples = [[[a, b], c] for a, b, c in pairs2]
+        elif pairs1:
+            examples = [[[a], b] for a, b in pairs1]
+        else:
+            return routed("不在域内",
+                          note="程序合成须给输入输出例子,如:合成程序 0->1,1->3,2->5,5->11;或 (1,2)->3,(3,1)->4")
+        if len(examples) < 3:
+            return routed("不在域内", note="程序合成至少 3 个例子,太少欠定不硬凑")
+        r = _call_code_synth({"examples": examples})
+        r["route"] = "代码核"
+        if r.get("ok"):
+            r["answer"] = f"合成程序 f({','.join(['x','y','z'][:r['nvars']])}) = {r['code']}(规格例 {r['examples_checked']} 例验过)"
+        return r
     # 写/生成类是开放问题,不代答;不能因为提到汇编就塞给ASM_EXEC基因组
     if re.search(r"(写|生成|编|做)(一|个|段|篇|首)?.{0,6}(程序|代码|诗|文章|故事|脚本|函数)", q):
         return routed("不在域内",
@@ -1269,6 +1296,28 @@ def _call_anagram(task):
                      "查无词弃权不编造", **r)
 
 
+_CODE_SYNTH = None
+
+def _call_code_synth(task):
+    global _CODE_SYNTH
+    if _CODE_SYNTH is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "code_synth_core.py")
+        spec = importlib.util.spec_from_file_location("code_synth_core", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _CODE_SYNTH = mod
+    try:
+        r = _CODE_SYNTH.code_synth(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="CODE_SYNTH", source="code_core",
+                    error=f"程序合成核拒绝: {e}", note="域外不猜不硬编")
+    return dict(ok=True, op="CODE_SYNTH", source="code_core",
+                credit="代码核(程序合成搜索+验算门)/非基因组",
+                core_id="CODE_SYNTH", trust="ok", reliability="ok",
+                note="合成程序对规格例exact;泛化以heldout_checked未见例"
+                     "实测为准,没给未见例不承诺", **r)
+
 def version_snapshot(ops):
     """任务级版本快照:任务图/code mode 开始时对所涉 op 快照版本。
     生命周期核记 op->version/enabled/safety_epoch(钉版真生效);
@@ -1358,6 +1407,8 @@ def call(task, _pin=None):
         r = dict(ok=False, error="QUOTE 只有代码核,无基因组对照")
     elif core == "genome" and op == "ANAGRAM":
         r = dict(ok=False, error="ANAGRAM 只有查表核,无基因组对照")
+    elif core == "genome" and op == "CODE_SYNTH":
+        r = dict(ok=False, error="CODE_SYNTH 只有代码核(合成搜索),无基因组对照")
     elif not reg["wired"]:
         r = dict(ok=False, error=f"{op} 已登记未接线:{reg['why']}",
                  tier=reg["tier"], reliable=reg["reliable"])
@@ -1418,6 +1469,9 @@ def call(task, _pin=None):
     elif op == "ANAGRAM":
         route = "lookup"
         r = _call_anagram(task)
+    elif op == "CODE_SYNTH":
+        route = "code"
+        r = _call_code_synth(task)
     elif reg.get("kind") == "hub_mapping":
         route = "lookup"
         r = _call_sym_map(op, task)

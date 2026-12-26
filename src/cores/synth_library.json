@@ -1,0 +1,58 @@
+{
+ "x%3": {
+  "code": "(x % 3)",
+  "size": 3,
+  "nvars": 1,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "x//2": {
+  "code": "(x // 2)",
+  "size": 3,
+  "nvars": 1,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "min(x,y)": {
+  "code": "(x if x <= y else y)",
+  "size": 5,
+  "nvars": 2,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "clamp(x,0,3)": {
+  "code": "max(0, min(x, min(3, abs(x))))",
+  "size": 8,
+  "nvars": 1,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "abs(x-y)": {
+  "code": "abs((x - y))",
+  "size": 4,
+  "nvars": 2,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "(x+y)%2": {
+  "code": "((x + y) % 2)",
+  "size": 5,
+  "nvars": 2,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "max(x,y)-min(x,y)": {
+  "code": "abs((x - y))",
+  "size": 4,
+  "nvars": 2,
+  "source": "synthesis_search",
+  "heldout": "200/200"
+ },
+ "x%2*10+x//2": {
+  "code": "((x // 2) + abs(((x % 2) * (-10))))",
+  "size": 9,
+  "nvars": 1,
+  "source": "synthesis_search+library",
+  "heldout": "200/200"
+ }
+}
