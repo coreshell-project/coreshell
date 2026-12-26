@@ -429,6 +429,243 @@ def _gc_content(t):
     return _r("GC 含量=(G+C)/长度",v,["DNA 序列 ACGT"],0<=v<=1)
 
 
+# ---- 物理/化学扩充 + 地理(古典公式事实,实现自写;前提校验+复算) ----
+def _velocity(t):
+    s=_num(t.get("distance"),"distance"); tt=_pos(t.get("time"),"time")
+    if s<0: raise ValueError("前提不满足:distance≥0")
+    return _r("v=s/t 平均速度",s/tt,["distance≥0","time>0"],True)
+def _acceleration(t):
+    dv=_num(t.get("delta_velocity"),"delta_velocity"); tt=_pos(t.get("time"),"time")
+    return _r("a=Δv/t 加速度",dv/tt,["time>0"],True)
+def _uniform_motion(t):
+    v0=_num(t.get("initial_velocity"),"initial_velocity"); a=_num(t.get("acceleration"),"acceleration"); tt=_num(t.get("time"),"time")
+    if tt<0: raise ValueError("前提不满足:time≥0")
+    s=v0*tt+0.5*a*tt*tt
+    return _r("s=v0t+at^2/2 匀加速位移",s,["time≥0"],True)
+def _free_fall(t):
+    tt=_num(t.get("time"),"time"); g=_pos(t.get("g",9.8),"g")
+    if tt<0: raise ValueError("前提不满足:time≥0")
+    return _r("h=gt^2/2,v=gt 自由落体(初速0)",dict(height=0.5*g*tt*tt,velocity=g*tt),["time≥0","g>0"],True)
+def _projectile(t):
+    v=_pos(t.get("velocity"),"velocity"); deg=_num(t.get("angle_deg"),"angle_deg"); g=_pos(t.get("g",9.8),"g")
+    if not 0<deg<90: raise ValueError("前提不满足:抛射角∈(0,90)")
+    th=math.radians(deg)
+    return _r("R=v^2·sin2θ/g,H=(v·sinθ)^2/2g,T=2v·sinθ/g 抛体(同高落地)",
+              dict(range=v*v*math.sin(2*th)/g,max_height=(v*math.sin(th))**2/(2*g),
+                   flight_time=2*v*math.sin(th)/g),["velocity>0","0<angle<90","g>0"],True)
+def _centripetal(t):
+    m=_pos(t.get("mass"),"mass"); v=_num(t.get("velocity"),"velocity"); r=_pos(t.get("radius"),"radius")
+    return _r("F=mv^2/r 向心力",m*v*v/r,["mass>0","radius>0"],True)
+def _gravitation(t):
+    m1=_pos(t.get("mass1"),"mass1"); m2=_pos(t.get("mass2"),"mass2"); r=_pos(t.get("distance"),"distance")
+    G=6.67430e-11; return _r("F=Gm1m2/r^2 万有引力(G=6.67430e-11 SI)",G*m1*m2/(r*r),["mass>0","distance>0"],True)
+def _work(t):
+    F=_num(t.get("force"),"force"); s=_num(t.get("distance"),"distance"); deg=_num(t.get("angle_deg",0),"angle_deg")
+    return _r("W=Fs·cosθ 功",F*s*math.cos(math.radians(deg)),["力/位移/夹角数值"],True)
+def _mech_power(t):
+    w=_num(t.get("work"),"work"); tt=_pos(t.get("time"),"time")
+    return _r("P=W/t 机械功率",w/tt,["time>0"],True)
+def _pressure(t):
+    F=_num(t.get("force"),"force"); A=_pos(t.get("area"),"area")
+    return _r("P=F/A 压强",F/A,["area>0"],True)
+def _density(t):
+    m=_num(t.get("mass"),"mass"); V=_pos(t.get("volume"),"volume")
+    if m<0: raise ValueError("前提不满足:mass≥0")
+    return _r("ρ=m/V 密度",m/V,["mass≥0","volume>0"],True)
+def _buoyancy(t):
+    rho=_pos(t.get("fluid_density"),"fluid_density"); V=_num(t.get("displaced_volume"),"displaced_volume"); g=_pos(t.get("g",9.8),"g")
+    if V<0: raise ValueError("前提不满足:displaced_volume≥0")
+    return _r("F=ρgV 阿基米德浮力",rho*g*V,["fluid_density>0","g>0"],True)
+def _torque(t):
+    F=_num(t.get("force"),"force"); r=_num(t.get("lever_arm"),"lever_arm"); deg=_num(t.get("angle_deg",90),"angle_deg")
+    return _r("τ=Fr·sinθ 力矩",F*r*math.sin(math.radians(deg)),["力/力臂/夹角数值"],True)
+def _hooke(t):
+    k=_pos(t.get("spring_constant"),"spring_constant"); x=_num(t.get("displacement"),"displacement")
+    return _r("F=-kx 胡克定律",-k*x,["spring_constant>0","弹性限度内"],True)
+def _heat(t):
+    m=_pos(t.get("mass"),"mass"); c=_pos(t.get("specific_heat"),"specific_heat"); dt=_num(t.get("delta_temperature"),"delta_temperature")
+    return _r("Q=mcΔT 热量",m*c*dt,["mass>0","specific_heat>0"],True)
+def _coulomb(t):
+    q1=_num(t.get("charge1"),"charge1"); q2=_num(t.get("charge2"),"charge2"); r=_pos(t.get("distance"),"distance")
+    k=8.9875517873681764e9
+    return _r("F=kq1q2/r^2 库仑定律(SI)",k*q1*q2/(r*r),["distance>0"],True)
+def _capacitance(t):
+    q=_num(t.get("charge"),"charge"); v=_num(t.get("voltage"),"voltage")
+    if v==0: raise ValueError("前提不满足:voltage≠0")
+    return _r("C=Q/V 电容",q/v,["voltage≠0"],True)
+def _resistance_series(t):
+    rs=t.get("resistances")
+    if not(isinstance(rs,list) and rs): raise ValueError("前提不满足:resistances 非空列表")
+    for r in rs:_pos(r,"resistance")
+    return _r("R=ΣRi 串联电阻",sum(rs),["全部>0"],True)
+def _resistance_parallel(t):
+    rs=t.get("resistances")
+    if not(isinstance(rs,list) and rs): raise ValueError("前提不满足:resistances 非空列表")
+    for r in rs:_pos(r,"resistance")
+    return _r("1/R=Σ1/Ri 并联电阻",1/sum(1/r for r in rs),["全部>0"],True)
+def _snell(t):
+    n1=_pos(t.get("n1"),"n1"); n2=_pos(t.get("n2"),"n2"); deg=_num(t.get("angle_deg"),"angle_deg")
+    if not 0<=deg<90: raise ValueError("前提不满足:入射角∈[0,90)")
+    s=n1*math.sin(math.radians(deg))/n2
+    if s>1: raise ValueError("全反射:无折射角,拒绝硬凑")
+    return _r("n1·sinθ1=n2·sinθ2 斯涅尔定律(折射角/度)",math.degrees(math.asin(s)),
+              ["n1,n2>0","入射角∈[0,90)","未全反射"],True)
+def _photon(t):
+    f=_pos(t.get("frequency"),"frequency"); h=6.62607015e-34
+    return _r("E=hf 光子能量(h=6.62607015e-34 J·s)",h*f,["frequency>0"],True)
+def _einstein(t):
+    m=_num(t.get("mass"),"mass"); c=299792458.0
+    if m<0: raise ValueError("前提不满足:mass≥0")
+    return _r("E=mc^2 质能方程(SI)",m*c*c,["mass≥0"],True)
+def _moles_from_mass(t):
+    m=_num(t.get("mass"),"mass"); M=_pos(t.get("molar_mass"),"molar_mass")
+    if m<0: raise ValueError("前提不满足:mass≥0")
+    return _r("n=m/M 物质的量",m/M,["mass≥0","molar_mass>0"],True)
+def _avogadro(t):
+    n=_num(t.get("moles"),"moles")
+    if n<0: raise ValueError("前提不满足:moles≥0")
+    return _r("N=n·NA 粒子数(NA=6.02214076e23)",n*6.02214076e23,["moles≥0"],True)
+def _mass_percent(t):
+    part=_num(t.get("part_mass"),"part_mass"); total=_pos(t.get("total_mass"),"total_mass")
+    if part<0 or part>total: raise ValueError("前提不满足:0≤part≤total")
+    return _r("质量分数=part/total×100%",part/total*100,["0≤part≤total"],True)
+def _ppm(t):
+    part=_num(t.get("part_mass"),"part_mass"); total=_pos(t.get("total_mass"),"total_mass")
+    if part<0 or part>total: raise ValueError("前提不满足:0≤part≤total")
+    return _r("ppm=part/total×10^6",part/total*1e6,["0≤part≤total"],True)
+def _poh(t):
+    ph=_num(t.get("ph"),"ph")
+    if not 0<=ph<=14: raise ValueError("前提不满足:pH∈[0,14](25°C)")
+    return _r("pH+pOH=14(25°C)",14-ph,["pH∈[0,14]","25°C"],True)
+def _henderson(t):
+    pka=_num(t.get("pka"),"pka"); ratio=_pos(t.get("base_acid_ratio"),"base_acid_ratio")
+    return _r("pH=pKa+log10([A-]/[HA]) Henderson-Hasselbalch",pka+math.log10(ratio),["ratio>0"],True)
+def _gibbs(t):
+    dh=_num(t.get("delta_h"),"delta_h"); T=_pos(t.get("temperature_k"),"temperature_k"); ds=_num(t.get("delta_s"),"delta_s")
+    v=dh-T*ds
+    return _r("ΔG=ΔH-TΔS 吉布斯自由能",v,["temperature_k>0"],True)|dict(spontaneous=v<0)
+def _beer_lambert(t):
+    eps=_pos(t.get("molar_absorptivity"),"molar_absorptivity"); b=_pos(t.get("path_length"),"path_length"); c=_num(t.get("concentration"),"concentration")
+    if c<0: raise ValueError("前提不满足:concentration≥0")
+    return _r("A=εbc Beer-Lambert 吸光度",eps*b*c,["ε,b>0","c≥0"],True)
+def _freezing_depression(t):
+    kf=_pos(t.get("kf"),"kf"); mol=_num(t.get("molality"),"molality"); i=_pos(t.get("vant_hoff",1),"vant_hoff")
+    if mol<0: raise ValueError("前提不满足:molality≥0")
+    return _r("ΔTf=i·Kf·m 凝固点降低",i*kf*mol,["kf>0","molality≥0"],True)
+def _osmotic(t):
+    c=_num(t.get("concentration"),"concentration"); T=_pos(t.get("temperature_k"),"temperature_k"); i=_pos(t.get("vant_hoff",1),"vant_hoff")
+    if c<0: raise ValueError("前提不满足:concentration≥0")
+    R=8.314462618
+    return _r("π=iCRT 渗透压(SI:mol/m^3)",i*c*R*T,["c≥0","T>0 K"],True)
+def _dalton(t):
+    ps=t.get("partial_pressures")
+    if not(isinstance(ps,list) and ps): raise ValueError("前提不满足:partial_pressures 非空")
+    for p in ps:
+        _num(p,"pressure")
+        if p<0: raise ValueError("前提不满足:分压≥0")
+    return _r("P=ΣPi 道尔顿分压定律",sum(ps),["分压≥0"],True)
+def _graham(t):
+    m1=_pos(t.get("molar_mass1"),"molar_mass1"); m2=_pos(t.get("molar_mass2"),"molar_mass2")
+    return _r("rate1/rate2=√(M2/M1) 格雷姆扩散定律",math.sqrt(m2/m1),["molar_mass>0"],True)
+def _first_order(t):
+    c0=_pos(t.get("initial_concentration"),"initial_concentration"); k=_num(t.get("rate_constant"),"rate_constant"); tt=_num(t.get("time"),"time")
+    if k<0 or tt<0: raise ValueError("前提不满足:k,time≥0")
+    return _r("ln(C0/C)=kt 一级反应(C)",c0*math.exp(-k*tt),["C0>0","k,time≥0"],True)
+def _weighted_atomic_mass(t):
+    masses,fracs=t.get("isotope_masses"),t.get("abundances")
+    if not(isinstance(masses,list) and isinstance(fracs,list) and len(masses)==len(fracs)>=1):
+        raise ValueError("前提不满足:isotope_masses/abundances 等长非空")
+    for m in masses:_pos(m,"isotope_mass")
+    for f in fracs:
+        _num(f,"abundance")
+        if f<0 or f>1: raise ValueError("前提不满足:丰度∈[0,1]")
+    if abs(sum(fracs)-1)>1e-9: raise ValueError("前提不满足:丰度和=1")
+    return _r("平均原子量=Σ 质量×丰度",sum(m*f for m,f in zip(masses,fracs)),["丰度和=1"],True)
+def _haversine(t):
+    lat1=_num(t.get("lat1"),"lat1"); lon1=_num(t.get("lon1"),"lon1")
+    lat2=_num(t.get("lat2"),"lat2"); lon2=_num(t.get("lon2"),"lon2")
+    for la in (lat1,lat2):
+        if not -90<=la<=90: raise ValueError("前提不满足:纬度∈[-90,90]")
+    for lo in (lon1,lon2):
+        if not -180<=lo<=180: raise ValueError("前提不满足:经度∈[-180,180]")
+    R=6371.0088; p1,p2=math.radians(lat1),math.radians(lat2)
+    dp=math.radians(lat2-lat1); dl=math.radians(lon2-lon1)
+    a=math.sin(dp/2)**2+math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2
+    return _r("Haversine 大圆距离(km,R=6371.0088)",2*R*math.asin(math.sqrt(a)),
+              ["纬度∈[-90,90]","经度∈[-180,180]"],True)
+def _bearing(t):
+    lat1=_num(t.get("lat1"),"lat1"); lon1=_num(t.get("lon1"),"lon1")
+    lat2=_num(t.get("lat2"),"lat2"); lon2=_num(t.get("lon2"),"lon2")
+    for la in (lat1,lat2):
+        if not -90<=la<=90: raise ValueError("前提不满足:纬度∈[-90,90]")
+    p1,p2=math.radians(lat1),math.radians(lat2); dl=math.radians(lon2-lon1)
+    y=math.sin(dl)*math.cos(p2); x=math.cos(p1)*math.sin(p2)-math.sin(p1)*math.cos(p2)*math.cos(dl)
+    return _r("初始方位角(度,正北顺时针)",(math.degrees(math.atan2(y,x))+360)%360,["纬度∈[-90,90]"],True)
+def _map_scale(t):
+    map_d=_num(t.get("map_distance"),"map_distance"); scale=_pos(t.get("scale_denominator"),"scale_denominator")
+    if map_d<0: raise ValueError("前提不满足:map_distance≥0")
+    return _r("实地距离=图上距离×比例尺分母(同单位)",map_d*scale,["map_distance≥0","scale>0"],True)
+def _timezone_offset(t):
+    lon=_num(t.get("longitude"),"longitude")
+    if not -180<=lon<=180: raise ValueError("前提不满足:经度∈[-180,180]")
+    return _r("地方时差=经度/15 小时(东正西负)",lon/15,["经度∈[-180,180]"],True)
+def _utm_zone(t):
+    lon=_num(t.get("longitude"),"longitude")
+    if not -180<=lon<180: raise ValueError("前提不满足:经度∈[-180,180)")
+    return _r("UTM 带号=floor((经度+180)/6)+1",int((lon+180)//6)+1,["经度∈[-180,180)"],True)
+def _population_density(t):
+    pop=_num(t.get("population"),"population"); area=_pos(t.get("area"),"area")
+    if pop<0: raise ValueError("前提不满足:population≥0")
+    return _r("人口密度=人口/面积",pop/area,["population≥0","area>0"],True)
+def _natural_increase(t):
+    b=_num(t.get("birth_rate"),"birth_rate"); d=_num(t.get("death_rate"),"death_rate")
+    if b<0 or d<0: raise ValueError("前提不满足:出生率/死亡率≥0")
+    return _r("自然增长率=出生率-死亡率(同口径)",b-d,["率≥0"],True)
+def _urbanization(t):
+    urban=_num(t.get("urban_population"),"urban_population"); total=_pos(t.get("total_population"),"total_population")
+    if urban<0 or urban>total: raise ValueError("前提不满足:0≤城镇人口≤总人口")
+    return _r("城镇化率=城镇人口/总人口×100%",urban/total*100,["0≤urban≤total"],True)
+def _slope(t):
+    rise=_num(t.get("rise"),"rise"); run=_pos(t.get("run"),"run")
+    return _r("坡度=rise/run,坡角=atan(rise/run)",dict(gradient=rise/run,angle_deg=math.degrees(math.atan(rise/run))),["run>0"],True)
+def _discharge(t):
+    A=_num(t.get("cross_section_area"),"cross_section_area"); v=_num(t.get("velocity"),"velocity")
+    if A<0 or v<0: raise ValueError("前提不满足:断面面积/流速≥0")
+    return _r("Q=Av 河流流量",A*v,["A,v≥0"],True)
+def _lapse_rate(t):
+    t0=_num(t.get("surface_temperature"),"surface_temperature"); alt=_num(t.get("altitude_km"),"altitude_km")
+    return _r("T≈T0-6.5·高度(km) 环境直减率(近似)",t0-6.5*alt,["近似公式"],True)
+def _dew_point(t):
+    T=_num(t.get("temperature_c"),"temperature_c"); rh=_num(t.get("relative_humidity_percent"),"relative_humidity_percent")
+    if not 0<rh<=100: raise ValueError("前提不满足:相对湿度∈(0,100]%")
+    a,b=17.27,237.7; alpha=a*T/(b+T)+math.log(rh/100)
+    return _r("Magnus 公式露点(°C,近似)",b*alpha/(a-alpha),["RH∈(0,100]%","近似公式"],True)
+def _coriolis(t):
+    lat=_num(t.get("latitude"),"latitude")
+    if not -90<=lat<=90: raise ValueError("前提不满足:纬度∈[-90,90]")
+    return _r("f=2Ω·sinφ 科里奥利参数(Ω=7.2921e-5 rad/s)",2*7.2921e-5*math.sin(math.radians(lat)),["纬度∈[-90,90]"],True)
+def _solar_declination(t):
+    day=_int(t.get("day_of_year"),"day_of_year")
+    if not 1<=day<=366: raise ValueError("前提不满足:day_of_year∈[1,366]")
+    return _r("δ≈-23.44°·cos(360/365·(N+10)) 太阳赤纬(近似)",
+              -23.44*math.cos(math.radians(360/365*(day+10))),["day∈[1,366]","近似公式"],True)
+def _degree_length(t):
+    lat=_num(t.get("latitude"),"latitude")
+    if not -90<=lat<=90: raise ValueError("前提不满足:纬度∈[-90,90]")
+    return _r("经度1°长≈111.32·cosφ km,纬度1°≈110.57 km(近似)",
+              dict(longitude_degree_km=111.32*math.cos(math.radians(lat)),latitude_degree_km=110.57),
+              ["纬度∈[-90,90]","近似公式"],True)
+def _mercator_y(t):
+    lat=_num(t.get("latitude"),"latitude")
+    if not -85<lat<85: raise ValueError("前提不满足:墨卡托纬度∈(-85,85)")
+    return _r("y=ln(tan(π/4+φ/2)) 墨卡托投影纵坐标(单位球)",
+              math.log(math.tan(math.pi/4+math.radians(lat)/2)),["纬度∈(-85,85)"],True)
+def _rainfall_volume(t):
+    depth=_num(t.get("depth_mm"),"depth_mm"); area=_num(t.get("area_m2"),"area_m2")
+    if depth<0 or area<0: raise ValueError("前提不满足:雨深/面积≥0")
+    return _r("降水量体积=雨深(mm)/1000×面积(m²) 立方米",depth/1000*area,["depth,area≥0"],True)
+
+
 THEOREMS = {
     "pythagoras": ("勾股定理", _pythagoras),
     "law_of_cosines": ("余弦定理", _law_cos),
@@ -491,7 +728,164 @@ THEOREMS = {
     "hardy_weinberg": ("Hardy-Weinberg 平衡", _hardy, "biology"),
     "exponential_growth": ("指数增长", _exp_growth, "biology"),
     "gc_content": ("GC 含量", _gc_content, "biology"),
+    "velocity": ("平均速度", _velocity, "physics"),
+    "acceleration": ("加速度", _acceleration, "physics"),
+    "uniform_motion": ("匀加速位移", _uniform_motion, "physics"),
+    "free_fall": ("自由落体", _free_fall, "physics"),
+    "projectile": ("抛体运动", _projectile, "physics"),
+    "centripetal_force": ("向心力", _centripetal, "physics"),
+    "gravitation": ("万有引力", _gravitation, "physics"),
+    "work": ("功", _work, "physics"),
+    "mechanical_power": ("机械功率", _mech_power, "physics"),
+    "pressure": ("压强", _pressure, "physics"),
+    "density": ("密度", _density, "physics"),
+    "buoyancy": ("阿基米德浮力", _buoyancy, "physics"),
+    "torque": ("力矩", _torque, "physics"),
+    "hooke_law": ("胡克定律", _hooke, "physics"),
+    "heat": ("热量", _heat, "physics"),
+    "coulomb_law": ("库仑定律", _coulomb, "physics"),
+    "capacitance": ("电容", _capacitance, "physics"),
+    "resistance_series": ("串联电阻", _resistance_series, "physics"),
+    "resistance_parallel": ("并联电阻", _resistance_parallel, "physics"),
+    "snell_law": ("斯涅尔定律", _snell, "physics"),
+    "photon_energy": ("光子能量", _photon, "physics"),
+    "mass_energy": ("质能方程", _einstein, "physics"),
+    "moles_from_mass": ("物质的量", _moles_from_mass, "chemistry"),
+    "avogadro": ("粒子数", _avogadro, "chemistry"),
+    "mass_percent": ("质量分数", _mass_percent, "chemistry"),
+    "ppm": ("ppm 浓度", _ppm, "chemistry"),
+    "poh": ("pOH", _poh, "chemistry"),
+    "henderson_hasselbalch": ("Henderson-Hasselbalch", _henderson, "chemistry"),
+    "gibbs_free_energy": ("吉布斯自由能", _gibbs, "chemistry"),
+    "beer_lambert": ("Beer-Lambert 吸光度", _beer_lambert, "chemistry"),
+    "freezing_point_depression": ("凝固点降低", _freezing_depression, "chemistry"),
+    "osmotic_pressure": ("渗透压", _osmotic, "chemistry"),
+    "dalton_partial_pressure": ("道尔顿分压", _dalton, "chemistry"),
+    "graham_diffusion": ("格雷姆扩散", _graham, "chemistry"),
+    "first_order_kinetics": ("一级反应动力学", _first_order, "chemistry"),
+    "weighted_atomic_mass": ("平均原子量", _weighted_atomic_mass, "chemistry"),
+    "haversine_distance": ("大圆距离", _haversine, "geography"),
+    "bearing": ("初始方位角", _bearing, "geography"),
+    "map_scale": ("比例尺实地距离", _map_scale, "geography"),
+    "timezone_offset": ("地方时差", _timezone_offset, "geography"),
+    "utm_zone": ("UTM 带号", _utm_zone, "geography"),
+    "population_density": ("人口密度", _population_density, "geography"),
+    "natural_increase_rate": ("人口自然增长率", _natural_increase, "geography"),
+    "urbanization_rate": ("城镇化率", _urbanization, "geography"),
+    "slope": ("坡度坡角", _slope, "geography"),
+    "river_discharge": ("河流流量", _discharge, "geography"),
+    "lapse_rate": ("气温直减率", _lapse_rate, "geography"),
+    "dew_point": ("露点", _dew_point, "geography"),
+    "coriolis_parameter": ("科里奥利参数", _coriolis, "geography"),
+    "solar_declination": ("太阳赤纬", _solar_declination, "geography"),
+    "degree_length": ("经纬度一度长", _degree_length, "geography"),
+    "mercator_y": ("墨卡托纵坐标", _mercator_y, "geography"),
+    "rainfall_volume": ("降水量体积", _rainfall_volume, "geography"),
 }
+
+# ---- 参数化公式目录:条目=公式×参数网格,全量执行验算 ----
+def build_catalog():
+    entries = []
+    def add(name, case):
+        entries.append(dict(id=f"{name}#{len(entries)}", family=name,
+                            case=dict(theorem=name, **case)))
+    grids = {
+        "velocity": [dict(distance=d, time=t) for d in (0,10,100,1000) for t in (1,2,5,10)],
+        "acceleration": [dict(delta_velocity=d, time=t) for d in (-10,0,10,30) for t in (1,3,10)],
+        "uniform_motion": [dict(initial_velocity=v, acceleration=a, time=t)
+                           for v in (0,5,10) for a in (-2,0,3) for t in (1,5,10)],
+        "free_fall": [dict(time=t) for t in (0,1,2,3,5,10)],
+        "projectile": [dict(velocity=v, angle_deg=a) for v in (10,20,50) for a in (15,30,45,60,75)],
+        "centripetal_force": [dict(mass=m, velocity=v, radius=r)
+                              for m in (1,2,10) for v in (5,10) for r in (1,5)],
+        "gravitation": [dict(mass1=a, mass2=b, distance=r)
+                        for a in (1,5.97e24) for b in (1,70) for r in (1,6.37e6)],
+        "work": [dict(force=f, distance=s, angle_deg=a)
+                 for f in (10,100) for s in (1,5) for a in (0,30,60,90)],
+        "mechanical_power": [dict(work=w, time=t) for w in (100,1000) for t in (1,10,60)],
+        "pressure": [dict(force=f, area=a) for f in (10,100,1000) for a in (0.5,1,2)],
+        "density": [dict(mass=m, volume=v) for m in (1,10,100) for v in (1,2,5)],
+        "buoyancy": [dict(fluid_density=rho, displaced_volume=v)
+                     for rho in (1000,1025,800) for v in (0.1,1,10)],
+        "torque": [dict(force=f, lever_arm=r, angle_deg=a)
+                   for f in (10,50) for r in (0.5,2) for a in (30,90)],
+        "hooke_law": [dict(spring_constant=k, displacement=x)
+                      for k in (10,100,1000) for x in (-0.1,0,0.1,0.5)],
+        "heat": [dict(mass=m, specific_heat=4186, delta_temperature=dt)
+                 for m in (0.5,1,2) for dt in (-10,10,50)],
+        "coulomb_law": [dict(charge1=a, charge2=b, distance=r)
+                        for a in (1e-6,-1e-6) for b in (2e-6,) for r in (0.1,1)],
+        "capacitance": [dict(charge=q, voltage=v) for q in (1e-6,1e-3) for v in (5,12,220)],
+        "resistance_series": [dict(resistances=rs) for rs in ([10,20],[100,200,300],[5])],
+        "resistance_parallel": [dict(resistances=rs) for rs in ([10,10],[100,200],[6,3,2])],
+        "snell_law": [dict(n1=1.0, n2=n2, angle_deg=a) for n2 in (1.33,1.5) for a in (0,30,45,60)],
+        "photon_energy": [dict(frequency=f) for f in (1e14,5e14,1e15)],
+        "mass_energy": [dict(mass=m) for m in (0,1e-3,1)],
+        "moles_from_mass": [dict(mass=m, molar_mass=M) for m in (18,36,100) for M in (18,44,58.5)],
+        "avogadro": [dict(moles=n) for n in (0,0.5,1,2,10)],
+        "mass_percent": [dict(part_mass=p, total_mass=t) for p in (5,25) for t in (100,200)],
+        "ppm": [dict(part_mass=p, total_mass=1000000) for p in (1,50,500)],
+        "poh": [dict(ph=v) for v in (0,1,7,13,14)],
+        "henderson_hasselbalch": [dict(pka=4.76, base_acid_ratio=r) for r in (0.1,1,10)],
+        "gibbs_free_energy": [dict(delta_h=h, temperature_k=298, delta_s=s)
+                              for h in (-100,100) for s in (-0.1,0.1)],
+        "beer_lambert": [dict(molar_absorptivity=e, path_length=1, concentration=c)
+                         for e in (100,1000) for c in (0.001,0.01)],
+        "freezing_point_depression": [dict(kf=1.86, molality=m, vant_hoff=i)
+                                      for m in (0.1,1) for i in (1,2)],
+        "osmotic_pressure": [dict(concentration=c, temperature_k=298) for c in (10,100,1000)],
+        "dalton_partial_pressure": [dict(partial_pressures=ps) for ps in ([21,79],[50,30,20])],
+        "graham_diffusion": [dict(molar_mass1=a, molar_mass2=b)
+                             for a in (2,32) for b in (32,44)],
+        "first_order_kinetics": [dict(initial_concentration=1, rate_constant=k, time=t)
+                                 for k in (0.1,0.5) for t in (0,1,10)],
+        "weighted_atomic_mass": [dict(isotope_masses=[35,37], abundances=[0.75,0.25]),
+                                 dict(isotope_masses=[12,13], abundances=[0.99,0.01])],
+        "haversine_distance": [dict(lat1=0, lon1=0, lat2=la, lon2=lo)
+                               for la in (0,30,60) for lo in (10,90,180)],
+        "bearing": [dict(lat1=0, lon1=0, lat2=la, lon2=lo)
+                    for la in (10,-10) for lo in (10,-10)],
+        "map_scale": [dict(map_distance=d, scale_denominator=s)
+                      for d in (1,5) for s in (10000,50000,1000000)],
+        "timezone_offset": [dict(longitude=lo) for lo in (-180,-75,0,120,180)],
+        "utm_zone": [dict(longitude=lo) for lo in (-180,-177,0,117,179)],
+        "population_density": [dict(population=p, area=a)
+                               for p in (1000,1000000) for a in (10,100)],
+        "natural_increase_rate": [dict(birth_rate=b, death_rate=d)
+                                  for b in (10,20) for d in (5,15)],
+        "urbanization_rate": [dict(urban_population=u, total_population=100)
+                              for u in (0,50,65,100)],
+        "slope": [dict(rise=r, run=100) for r in (0,5,20,100)],
+        "river_discharge": [dict(cross_section_area=a, velocity=v)
+                            for a in (10,100) for v in (0.5,2)],
+        "lapse_rate": [dict(surface_temperature=25, altitude_km=h) for h in (0,1,3,8)],
+        "dew_point": [dict(temperature_c=t, relative_humidity_percent=rh)
+                      for t in (10,25,35) for rh in (30,60,100)],
+        "coriolis_parameter": [dict(latitude=la) for la in (-60,-30,0,30,60,90)],
+        "solar_declination": [dict(day_of_year=d) for d in (1,80,172,266,355)],
+        "degree_length": [dict(latitude=la) for la in (0,30,60,90)],
+        "mercator_y": [dict(latitude=la) for la in (-60,-30,0,30,60)],
+        "rainfall_volume": [dict(depth_mm=d, area_m2=a) for d in (1,10,50) for a in (100,10000)],
+        "newton_second": [dict(mass=m, acceleration=a) for m in (1,10) for a in (2,9.8)],
+        "kinetic_energy": [dict(mass=m, velocity=v) for m in (1,5) for v in (2,10)],
+        "ohm_law": [dict(current=i, resistance=r) for i in (0.5,2) for r in (5,100)],
+        "ideal_gas": [dict(moles=n, temperature_k=298, volume=v) for n in (1,2) for v in (0.01,0.024)],
+        "ph": [dict(h_concentration=c) for c in (1,1e-3,1e-7,1e-14)],
+        "molarity": [dict(moles=n, volume_l=v) for n in (0.5,1) for v in (0.5,2)],
+        "dilution": [dict(c1=1, v1=v1, v2=v2) for v1 in (10,50) for v2 in (100,500)],
+        "half_life": [dict(initial=100, time=t, half_life=10) for t in (0,10,20,50)],
+    }
+    for name, cases in grids.items():
+        for case in cases:
+            add(name, case)
+    return entries
+
+_CATALOG = None
+def catalog():
+    global _CATALOG
+    if _CATALOG is None:
+        _CATALOG = build_catalog()
+    return _CATALOG
 
 def theorem(task):
     name = task.get("theorem")
@@ -499,10 +893,22 @@ def theorem(task):
         fields = {}
         for k, v in THEOREMS.items():
             fields.setdefault(v[2] if len(v) > 2 else "mathematics", []).append(k)
+        cat = catalog()
+        from collections import Counter
         return dict(theorems={k: v[0] for k, v in THEOREMS.items()},
                     fields={k: len(v) for k, v in fields.items()},
-                    count=len(THEOREMS), verified=True, theorem_source=SOURCE,
-                    result=len(THEOREMS))
+                    count=len(THEOREMS), catalog_entries=len(cat),
+                    catalog_by_family=dict(Counter(e["family"] for e in cat)),
+                    verified=True, theorem_source=SOURCE,
+                    result=len(THEOREMS),
+                    note="目录条目=公式×参数网格;公式数与条目数分开报")
+    if name == "catalog_entry":
+        cat = catalog(); idx = task.get("index")
+        if isinstance(idx, bool) or not isinstance(idx, int) or not 0 <= idx < len(cat):
+            raise ValueError(f"index 须在 0..{len(cat)-1}")
+        e = cat[idx]; r = theorem(dict(e["case"]))
+        r.update(catalog_id=e["id"], family=e["family"])
+        return r
     if name not in THEOREMS:
         raise ValueError(f"定理库没有 {name!r},拒绝硬凑;可用 theorem=list 查目录")
     entry = THEOREMS[name]

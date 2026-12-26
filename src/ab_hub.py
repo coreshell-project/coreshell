@@ -173,10 +173,10 @@ REGISTRY = {
                     domain="examples输入输出例(>=3例,1-3变量,输入整数/字符串/整数列表,输出可布尔谓词);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记自动抽宏;workers CPU分片",
                     reliable="合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
                     wired=True, kind="hub_mapping"),
-    "THEOREM": dict(tier="定理公式·查表代码核(Mathlib目录对照)",
+    "THEOREM": dict(tier="定理公式·查表代码核(114条/8领域/382参数化目录)",
                     config="cores/theorem_core.py:theorem",
                     weights=None, seeds=(),
-                    domain="theorem=定理名(61条:数学25/物理8/化学6/经济金融6/统计6/计算机6/生物4)或list查目录;参数按定理",
+                    domain="theorem=定理名(114条:数学25/物理30/化学20/地理17/经济金融6/统计6/计算机6/生物4)或list查目录或catalog_entry按index;参数按定理",
                     reliable="前提校验不满足拒绝不硬套;结论独立复算验算门;定理目录对照Mathlib(Apache-2.0),实现自写不复制源码;库外定理拒绝;无基因组对照",
                     wired=True, kind="hub_mapping"),
     "ALGORITHM": dict(tier="算法·代码核(23模板/1454参数化目录条目)",
@@ -184,6 +184,24 @@ REGISTRY = {
                     weights=None, seeds=(),
                     domain="algorithm=算法名(排序/二分/图BFS-DFS-Dijkstra-Bellman-Floyd-拓扑-并查集-MST/DP背包凑币LCS编辑距离LIS/字符串匹配回文/素数筛模幂/凸包面积/卡特兰)或list查目录或catalog_entry按index执行目录条目;参数按算法",
                     reliable="输入校验+结果验算门;目录条目=模板x参数x确定性用例1454条全量验算,模板23个分开报;域外拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
+    "CODE_GRAMMAR": dict(tier="编程语言语法·代码核(14规则/619参数化目录)",
+                    config="cores/grammar_core.py:code_grammar",
+                    weights=None, seeds=(),
+                    domain="rule=syntax_check/identifier_check/keyword_check/keyword_list/operator_precedence/literal_check/comment_syntax/semicolon_required/string_quotes/indent_check/bracket_balance/json_syntax/regex_valid/html_tag_balance或list或catalog_entry;language=python/javascript/java/c/cpp/go/rust/sql",
+                    reliable="固定规则判定:Python ast真解析,其余语言括号/字符串/注释平衡子集(非完整编译)如实标;目录619条=模板x参数x期望全量验算;域外拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
+    "EN_GRAMMAR": dict(tier="英语语法·代码核(12规则/3037参数化目录)",
+                    config="cores/grammar_core.py:en_grammar",
+                    weights=None, seeds=(),
+                    domain="rule=verb_forms/plural/comparative/article/possessive/adverb_formation/subject_verb/tense_form/negation/question_form/pronoun/contraction或list或catalog_entry;参数按规则",
+                    reliable="不规则表+规则变化生成;目录3037条全量验算;表外缩写拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
+    "ZH_GRAMMAR": dict(tier="中文语法·代码核(10规则/1032参数化目录)",
+                    config="cores/grammar_core.py:zh_grammar",
+                    weights=None, seeds=(),
+                    domain="rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
+                    reliable="量词/标点/的得地/数字读法/拼音标调/简繁对照固定规则;目录1032条全量验算;表外量词拒绝;无基因组对照",
                     wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",
                      weights=None, seeds=(140, 141),
@@ -1389,6 +1407,29 @@ def _call_algorithm(task):
                 credit="代码核(算法库)/非基因组", core_id="ALGORITHM",
                 trust="ok", reliability="ok", **r)
 
+_GRAMMAR = None
+
+def _call_grammar(op, task):
+    global _GRAMMAR
+    if _GRAMMAR is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "grammar_core.py")
+        spec = importlib.util.spec_from_file_location("grammar_core", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _GRAMMAR = mod
+    fn = {"CODE_GRAMMAR": _GRAMMAR.code_grammar,
+          "EN_GRAMMAR": _GRAMMAR.en_grammar,
+          "ZH_GRAMMAR": _GRAMMAR.zh_grammar}[op]
+    try:
+        r = fn(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op=op, source="code_core",
+                    error=f"语法核拒绝: {e}", note="固定规则外不硬判")
+    return dict(ok=True, op=op, source="code_core",
+                credit="代码核(固定语法规则)/非基因组", core_id=op,
+                trust="ok", reliability="ok", **r)
+
 def version_snapshot(ops):
     """任务级版本快照:任务图/code mode 开始时对所涉 op 快照版本。
     生命周期核记 op->version/enabled/safety_epoch(钉版真生效);
@@ -1482,6 +1523,9 @@ def call(task, _pin=None):
         r = dict(ok=False, error="CODE_SYNTH 只有代码核(合成搜索),无基因组对照")
     elif core == "genome" and op == "THEOREM":
         r = dict(ok=False, error="THEOREM 只有查表代码核,无基因组对照")
+    elif core == "genome" and op in ("ALGORITHM", "CODE_GRAMMAR",
+                                      "EN_GRAMMAR", "ZH_GRAMMAR"):
+        r = dict(ok=False, error=f"{op} 只有代码核,无基因组对照")
     elif not reg["wired"]:
         r = dict(ok=False, error=f"{op} 已登记未接线:{reg['why']}",
                  tier=reg["tier"], reliable=reg["reliable"])
@@ -1551,6 +1595,9 @@ def call(task, _pin=None):
     elif op == "ALGORITHM":
         route = "code"
         r = _call_algorithm(task)
+    elif op in ("CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR"):
+        route = "code"
+        r = _call_grammar(op, task)
     elif reg.get("kind") == "hub_mapping":
         route = "lookup"
         r = _call_sym_map(op, task)

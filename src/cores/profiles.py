@@ -22,18 +22,19 @@ profile 定义只管「哪类核能进」,不改核本身:
 """
 
 LOOKUP_OPS = ("DATE", "STATS", "EN_FORM", "BASE", "CALC", "CONVERT",
-              "ROUTE_GRID", "EN_PAST_WORD", "ASK", "ANAGRAM", "CODE_SYNTH", "THEOREM", "ALGORITHM")
+              "ROUTE_GRID", "EN_PAST_WORD", "ASK", "ANAGRAM", "CODE_SYNTH", "THEOREM", "ALGORITHM",
+              "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR")
 
 PROFILES = {
     "full": "全部核(默认,不带 profile 等同此档)",
     "exact": "只许代码/查表/编译/路由器,基因组核不进",
     "research": "全部核,基因组对照显式可用,事件单独标注",
-    "text": "文本小集:QUOTE/SYM_*/EN_*/ANAGRAM/ASK",
+    "text": "文本小集:QUOTE/SYM_*/EN_*/ANAGRAM/ASK/语法三核",
     "calc": "计算小集:CALC/DATE/STATS/CONVERT/BASE/ROUTE_GRID/ASK/BINADD/CODE_SYNTH",
 }
 
 _TEXT_PREFIXES = ("SYM_", "EN_")
-_TEXT_OPS = ("QUOTE", "ASK", "ANAGRAM")
+_TEXT_OPS = ("QUOTE", "ASK", "ANAGRAM", "CODE_GRAMMAR", "EN_GRAMMAR", "ZH_GRAMMAR")
 _CALC_OPS = ("CALC", "DATE", "STATS", "CONVERT", "BASE", "ROUTE_GRID", "ASK",
              "BINADD", "CODE_SYNTH", "THEOREM", "ALGORITHM")
 

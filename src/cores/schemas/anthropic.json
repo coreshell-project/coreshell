@@ -1,5 +1,35 @@
 [
  {
+  "name": "coreshell_algorithm",
+  "description": "CoreShell core ALGORITHM [code] domain: algorithm=算法名(23模板)或list查目录或catalog_entry按index;参数按算法; input: algorithm: 算法名/list/catalog_entry; 其余参数按算法; output: result/verified/complexity/premises_checked; reliability: 输入校验+结果验算;目录1454条=模板x参数x确定性用例全量验算;域外拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "algorithm": {
+     "type": "string"
+    },
+    "n": {
+     "type": "integer"
+    },
+    "edges": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     }
+    }
+   },
+   "required": [
+    "algorithm",
+    "n",
+    "edges"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
   "name": "coreshell_anagram",
   "description": "CoreShell core ANAGRAM [lookup] domain: words单词列表或letters字母串合并成字母池(a-z,1-64字母);输出词表内能拼的最长词与并列词,每字母用量不超过池量; input: words: str[](单词列表,合并字母池) 或 letters: str(字母串); top_n: int(可选,默认10,并列词返回上限); output: result: 最长词(查无为null弃权); words: 并列最长词列表; length/ties_total; leftover: 剩余字母; wordlist_size/wordlist_source (查表核exact,域外拒绝); reliability: 对登记词表exact:370079词全量搜+逐字母验算;词表dwyl/english-words(Unlicense)广而杂含生僻词,词表外词不承诺;查无词弃权result=None;非字母/空池/超64字母拒绝不猜;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
   "input_schema": {
@@ -176,6 +206,28 @@
    },
    "required": [
     "expr"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "coreshell_code_grammar",
+  "description": "CoreShell core CODE_GRAMMAR [code] domain: rule=syntax_check/identifier_check/keyword_check/keyword_list/operator_precedence/literal_check/comment_syntax/semicolon_required/string_quotes/indent_check/bracket_balance/json_syntax/regex_valid/html_tag_balance或list或catalog_entry;language=python/javascript/java/c/cpp/go/rust/sql; input: rule: 规则名/list/catalog_entry; 其余参数按规则; output: result/verified/premises_checked; reliability: Python ast真解析;其余语言括号/字符串/注释平衡子集如实标;目录619条全量验算;域外拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "rule": {
+     "type": "string"
+    },
+    "language": {
+     "type": "string"
+    },
+    "code": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "rule"
    ],
    "additionalProperties": false
   }
@@ -380,6 +432,34 @@
    "required": [
     "word",
     "form"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "coreshell_en_grammar",
+  "description": "CoreShell core EN_GRAMMAR [code] domain: rule=verb_forms/plural/comparative/article/possessive/adverb_formation/subject_verb/tense_form/negation/question_form/pronoun/contraction或list或catalog_entry;参数按规则; input: rule: 规则名/list/catalog_entry; 其余参数按规则; output: result/verified/premises_checked; reliability: 不规则表+规则变化;目录3037条全量验算;表外缩写拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "rule": {
+     "type": "string"
+    },
+    "verb": {
+     "type": "string"
+    },
+    "tense": {
+     "type": "string"
+    },
+    "person": {
+     "type": "integer"
+    },
+    "number": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "rule"
    ],
    "additionalProperties": false
   }
@@ -818,9 +898,7 @@
      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
@@ -834,9 +912,7 @@
      "type": "string"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
@@ -858,9 +934,7 @@
      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
@@ -893,9 +967,7 @@
      "type": "string"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
@@ -917,9 +989,7 @@
      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
@@ -941,15 +1011,13 @@
      "description": "code=exact core (default route); genome=evolved counterpart, research only, approximate"
     }
    },
-   "required": [
-    "text"
-   ],
+   "required": [],
    "additionalProperties": false
   }
  },
  {
   "name": "coreshell_theorem",
-  "description": "CoreShell core THEOREM [lookup] domain: theorem=定理名(25条)或list查目录;参数按定理(勾股a/b,中国剩余remainders/moduli等); input: theorem: 定理名或list; 其余参数按定理; output: result/formula/premises_checked/verified/theorem_source; reliability: 前提校验不满足拒绝;结论复算验算门;目录对照Mathlib(Apache-2.0)实现自写;库外拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "description": "CoreShell core THEOREM [lookup] domain: theorem=定理名(114条:数学25/物理30/化学20/地理17/经济金融6/统计6/计算机6/生物4)或list查目录或catalog_entry按index;参数按定理; input: theorem: 定理名或list; 其余参数按定理; output: result/formula/premises_checked/verified/theorem_source; reliability: 前提校验不满足拒绝;结论复算验算门;数学目录对照Mathlib(Apache-2.0),其他领域古典公式事实,实现自写;目录382条参数化条目全量验算;库外拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
   "input_schema": {
    "type": "object",
    "properties": {
@@ -1065,6 +1133,40 @@
    "required": [
     "values",
     "claim"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "coreshell_zh_grammar",
+  "description": "CoreShell core ZH_GRAMMAR [code] domain: rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则; input: rule: 规则名/list/catalog_entry; 其余参数按规则; output: result/verified/premises_checked; reliability: 量词/标点/的得地/数字读法/拼音标调/简繁对照固定规则;目录1032条全量验算;表外量词拒绝. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "rule": {
+     "type": "string"
+    },
+    "noun": {
+     "type": "string",
+     "enum": [
+      "纸",
+      "苹果",
+      "河",
+      "鸡蛋",
+      "桌子",
+      "鱼",
+      "毛巾",
+      "床",
+      "西瓜"
+     ]
+    },
+    "numeral": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "rule",
+    "noun"
    ],
    "additionalProperties": false
   }

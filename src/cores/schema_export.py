@@ -31,7 +31,12 @@ OPTIONAL = {"days", "date2", "occluded", "predict", "from_base", "to_base",
             "context", "occurrence", "source_file", "start_anchor",
             "end_anchor", "noun_class", "width", "height", "start", "goal",
             "obstacles", "letters", "top_n", "verify_examples",
-            "apply_inputs", "name", "max_size", "consts", "examples"}
+            "apply_inputs", "name", "max_size", "consts", "examples",
+            "language", "code", "convention", "operators", "kind",
+            "verb", "adjective", "subject", "tense", "person", "number",
+            "gender", "case", "phrase", "numeral", "text", "following_type",
+            "syllable", "tone", "direction", "agent", "time", "place",
+            "object", "index"}
 ENUMS = {
     "form": ["plural", "comparative", "superlative"],
     "genre": ["WIKI", "BOOK", "PAPER"],

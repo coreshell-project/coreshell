@@ -2,7 +2,7 @@
 """THEOREM 核自检:每条定理正例+前提拒绝+目录。"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theorem_core import theorem, THEOREMS
+from theorem_core import theorem, THEOREMS, catalog
 
 CASES = [
     ({"theorem": "pythagoras", "a": 3, "b": 4}, 5.0),
@@ -56,13 +56,22 @@ REJECTS = [
     {"theorem": "entropy", "probabilities": [0.5, 0.4]},
     {"theorem": "gc_content", "sequence": "ACGX"},
     {"theorem": "correlation", "xs": [1,1], "ys": [2,3]},
+    {"theorem": "snell_law", "n1": 1.5, "n2": 1.0, "angle_deg": 60},
+    {"theorem": "haversine_distance", "lat1": 91, "lon1": 0, "lat2": 0, "lon2": 0},
+    {"theorem": "weighted_atomic_mass", "isotope_masses": [35, 37],
+     "abundances": [0.5, 0.4]},
+    {"theorem": "catalog_entry", "index": 999999},
 ]
 passed = total = 0
 for task, expect in CASES:
     total += 1
     r = theorem(task)
-    ok = r["verified"] and abs(r["result"] - expect) < 1e-9 \
-        if isinstance(expect, float) else r["result"] == expect
+    if isinstance(expect, dict):
+        ok = r["verified"] and all(abs(r["result"][k] - v) < 1e-9 for k, v in expect.items())
+    elif isinstance(expect, float):
+        ok = r["verified"] and abs(r["result"] - expect) < 1e-9
+    else:
+        ok = r["result"] == expect
     passed += ok
     if not ok:
         print("FAIL", task, r)
@@ -74,6 +83,11 @@ for task in REJECTS:
         passed += 1
 total += 1
 lst = theorem({"theorem": "list"})
-passed += lst["count"] == len(THEOREMS) == 61 and lst["fields"] == {"mathematics":25,"physics":8,"chemistry":6,"economics_finance":6,"statistics":6,"computer_science":6,"biology":4}
-print(f"theorem_core {passed}/{total} (61 theorems, 7 fields)")
+passed += lst["count"] == len(THEOREMS) == 114 and lst["fields"] == {"mathematics":25,"physics":30,"chemistry":20,"economics_finance":6,"statistics":6,"computer_science":6,"biology":4,"geography":17}
+total += 1
+cat = catalog()
+passed += lst["catalog_entries"] == len(cat) and all(
+    theorem({"theorem": "catalog_entry", "index": i})["verified"]
+    for i in range(len(cat)))
+print(f"theorem_core {passed}/{total} (114 formulas, 8 fields, {len(cat)} catalog entries all verified)")
 sys.exit(0 if passed == total else 1)

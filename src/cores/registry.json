@@ -1,14 +1,15 @@
 {
  "version": 1,
  "generated_from": "ab_hub.REGISTRY",
- "core_count": 58,
+ "core_count": 62,
  "by_type": {
   "genome": 20,
   "code_lookup": 33,
   "router": 1,
   "compiled": 1,
   "distilled": 1,
-  "lifecycle_code": 2
+  "lifecycle_code": 2,
+  "code": 4
  },
  "note": "Tiny34K 按用户 2026-12-26 指示先不登记",
  "cores": [
@@ -2413,12 +2414,12 @@
   {
    "id": "THEOREM",
    "type": "code_lookup",
-   "tier": "定理公式·查表代码核(数学25+物理8+化学6+经济金融6+统计6+计算机6+生物4=61条)",
+   "tier": "定理公式·查表代码核(数学25+物理30+化学20+地理17+经济金融6+统计6+计算机6+生物4=114条,382参数化目录)",
    "config": "cores/theorem_core.py:theorem",
    "weights": null,
    "seeds": [],
-   "domain": "theorem=定理名(61条:数学25/物理8/化学6/经济金融6/统计6/计算机6/生物4)或list查目录;参数按定理",
-   "reliable": "前提校验不满足拒绝;结论复算验算门;数学目录对照Mathlib(Apache-2.0),其他领域古典公式事实,实现自写;库外拒绝",
+   "domain": "theorem=定理名(114条:数学25/物理30/化学20/地理17/经济金融6/统计6/计算机6/生物4)或list查目录或catalog_entry按index;参数按定理",
+   "reliable": "前提校验不满足拒绝;结论复算验算门;数学目录对照Mathlib(Apache-2.0),其他领域古典公式事实,实现自写;目录382条参数化条目全量验算;库外拒绝",
    "interface": {
     "input": "theorem: 定理名或list; 其余参数按定理",
     "output": "result/formula/premises_checked/verified/theorem_source",
@@ -2431,11 +2432,11 @@
      "b": 4
     }
    },
-   "verifier": "cores/check_theorem_core.py 50/50;中枢逐例验算",
+   "verifier": "cores/check_theorem_core.py 55/55(114公式+382目录全量验算);中枢逐例验算",
    "credit": "查表代码核(定理库)/非基因组",
    "default_route": true,
    "genome_counterpart": null,
-   "version": 2,
+   "version": 3,
    "enabled": true,
    "dependencies": [
     "cores/theorem_core.py"
@@ -2444,7 +2445,7 @@
    "role": "exact",
    "side_effect": "none",
    "domain_dose": {
-    "in_domain": "61条登记定理/公式(7领域),前提满足",
+    "in_domain": "114条登记定理/公式(8领域),前提满足;382条参数化目录条目",
     "edge": "判别式<0弃权无实根",
     "out_of_domain": "库外定理/前提不满足拒绝不硬套"
    }
@@ -2502,6 +2503,125 @@
     "in_domain": "23模板登记算法,参数校验通过;目录1454条参数化条目",
     "edge": "近似公式无;复杂度标注随结果",
     "out_of_domain": "库外算法/前提不满足拒绝不硬凑"
+   }
+  },
+  {
+   "id": "CODE_GRAMMAR",
+   "type": "code",
+   "tier": "编程语言语法·代码核(14规则/619参数化目录)",
+   "config": "cores/grammar_core.py:code_grammar",
+   "weights": null,
+   "seeds": [],
+   "domain": "rule=syntax_check/identifier_check/keyword_check/keyword_list/operator_precedence/literal_check/comment_syntax/semicolon_required/string_quotes/indent_check/bracket_balance/json_syntax/regex_valid/html_tag_balance或list或catalog_entry;language=python/javascript/java/c/cpp/go/rust/sql",
+   "reliable": "Python ast真解析;其余语言括号/字符串/注释平衡子集如实标;目录619条全量验算;域外拒绝",
+   "interface": {
+    "input": "rule: 规则名/list/catalog_entry; 其余参数按规则",
+    "output": "result/verified/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;规则外/表外 ok=false 拒绝",
+    "example_task": {
+     "op": "CODE_GRAMMAR",
+     "rule": "syntax_check",
+     "language": "python",
+     "code": "x = 1"
+    }
+   },
+   "verifier": "cores/check_grammar_core.py 24/24(三目录全量验算);中枢逐例验算",
+   "credit": "代码核(固定语法规则)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/grammar_core.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "rule=syntax_check/identifier_check/keyword_check/keyword_list/operator_precedence/literal_check/comment_syntax/semicolon_required/string_quotes/indent_check/bracket_balance/json_syntax/regex_valid/html_tag_balance或list或catalog_entry;language=python/javascript/java/c/cpp/go/rust/sql",
+    "edge": "判定子集如实标(非完整编译/开放理解)",
+    "out_of_domain": "规则外/表外/参数非法拒绝不硬判"
+   }
+  },
+  {
+   "id": "EN_GRAMMAR",
+   "type": "code",
+   "tier": "英语语法·代码核(12规则/3037参数化目录)",
+   "config": "cores/grammar_core.py:en_grammar",
+   "weights": null,
+   "seeds": [],
+   "domain": "rule=verb_forms/plural/comparative/article/possessive/adverb_formation/subject_verb/tense_form/negation/question_form/pronoun/contraction或list或catalog_entry;参数按规则",
+   "reliable": "不规则表+规则变化;目录3037条全量验算;表外缩写拒绝",
+   "interface": {
+    "input": "rule: 规则名/list/catalog_entry; 其余参数按规则",
+    "output": "result/verified/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;规则外/表外 ok=false 拒绝",
+    "example_task": {
+     "op": "EN_GRAMMAR",
+     "rule": "tense_form",
+     "verb": "go",
+     "tense": "present_perfect",
+     "person": 3,
+     "number": "singular"
+    }
+   },
+   "verifier": "cores/check_grammar_core.py 24/24(三目录全量验算);中枢逐例验算",
+   "credit": "代码核(固定语法规则)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/grammar_core.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "rule=verb_forms/plural/comparative/article/possessive/adverb_formation/subject_verb/tense_form/negation/question_form/pronoun/contraction或list或catalog_entry;参数按规则",
+    "edge": "判定子集如实标(非完整编译/开放理解)",
+    "out_of_domain": "规则外/表外/参数非法拒绝不硬判"
+   }
+  },
+  {
+   "id": "ZH_GRAMMAR",
+   "type": "code",
+   "tier": "中文语法·代码核(10规则/1032参数化目录)",
+   "config": "cores/grammar_core.py:zh_grammar",
+   "weights": null,
+   "seeds": [],
+   "domain": "rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
+   "reliable": "量词/标点/的得地/数字读法/拼音标调/简繁对照固定规则;目录1032条全量验算;表外量词拒绝",
+   "interface": {
+    "input": "rule: 规则名/list/catalog_entry; 其余参数按规则",
+    "output": "result/verified/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;规则外/表外 ok=false 拒绝",
+    "example_task": {
+     "op": "ZH_GRAMMAR",
+     "rule": "measure_word",
+     "noun": "书",
+     "numeral": "三"
+    }
+   },
+   "verifier": "cores/check_grammar_core.py 24/24(三目录全量验算);中枢逐例验算",
+   "credit": "代码核(固定语法规则)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/grammar_core.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "rule=measure_word/punctuation_check/punctuation_fix/de_di_de/number_reading/pinyin_tone/simplified_traditional/ba_sentence/bei_sentence/word_order或list或catalog_entry;参数按规则",
+    "edge": "判定子集如实标(非完整编译/开放理解)",
+    "out_of_domain": "规则外/表外/参数非法拒绝不硬判"
    }
   }
  ],
