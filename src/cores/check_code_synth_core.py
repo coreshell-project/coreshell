@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """CODE_SYNTH 核自检:合成+未见例泛化+CEGIS+库复用+ASK 路由+域外拒绝
-+条件分支/字符串/列表/fold/并行分片/自动抽宏。"""
++条件分支/字符串/列表/fold/并行分片/自动抽宏/布尔谓词。"""
 import os
 import random
 import sys
@@ -221,6 +221,71 @@ r = call({"op": "CODE_SYNTH", "name": "parity+3",
           "apply_inputs": [[7], [8]], "library_path": tmp_lib})
 chk("登记程序复用直取", r.get("ok") and r["outputs"] == [4, 3],
     r.get("code"))
+
+
+# 15 布尔谓词合成:比较/成员/回文/全称量词/有序,未见例泛化
+pred_total = [0, 0]
+def pred_task(name, spec, held):
+    held = [h for h in held if h[0] not in [e[0] for e in spec]]
+    r = call({"op": "CODE_SYNTH", "examples": spec,
+              "verify_examples": held})
+    pred_total[0] += r.get("heldout_passed", 0)
+    pred_total[1] += len(held)
+    chk(name, r.get("ok") and r.get("out_type") == "bool"
+        and r["heldout_passed"] == len(held),
+        f"{r.get('code')} held={r.get('heldout_passed')}/{len(held)}")
+    return r
+
+rng3 = random.Random(20261226)
+pred_task("谓词偶数判定未见例全过",
+          [[[x], x % 2 == 0] for x in range(-4, 6)],
+          [[[x], x % 2 == 0]
+           for x in [rng3.randint(-99, 99) for _ in range(200)]])
+pred_task("谓词正偶数复合未见例全过",
+          [[[x], x > 0 and x % 2 == 0] for x in range(-5, 8)],
+          [[[x], x > 0 and x % 2 == 0]
+           for x in [rng3.randint(-99, 99) for _ in range(200)]])
+pred_task("谓词字符串回文未见例全过",
+          [[[s], s == s[::-1]] for s in ["aba", "ab", "aa", "abc", ""]],
+          [[[s], s == s[::-1]] for s in
+           ["".join(rng3.choice("ab")
+                    for _ in range(rng3.randint(0, 7)))
+            for _ in range(200)]])
+pred_task("谓词列表有序未见例全过",
+          [[[xs], xs == sorted(xs)]
+           for xs in [[1, 2], [2, 1], [], [1, 1, 2], [3, 2, 1]]],
+          [[[xs], xs == sorted(xs)] for xs in
+           [[rng3.randint(-5, 9) for _ in range(rng3.randint(0, 6))]
+            for _ in range(200)]])
+pred_task("谓词全偶数未见例全过",
+          [[[xs], all(v % 2 == 0 for v in xs)]
+           for xs in [[2, 4], [2, 3], [], [0], [1]]],
+          [[[xs], all(v % 2 == 0 for v in xs)] for xs in
+           [[rng3.randint(-6, 6) for _ in range(rng3.randint(0, 5))]
+            for _ in range(200)]])
+pred_task("谓词双变量大于未见例全过",
+          [[[a, b], a > b]
+           for a, b in [(1, 2), (3, 1), (2, 2), (5, -1), (-3, -4)]],
+          [[[a, b], a > b] for a, b in
+           [(rng3.randint(-20, 20), rng3.randint(-20, 20))
+            for _ in range(200)]])
+pred_task("谓词成员包含未见例全过",
+          [[[a, xs], a in xs] for a, xs in
+           [(1, [1, 2]), (3, [1, 2]), (0, []), (2, [2, 2]),
+            (-1, [1, -1])]],
+          [[[a, xs], a in xs] for a, xs in
+           [(rng3.randint(-3, 5),
+             [rng3.randint(-3, 5) for _ in range(rng3.randint(0, 5))])
+            for _ in range(200)]])
+print(f"谓词题组未见例合计 {pred_total[0]}/{pred_total[1]}")
+r = call({"op": "ASK",
+          "q": "合成程序 0->true,1->false,2->true,3->false"})
+chk("ASK 谓词题型路由代码核", r.get("ok")
+    and r.get("route") == "代码核" and "% 2" in (r.get("code") or ""),
+    r.get("answer"))
+r = call({"op": "CODE_SYNTH",
+          "examples": [[[True], 1], [[False], 0], [[True], 1]]})
+chk("域外拒绝:布尔作输入", not r.get("ok"), r.get("error"))
 
 print(f"{n[0] - len(fails)}/{n[0]} code_synth_core OK")
 sys.exit(1 if fails else 0)

@@ -2335,10 +2335,10 @@
    "config": "cores/code_synth_core.py:code_synth",
    "weights": "cores/synth_library.json",
    "seeds": [],
-   "domain": "examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记并自动抽宏;workers整数搜索CPU分片",
+   "domain": "examples输入输出例(>=3例,1-3变量,输入整数/字符串/整数列表,输出可布尔谓词);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记并自动抽宏;workers整数搜索CPU分片",
    "reliable": "合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
    "interface": {
-    "input": "examples: [[[输入...],输出],...](>=3例,整数/字符串/整数列表); verify_examples/apply_inputs/name/register_name/workers/max_size/consts 可选",
+    "input": "examples: [[[输入...],输出],...](>=3例,输入整数/字符串/整数列表,输出可布尔谓词); verify_examples/apply_inputs/name/register_name/workers/max_size/consts 可选",
     "output": "code/result: 合成表达式; source_code; size/nvars; examples_checked/heldout_checked/heldout_passed; cegis_rounds; library_reused; outputs(apply时)",
     "state": "合成库 synth_library.json 复用;register_name 时登记新程序并自动抽高频子树宏(_macros)落盘",
     "halt": "单次返回;域外/搜不到/验算门未过 ok=false 拒绝,不硬编",
@@ -2391,11 +2391,11 @@
      ]
     }
    },
-   "verifier": "cores/check_code_synth_core.py 35/35(合成+条件分支/字符串/列表/fold未见例泛化1593/1593+CEGIS+库复用+自动抽宏+并行分片+域外拒绝);中枢调用逐例验算门",
+   "verifier": "cores/check_code_synth_core.py 44/44(合成+条件分支/字符串/列表/fold未见例泛化1593/1593+布尔谓词1271/1271+CEGIS+库复用+自动抽宏+并行分片+域外拒绝);中枢调用逐例验算门",
    "credit": "代码核(程序合成搜索+验算门)/非基因组",
    "default_route": true,
    "genome_counterpart": null,
-   "version": 2,
+   "version": 3,
    "enabled": true,
    "dependencies": [
     "cores/code_synth_core.py",

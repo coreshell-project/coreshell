@@ -182,7 +182,7 @@
  },
  {
   "name": "coreshell_code_synth",
-  "description": "CoreShell core CODE_SYNTH [code] domain: examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记并自动抽宏;workers整数搜索CPU分片; input: examples: [[[输入...],输出],...](>=3例,整数/字符串/整数列表); verify_examples/apply_inputs/name/register_name/workers/max_size/consts 可选; output: code/result: 合成表达式; source_code; size/nvars; examples_checked/heldout_checked/heldout_passed; cegis_rounds; library_reused; outputs(apply时); reliability: 合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
+  "description": "CoreShell core CODE_SYNTH [code] domain: examples输入输出例(>=3例,1-3变量,输入整数/字符串/整数列表,输出可布尔谓词);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记并自动抽宏;workers整数搜索CPU分片; input: examples: [[[输入...],输出],...](>=3例,输入整数/字符串/整数列表,输出可布尔谓词); verify_examples/apply_inputs/name/register_name/workers/max_size/consts 可选; output: code/result: 合成表达式; source_code; size/nvars; examples_checked/heldout_checked/heldout_passed; cegis_rounds; library_reused; outputs(apply时); reliability: 合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照. Out-of-domain input is refused (ok=false), never guessed; credit/source is labeled in the result.",
   "input_schema": {
    "type": "object",
    "properties": {

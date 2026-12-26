@@ -21,7 +21,7 @@
 
 ## 参考实现
 
-框架代码已在 [`src/`](src/) 开源：壳、路由器、验算门、事件流、profile、权限、生命周期、原生协议、MCP server/转发器/导入、HTTP/WebSocket 绑定、任务图、code mode、schema 导出、brief、trust 后验、domain dose、coreness，外加代码/查表/编译核、生命周期登记的 SUDOKU、TILE_VERIFY 核，与 CODE_SYNTH 程序合成核（给输入输出例子，DSL 枚举搜索合成程序：整数、条件分支、字符串、列表 map/filter/fold，未见例验算门加 CEGIS 反例重搜，合成库复用加自动抽宏，CPU 分片并行搜索；规格例 exact，泛化只按未见例实测）。训练权重（进化基因组、蒸馏学生）与基因组接线**已包含**，基因组对照调用本地可跑，默认路由仍走代码核。THEOREM 定理核登记 25 条古典定理/公式（勾股、余弦/正弦定理、海伦、求根公式、等差等比求和、二项式/排列、贝祖、中国剩余、费马小、欧拉函数、均值不等式、贝叶斯、柯西-施瓦茨等）为查表代码核：前提校验不满足拒绝，结论复算验算；目录对照 Lean Mathlib（Apache-2.0），实现自写不复制源码。ANAGRAM 词表是第三方公共领域数据（dwyl/english-words，Unlicense，见 `src/cores/anagram_words.LICENSE.txt`）。
+框架代码已在 [`src/`](src/) 开源：壳、路由器、验算门、事件流、profile、权限、生命周期、原生协议、MCP server/转发器/导入、HTTP/WebSocket 绑定、任务图、code mode、schema 导出、brief、trust 后验、domain dose、coreness，外加代码/查表/编译核、生命周期登记的 SUDOKU、TILE_VERIFY 核，与 CODE_SYNTH 程序合成核（给输入输出例子，DSL 枚举搜索合成程序：整数、条件分支、字符串、列表 map/filter/fold、布尔谓词（比较/成员/回文/全称量词/有序），未见例验算门加 CEGIS 反例重搜，合成库复用加自动抽宏，CPU 分片并行搜索；规格例 exact，泛化只按未见例实测）。训练权重（进化基因组、蒸馏学生）与基因组接线**已包含**，基因组对照调用本地可跑，默认路由仍走代码核。THEOREM 定理核登记 25 条古典定理/公式（勾股、余弦/正弦定理、海伦、求根公式、等差等比求和、二项式/排列、贝祖、中国剩余、费马小、欧拉函数、均值不等式、贝叶斯、柯西-施瓦茨等）为查表代码核：前提校验不满足拒绝，结论复算验算；目录对照 Lean Mathlib（Apache-2.0），实现自写不复制源码。ANAGRAM 词表是第三方公共领域数据（dwyl/english-words，Unlicense，见 `src/cores/anagram_words.LICENSE.txt`）。
 
 运行（Python 3，需 numpy；沙箱 Python 生命周期核 Linux 用 bubblewrap `bwrap`；macOS 先试 `sandbox-exec` Seatbelt，系统拒绝时自动回退受限子进程（真 Mac 实测 macOS 26.5 sandbox_apply Operation not permitted rc=71；MCP 宿主进程里 Seatbelt 真生效时旧 profile 挡 Home 下 Python 解释器/标准库致 SIGABRT rc=-6，profile 现放行当前解释器真实路径与标准库只读，回退条件覆盖负返回码；import 白名单、audit hook 拦写文件/联网/子进程、临时 cwd、环境清空、rlimit——macOS 拒绝 RLIMIT_AS（同台真 Mac 实测），回退模式无地址空间上限，CPU/文件大小/fd 上限与 audit hook 照旧——2 秒超时），隔离弱于 bwrap/Seatbelt，副作用分级照旧）：
 

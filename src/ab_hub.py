@@ -170,7 +170,7 @@ REGISTRY = {
     "CODE_SYNTH": dict(tier="程序合成·DSL枚举搜索代码核",
                     config="cores/code_synth_core.py:code_synth",
                     weights="cores/synth_library.json", seeds=(),
-                    domain="examples输入输出例(>=3例,1-3变量,整数/字符串/整数列表);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记自动抽宏;workers CPU分片",
+                    domain="examples输入输出例(>=3例,1-3变量,输入整数/字符串/整数列表,输出可布尔谓词);verify_examples未见例验算;apply_inputs顺带求值;name库内程序直取;register_name登记自动抽宏;workers CPU分片",
                     reliable="合成程序对规格例exact逐例执行验算;泛化只对verify_examples未见例实测成立(CEGIS反例重搜),没给未见例不承诺;DSL外/搜不到/例子矛盾拒绝不硬编;无基因组对照",
                     wired=True, kind="hub_mapping"),
     "THEOREM": dict(tier="定理公式·查表代码核(Mathlib目录对照)",
@@ -719,18 +719,23 @@ def _call_ask(task):
         return dict(ok=True, op="ASK", q=q, route=route, **kw)
     # 程序合成:给了输入输出例子合成整数表达式 -> CODE_SYNTH 代码核
     if re.search(r"程序合成|合成程序|code synth|根据例子.*(程序|函数|表达式)", q, re.I):
-        pairs2 = [(int(a), int(b), int(c)) for a, b, c in
-                  re.findall(r"\(\s*(-?\d+)\s*[,，]\s*(-?\d+)\s*\)\s*(?:->|→|=)\s*(-?\d+)", q)]
-        rest = re.sub(r"\(\s*-?\d+\s*[,，]\s*-?\d+\s*\)\s*(?:->|→|=)\s*-?\d+", "", q)
-        pairs1 = [(int(a), int(b)) for a, b in
-                  re.findall(r"(-?\d+)\s*(?:->|→)\s*(-?\d+)", rest)]
+        def _out(tok):
+            return {"true": True, "false": False,
+                    "真": True, "假": False}.get(tok.lower(),
+                                                 None) \
+                if not re.fullmatch(r"-?\d+", tok) else int(tok)
+        pairs2 = [(int(a), int(b), _out(c)) for a, b, c in
+                  re.findall(r"\(\s*(-?\d+)\s*[,，]\s*(-?\d+)\s*\)\s*(?:->|→|=)\s*(-?\d+|true|false|真|假)", q, re.I)]
+        rest = re.sub(r"\(\s*-?\d+\s*[,，]\s*-?\d+\s*\)\s*(?:->|→|=)\s*(?:-?\d+|true|false|真|假)", "", q, flags=re.I)
+        pairs1 = [(int(a), _out(b)) for a, b in
+                  re.findall(r"(-?\d+)\s*(?:->|→)\s*(-?\d+|true|false|真|假)", rest, re.I)]
         if pairs2:
             examples = [[[a, b], c] for a, b, c in pairs2]
         elif pairs1:
             examples = [[[a], b] for a, b in pairs1]
         else:
             return routed("不在域内",
-                          note="程序合成须给输入输出例子,如:合成程序 0->1,1->3,2->5,5->11;或 (1,2)->3,(3,1)->4")
+                          note="程序合成须给输入输出例子,如:合成程序 0->1,1->3,2->5,5->11;谓词 0->true,1->false,2->true;或 (1,2)->3,(3,1)->4")
         if len(examples) < 3:
             return routed("不在域内", note="程序合成至少 3 个例子,太少欠定不硬凑")
         r = _call_code_synth({"examples": examples})
@@ -1328,10 +1333,12 @@ def _call_code_synth(task):
         r = _CODE_SYNTH.code_synth(task)
     except (TypeError, ValueError) as e:
         return dict(ok=False, op="CODE_SYNTH", source="code_core",
+                    core_version=3,
                     error=f"程序合成核拒绝: {e}", note="域外不猜不硬编")
     return dict(ok=True, op="CODE_SYNTH", source="code_core",
                 credit="代码核(程序合成搜索+验算门)/非基因组",
-                core_id="CODE_SYNTH", trust="ok", reliability="ok",
+                core_id="CODE_SYNTH", core_version=3,
+                trust="ok", reliability="ok",
                 note="合成程序对规格例exact;泛化以heldout_checked未见例"
                      "实测为准,没给未见例不承诺", **r)
 

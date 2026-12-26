@@ -8,7 +8,10 @@
 - 字符串:len/upper/lower/title/strip/反转/首尾/切片/拼接/重复;
 - 列表[int]:len/sum/min/max/首尾/sorted/反转/切片/拼接,
   map(翻倍/加一/平方/取负/abs)、filter(偶/奇/正/负/非零)、
-  fold(sum/fold_mul/count_even/count_odd/count_pos)、前缀和。
+  fold(sum/fold_mul/count_even/count_odd/count_pos)、前缀和;
+- 谓词(布尔输出):比较六式/成员 in/奇偶与整除3/回文/全称量词
+  (all_even/all_odd/all_pos/any_neg)/有序/isdigit/isalpha/isupper/
+  islower,布尔 not/and/or 组合。布尔只作输出不作输入。
 合成程序对规格例子 exact;泛化只对 verify_examples(未见输入)
 实测成立,没给未见例不承诺泛化。CEGIS 反例加回重搜。
 整数搜索可 CPU 并行:按顶层算子分片(multiprocessing fork,
@@ -298,6 +301,7 @@ _HELPERS = {
     "count_even": lambda xs: sum(1 for v in xs if v % 2 == 0),
     "count_odd": lambda xs: sum(1 for v in xs if v % 2 == 1),
     "count_pos": lambda xs: sum(1 for v in xs if v > 0),
+    "all": all, "any": any,
 }
 
 
@@ -310,10 +314,19 @@ def make_function(code, nvars):
     return src, ns["f"]
 
 
-def _typed_unary(typ):
-    """(模板, 函数, 输出类型)。模板 {} 为子表达式。"""
+def _typed_unary(typ, want_bool=False):
+    """(模板, 函数, 输出类型)。模板 {} 为子表达式,可重复出现。
+    want_bool 时才生成谓词:布尔无向 int/str/list 的转换,
+    输出非布尔时谓词是死路,生成只拖慢搜索。"""
+    if typ == "bool":
+        return [("(not {})", lambda a: not a, "bool")] if want_bool else []
     if typ == "int":
-        return [("abs({})", abs, "int"), ("(-{})", lambda a: -a, "int")]
+        out = [("abs({})", abs, "int"), ("(-{})", lambda a: -a, "int")]
+        if want_bool:
+            out += [("({} % 2 == 0)", lambda a: a % 2 == 0, "bool"),
+                    ("({} % 2 == 1)", lambda a: a % 2 == 1, "bool"),
+                    ("({} % 3 == 0)", lambda a: a % 3 == 0, "bool")]
+        return out
     if typ == "str":
         return [("len({})", len, "int"),
                 ("({}).upper()", str.upper, "str"),
@@ -324,7 +337,13 @@ def _typed_unary(typ):
                 ("({})[0]", lambda s: s[0] if s else None, "str"),
                 ("({})[-1]", lambda s: s[-1] if s else None, "str"),
                 ("({})[1:]", lambda s: s[1:], "str"),
-                ("({})[:-1]", lambda s: s[:-1], "str")]
+                ("({})[:-1]", lambda s: s[:-1], "str")] + (
+                [("({} == {}[::-1])", lambda s: s == s[::-1], "bool"),
+                 ("({}).isdigit()", str.isdigit, "bool"),
+                 ("({}).isalpha()", str.isalpha, "bool"),
+                 ("({}).isupper()", str.isupper, "bool"),
+                 ("({}).islower()", str.islower, "bool")]
+                if want_bool else [])
     if typ == "list":
         return [("len({})", len, "int"), ("sum({})", sum, "int"),
                 ("fold_mul({})", _fold_mul, "int"),
@@ -361,7 +380,21 @@ def _typed_unary(typ):
                  lambda xs: tuple(v for v in xs if v != 0), "list"),
                 ("[sum(({})[:i + 1]) for i in range(len({}))]",
                  lambda xs: tuple(sum(xs[:i + 1])
-                                  for i in range(len(xs))), "list")]
+                                  for i in range(len(xs))), "list")] + (
+                [("({} == {}[::-1])", lambda xs: xs == xs[::-1], "bool"),
+                 ("all(v % 2 == 0 for v in {})",
+                  lambda xs: all(v % 2 == 0 for v in xs), "bool"),
+                 ("all(v % 2 == 1 for v in {})",
+                  lambda xs: all(v % 2 == 1 for v in xs), "bool"),
+                 ("all(v > 0 for v in {})",
+                  lambda xs: all(v > 0 for v in xs), "bool"),
+                 ("any(v < 0 for v in {})",
+                  lambda xs: any(v < 0 for v in xs), "bool"),
+                 ("all({}[i] <= {}[i + 1] "
+                  "for i in range(len({}) - 1))",
+                  lambda xs: all(xs[i] <= xs[i + 1]
+                                 for i in range(len(xs) - 1)), "bool")]
+                if want_bool else [])
     return []
 
 
@@ -415,20 +448,22 @@ def synth_typed(examples, in_types, out_type, max_size=9,
     r = add(1, "[]", tuple(() for _ in inputs), "list")
     if r:
         return r
+    if out_type == "bool":
+        for b in (True, False):
+            r = add(1, str(b), tuple(b for _ in inputs), "bool")
+            if r:
+                return r
 
     for size in range(2, max_size + 1):
         if len(seen) > 80000:
             return None
         # 一元:size = 1 + sa
         for code, vals, typ in list(by_size.get(size - 1, [])):
-            for tmpl, fn, otyp in _typed_unary(typ):
+            for tmpl, fn, otyp in _typed_unary(typ, out_type == "bool"):
                 try:
-                    if tmpl.count("{}") == 2:
-                        new = tuple(fn(v) for v in vals)
-                        new_code = tmpl.format(code, code)
-                    else:
-                        new = tuple(fn(v) for v in vals)
-                        new_code = tmpl.format(code)
+                    new = tuple(fn(v) for v in vals)
+                    new_code = tmpl.format(
+                        *([code] * tmpl.count("{}")))
                 except Exception:
                     continue
                 if not _val_ok(otyp, new):
@@ -477,6 +512,36 @@ def synth_typed(examples, in_types, out_type, max_size=9,
                         cands.append((f"({ca} * {cb})",
                                       tuple(a * b for a, b in zip(va, vb)),
                                       tb))
+                if out_type == "bool" and ca != cb:
+                    if ta == tb and ta in ("int", "str", "list"):
+                        for sym, fn in (("<", lambda a, b: a < b),
+                                        ("<=", lambda a, b: a <= b),
+                                        (">", lambda a, b: a > b),
+                                        (">=", lambda a, b: a >= b),
+                                        ("==", lambda a, b: a == b),
+                                        ("!=", lambda a, b: a != b)):
+                            cands.append(
+                                (f"({ca} {sym} {cb})",
+                                 tuple(fn(a, b)
+                                       for a, b in zip(va, vb)),
+                                 "bool"))
+                    elif ta == tb == "bool":
+                        for sym, fn in (("and", lambda a, b: a and b),
+                                        ("or", lambda a, b: a or b),
+                                        ("==", lambda a, b: a == b),
+                                        ("!=", lambda a, b: a != b)):
+                            if ca < cb:  # 对称式只生成一遍
+                                cands.append(
+                                    (f"({ca} {sym} {cb})",
+                                     tuple(fn(a, b)
+                                           for a, b in zip(va, vb)),
+                                     "bool"))
+                    if (ta == "int" and tb == "list") or \
+                            (ta == tb == "str"):
+                        cands.append((f"({ca} in {cb})",
+                                      tuple(a in b
+                                            for a, b in zip(va, vb)),
+                                      "bool"))
                 for code, vals, typ in cands:
                     if not _val_ok(typ, vals):
                         continue
@@ -621,7 +686,7 @@ def _type_of(v):
 def _check_value(v, field):
     t = _type_of(v)
     if t is None:
-        raise ValueError(f"{field} 只认整数/字符串/整数列表,域外拒绝:{v!r}")
+        raise ValueError(f"{field} 只认整数/字符串/整数列表/布尔输出,域外拒绝:{v!r}")
     if t == "int" and abs(v) > 1000:
         raise ValueError(f"{field} 整数绝对值上限 1000,域外拒绝")
     if t == "str" and len(v) > 64:
@@ -683,8 +748,8 @@ def _parse_examples(raw, field):
 
 def code_synth(task):
     """中枢调用入口。task 字段:
-    examples [[[输入...],输出],...] 合成规格(>=3 例,输入/输出
-    整数/字符串/整数列表);verify_examples 未见例(可选,验算门
+    examples [[[输入...],输出],...] 合成规格(>=3 例,输入整数/
+    字符串/整数列表,输出可为布尔谓词);verify_examples 未见例(可选,验算门
     +CEGIS);apply_inputs [[输入...],...] 合成后顺带求值;
     name 库内已登记程序名直取复用;register_name 合成后登记进
     合成库并自动抽宏;workers 整数搜索 CPU 分片数(1..8,默认1);
