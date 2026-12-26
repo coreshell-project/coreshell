@@ -2448,6 +2448,61 @@
     "edge": "判别式<0弃权无实根",
     "out_of_domain": "库外定理/前提不满足拒绝不硬套"
    }
+  },
+  {
+   "id": "ALGORITHM",
+   "type": "code",
+   "tier": "算法·代码核(23模板/1454参数化目录条目)",
+   "config": "cores/algorithm_core.py:algorithm",
+   "weights": null,
+   "seeds": [],
+   "domain": "algorithm=算法名(23模板)或list查目录或catalog_entry按index;参数按算法",
+   "reliable": "输入校验+结果验算;目录1454条=模板x参数x确定性用例全量验算;域外拒绝",
+   "interface": {
+    "input": "algorithm: 算法名/list/catalog_entry; 其余参数按算法",
+    "output": "result/verified/complexity/premises_checked",
+    "state": "无状态",
+    "halt": "单次返回;校验不过/域外 ok=false 拒绝",
+    "example_task": {
+     "op": "ALGORITHM",
+     "algorithm": "dijkstra",
+     "n": 3,
+     "edges": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       1,
+       2,
+       2
+      ],
+      [
+       0,
+       2,
+       5
+      ]
+     ]
+    }
+   },
+   "verifier": "cores/check_algorithm_core.py 21/21(目录1454条全量验算);中枢逐例验算",
+   "credit": "代码核(算法库)/非基因组",
+   "default_route": true,
+   "genome_counterpart": null,
+   "version": 1,
+   "enabled": true,
+   "dependencies": [
+    "cores/algorithm_core.py"
+   ],
+   "provenance": "code",
+   "role": "exact",
+   "side_effect": "none",
+   "domain_dose": {
+    "in_domain": "23模板登记算法,参数校验通过;目录1454条参数化条目",
+    "edge": "近似公式无;复杂度标注随结果",
+    "out_of_domain": "库外算法/前提不满足拒绝不硬凑"
+   }
   }
  ],
  "interface_filled": "2026-12-26 接口补齐:51核具体字段+example_task,check_registry.py逐个真调用验证",

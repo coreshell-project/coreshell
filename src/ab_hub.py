@@ -179,6 +179,12 @@ REGISTRY = {
                     domain="theorem=定理名(61条:数学25/物理8/化学6/经济金融6/统计6/计算机6/生物4)或list查目录;参数按定理",
                     reliable="前提校验不满足拒绝不硬套;结论独立复算验算门;定理目录对照Mathlib(Apache-2.0),实现自写不复制源码;库外定理拒绝;无基因组对照",
                     wired=True, kind="hub_mapping"),
+    "ALGORITHM": dict(tier="算法·代码核(23模板/1454参数化目录条目)",
+                    config="cores/algorithm_core.py:algorithm",
+                    weights=None, seeds=(),
+                    domain="algorithm=算法名(排序/二分/图BFS-DFS-Dijkstra-Bellman-Floyd-拓扑-并查集-MST/DP背包凑币LCS编辑距离LIS/字符串匹配回文/素数筛模幂/凸包面积/卡特兰)或list查目录或catalog_entry按index执行目录条目;参数按算法",
+                    reliable="输入校验+结果验算门;目录条目=模板x参数x确定性用例1454条全量验算,模板23个分开报;域外拒绝;无基因组对照",
+                    wired=True, kind="hub_mapping"),
     "SYM_TRAINING": dict(tier="基础符号档进化", config="symbols_unicode",
                      weights=None, seeds=(140, 141),
                      domain="三臂对打:全新/移植冻结/移植同进化",
@@ -1363,6 +1369,26 @@ def _call_theorem(task):
                 trust="ok", reliability="ok",
                 note="前提校验+结论复算验算门", **r)
 
+_ALGORITHM = None
+
+def _call_algorithm(task):
+    global _ALGORITHM
+    if _ALGORITHM is None:
+        import importlib.util
+        path = os.path.join(HERE, "cores", "algorithm_core.py")
+        spec = importlib.util.spec_from_file_location("algorithm_core", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _ALGORITHM = mod
+    try:
+        r = _ALGORITHM.algorithm(task)
+    except (TypeError, ValueError) as e:
+        return dict(ok=False, op="ALGORITHM", source="code_core",
+                    error=f"算法核拒绝: {e}", note="输入校验/域外不硬凑")
+    return dict(ok=True, op="ALGORITHM", source="code_core",
+                credit="代码核(算法库)/非基因组", core_id="ALGORITHM",
+                trust="ok", reliability="ok", **r)
+
 def version_snapshot(ops):
     """任务级版本快照:任务图/code mode 开始时对所涉 op 快照版本。
     生命周期核记 op->version/enabled/safety_epoch(钉版真生效);
@@ -1522,6 +1548,9 @@ def call(task, _pin=None):
     elif op == "THEOREM":
         route = "lookup"
         r = _call_theorem(task)
+    elif op == "ALGORITHM":
+        route = "code"
+        r = _call_algorithm(task)
     elif reg.get("kind") == "hub_mapping":
         route = "lookup"
         r = _call_sym_map(op, task)
