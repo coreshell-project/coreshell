@@ -22,7 +22,11 @@
          sandbox-exec Seatbelt profile(deny default、无网络、只读
          系统目录、只写临时目录、home 不可见)。真 Mac 实测
          (macOS 26.5,2026-12-26)sandbox-exec 返回 sandbox_apply
-         Operation not permitted rc=71,系统层不允许,故 macOS
+         Operation not permitted rc=71,系统层不允许;WorkBuddy 拉起
+         的 MCP 进程里 sandbox-exec 真生效时,旧 profile 挡 Home 下
+         Python 解释器与标准库致 runner SIGABRT rc=-6(真机实测)。
+         profile 现放行当前解释器真实路径与标准库只读,回退条件
+         覆盖 rc71/sandbox_apply/负返回码(信号杀),任一触发 macOS
          自动回退受限子进程:独立子进程、import 白名单、audit
          hook 拦 open 写/socket/subprocess/os.system、cwd 临时
          目录、环境清空、rlimit、2 秒超时。受限子进程隔离弱于
@@ -53,6 +57,7 @@ import re
 import shutil
 import subprocess
 import platform
+import sysconfig
 import tempfile
 import sys
 import time
@@ -291,8 +296,9 @@ except Exception as e:
 
 
 def sandbox_backend():
-    """Linux=bwrap;macOS=sandbox-exec 可用优先 seatbelt,rc71 自动
-    回退 restricted(受限子进程,隔离弱于 bwrap/Seatbelt)。"""
+    """Linux=bwrap;macOS=sandbox-exec 可用优先 seatbelt,rc71/
+    sandbox_apply/负返回码(信号杀,如 SIGABRT rc=-6)自动回退
+    restricted(受限子进程,隔离弱于 bwrap/Seatbelt)。"""
     if platform.system() == "Darwin":
         return "seatbelt" if shutil.which("sandbox-exec") else "restricted"
     if shutil.which("bwrap"):
@@ -300,26 +306,47 @@ def sandbox_backend():
     return None
 
 
+def _sbpl_str(path):
+    return '"' + path.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def _seatbelt_profile(tmpdir):
     """macOS Seatbelt(SBPL)profile:deny default、无网络、只读系统
-    目录、只写临时目录、home 不可见。按 macOS sandbox-exec 文档
-    语法写,未在真 Mac 实测。"""
+    目录与当前 Python 解释器/标准库、只写临时目录、home 其余不可见。
+
+    真机教训(2026-12-26):解释器在 Home 下时,旧 profile 只放行
+    解释器文件本身、且 deny home 在其后,标准库被挡,runner
+    SIGABRT rc=-6。故放行 sys.executable 真实路径、解释器目录、
+    sys.prefix/base_prefix 与标准库目录只读,且这些 allow 排在
+    deny home 之后(SBPL 后匹配优先)。"""
     exe = os.path.realpath(sys.executable)
     home = os.path.expanduser("~")
+    py_paths = []
+    for cand in (exe, sys.executable, os.path.dirname(exe),
+                 sys.prefix, sys.base_prefix,
+                 sysconfig.get_path("stdlib"),
+                 sysconfig.get_path("platstdlib")):
+        if not cand:
+            continue
+        cand = os.path.realpath(cand)
+        if cand not in py_paths:
+            py_paths.append(cand)
+    py_read = " ".join(f"(subpath {_sbpl_str(c)})" for c in py_paths)
     return f"""(version 1)
 (deny default)
-(allow process-exec (literal "{exe}"))
+(allow process-exec (literal {_sbpl_str(exe)})
+       (literal {_sbpl_str(sys.executable)}))
 (allow process-fork)
 (allow sysctl-read)
 (allow mach-lookup)
 (allow file-read* (subpath "/usr") (subpath "/System")
        (subpath "/Library") (subpath "/private/etc")
-       (subpath "/dev") (literal "{exe}"))
-(allow file-write* (subpath "{tmpdir}") (subpath "/private/tmp")
+       (subpath "/dev"))
+(allow file-write* (subpath {_sbpl_str(tmpdir)}) (subpath "/private/tmp")
        (subpath "/tmp") (literal "/dev/null"))
 (deny network*)
-(deny file-read* (subpath "{home}"))
-(allow file-read* (literal "{exe}"))
+(deny file-read* (subpath {_sbpl_str(home)}))
+(allow file-read* {py_read})
 """
 
 
@@ -354,8 +381,10 @@ def _run_python(code, task):
             cmd = ["sandbox-exec", "-p", _seatbelt_profile(tmpdir),
                    sys.executable, "-I", "-c", _RUNNER]
             p = _exec_sandbox(cmd, code, task, env=env, cwd=tmpdir)
-            if p.returncode == 71 or "sandbox_apply" in p.stderr:
-                # 真 Mac 实测系统层拒绝,回退受限子进程(隔离更弱)
+            if (p.returncode == 71 or p.returncode < 0
+                    or "sandbox_apply" in p.stderr):
+                # 真 Mac 实测:系统层拒绝 rc71,或 profile 挡解释器/
+                # 标准库致 SIGABRT rc=-6,回退受限子进程(隔离更弱)
                 p = _exec_sandbox([sys.executable, "-I", "-c", _RUNNER],
                                   code, task, env=env, cwd=tmpdir)
         else:  # restricted
