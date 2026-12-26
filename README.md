@@ -25,7 +25,7 @@ Full protocol: [PROTOCOL.md](PROTOCOL.md), v0.1 draft. Chinese version: [PROTOCO
 
 ## Reference implementation
 
-Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) and the genome wiring **are** included, so genome comparison calls run locally; default routing still uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
+Framework code is open source in [`src/`](src/): shell, router, verifier gate, event log, profiles, permissions, lifecycle, native protocol, MCP server/forwarder/import, HTTP/WebSocket binding, task graph, code mode, schema export, brief, trust posteriors, domain dose, coreness — plus the code/lookup/compiled cores and the lifecycle-registered SUDOKU and TILE_VERIFY cores. Trained weights (evolved genomes, distilled student) and the genome wiring **are** included, so genome comparison calls run locally; default routing still uses the code cores. The ANAGRAM word list is third-party public-domain data (dwyl/english-words, Unlicense; see `src/cores/anagram_words.LICENSE.txt`).
 
 Run it (Python 3, numpy required; sandboxed Python lifecycle cores use bubblewrap `bwrap` on Linux; on macOS `sandbox-exec` Seatbelt is tried first and, when the system refuses it (verified on a real Mac, macOS 26.5: sandbox_apply Operation not permitted, rc=71), falls back to a restricted subprocess on rc=71, sandbox_apply refusal, or a signal kill (negative return code; verified on a real Mac via an MCP host process where Seatbelt did apply and the old profile blocked the Home-installed Python interpreter/stdlib, SIGABRT rc=-6 — the profile now allows the current interpreter's real path and stdlib read-only) (import allowlist, audit hook blocking file writes/sockets/subprocess, temp cwd, cleared env, rlimits — macOS refuses RLIMIT_AS, verified on the same real Mac, so the fallback has no address-space cap while CPU/file-size/fd limits and the audit hook still apply — 2s timeout) — weaker isolation than bwrap/Seatbelt, side-effect grading unchanged):
 
@@ -35,6 +35,12 @@ Run it (Python 3, numpy required; sandboxed Python lifecycle cores use bubblewra
     python3 cores/check_registry.py
     python3 cores/check_native_protocol.py
     python3 cores/check_lifecycle.py
+
+MCP forwarder (recommended for resident MCP hosts): a host-launched MCP server is a long-lived process, so pulled code never reaches its memory without restarting the whole client. `cores/mcp_forwarder.py` holds no CoreShell logic — `tools/list` regenerates declarations in a fresh subprocess, `tools/call` POSTs to the local HTTP service. Start the service first, then point the host at the forwarder; after changing CoreShell code, restart only the HTTP service:
+
+    python3 cores/http_ws_binding.py --caller operator --port 8766
+    # MCP config: command python3, args [cores/mcp_forwarder.py]
+    # endpoint env CORESHELL_ENDPOINT (default http://127.0.0.1:8766), token env CORESHELL_TOKEN
 
 56 registered cores, 38 tool declarations. Protocol first: implementation code does not go into the protocol text.
 
